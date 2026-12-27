@@ -36,7 +36,10 @@ function renderEnd(record, animate, tripFrom) {
     $('doneText').hidden = true; // Ziel und Stand stehen in der Etappen-Zeile
   }
   box.classList.toggle('missed', missed);
-  $('otherMode').textContent = 'Reisekarte';
+  // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
+  const trip = mode === 'camp';
+  $('otherMode').textContent = trip ? 'Reisekarte' : 'Spielarten';
+  $('otherMode').dataset.to = trip ? 'journal' : 'modes';
   $('coach').hidden = true;
   {
     const failed = mode === 'camp' && camp && !(campHit || goalHave(stageNow().goal) >= stageNow().goal[2]);
@@ -45,10 +48,12 @@ function renderEnd(record, animate, tripFrom) {
       ? 'Noch einmal'
       : journeyDone
         ? 'Die Reise vollenden'
-        : nextStage() && mode !== 'zen'
+        : trip && nextStage()
           ? 'Weiterreisen'
-          : 'Neue Insel';
-    $('again').dataset.go = failed || mode === 'zen' ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
+          : mode === 'daily'
+            ? 'Noch einmal'
+            : 'Neue Insel';
+    $('again').dataset.go = failed || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
   }
   clearInterval(countTimer);
   const out = $('doneScore'),

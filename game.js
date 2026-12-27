@@ -8685,7 +8685,7 @@ function startMode(m, lbl) {
   startMusic();
   return true;
 }
-$('otherMode').addEventListener('click', openJournal);
+$('otherMode').addEventListener('click', () => ($('otherMode').dataset.to === 'modes' ? openModes() : openJournal()));
 /* ---------- Einführung: eine kurze geführte Insel beim ersten Start, später aus dem Menü ---------- */
 // Jeder Schritt erklärt genau eine Sache und endet mit dem nächsten gelegten Feld. `early` blendet die Aufträge noch aus.
 const TUT = [
@@ -9446,7 +9446,10 @@ function renderEnd(record, animate, tripFrom) {
     $('doneText').hidden = true; // Ziel und Stand stehen in der Etappen-Zeile
   }
   box.classList.toggle('missed', missed);
-  $('otherMode').textContent = 'Reisekarte';
+  // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
+  const trip = mode === 'camp';
+  $('otherMode').textContent = trip ? 'Reisekarte' : 'Spielarten';
+  $('otherMode').dataset.to = trip ? 'journal' : 'modes';
   $('coach').hidden = true;
   {
     const failed = mode === 'camp' && camp && !(campHit || goalHave(stageNow().goal) >= stageNow().goal[2]);
@@ -9455,10 +9458,12 @@ function renderEnd(record, animate, tripFrom) {
       ? 'Noch einmal'
       : journeyDone
         ? 'Die Reise vollenden'
-        : nextStage() && mode !== 'zen'
+        : trip && nextStage()
           ? 'Weiterreisen'
-          : 'Neue Insel';
-    $('again').dataset.go = failed || mode === 'zen' ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
+          : mode === 'daily'
+            ? 'Noch einmal'
+            : 'Neue Insel';
+    $('again').dataset.go = failed || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
   }
   clearInterval(countTimer);
   const out = $('doneScore'),
@@ -12322,7 +12327,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '6fec7de8';
+const VERSION = 'c2743db4';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

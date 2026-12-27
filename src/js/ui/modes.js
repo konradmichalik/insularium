@@ -80,4 +80,4 @@ function startMode(m, lbl) {
   startMusic();
   return true;
 }
-$('otherMode').addEventListener('click', openJournal);
+$('otherMode').addEventListener('click', () => ($('otherMode').dataset.to === 'modes' ? openModes() : openJournal()));
