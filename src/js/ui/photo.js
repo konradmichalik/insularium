@@ -192,7 +192,7 @@ function takePhoto() {
 }
 function shareCard() {
   const name =
-      'diorama-' +
+      'insularium-' +
       islandName()
         .toLowerCase()
         .replace(/[^a-zäöüß]/g, '') +

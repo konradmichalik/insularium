@@ -9071,7 +9071,7 @@ function campBest() {
 const GAME_URL =
     typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname)
       ? location.origin + location.pathname.replace(/[^/]*$/, '')
-      : 'https://konradmichalik.github.io/diorama/',
+      : 'https://konradmichalik.github.io/insularium/',
   SHARE_TEXT =
     'Probier mal insularium aus: ein ruhiges Legespiel, bei dem du Kachel für Kachel eine schwebende Insel baust und die Landschaft auf ihre Nachbarn reagiert. Läuft direkt im Browser, ohne Installation.';
 const QR =
@@ -12292,7 +12292,7 @@ function takePhoto() {
 }
 function shareCard() {
   const name =
-      'diorama-' +
+      'insularium-' +
       islandName()
         .toLowerCase()
         .replace(/[^a-zäöüß]/g, '') +
@@ -12330,7 +12330,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '40fc84ec';
+const VERSION = '2c2e59e6';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

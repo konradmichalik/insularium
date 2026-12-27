@@ -3,7 +3,7 @@
 const GAME_URL =
     typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname)
       ? location.origin + location.pathname.replace(/[^/]*$/, '')
-      : 'https://konradmichalik.github.io/diorama/',
+      : 'https://konradmichalik.github.io/insularium/',
   SHARE_TEXT =
     'Probier mal insularium aus: ein ruhiges Legespiel, bei dem du Kachel für Kachel eine schwebende Insel baust und die Landschaft auf ihre Nachbarn reagiert. Läuft direkt im Browser, ohne Installation.';
 const QR =
