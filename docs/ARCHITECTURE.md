@@ -265,7 +265,7 @@ When the last stage is done, the result card offers "Die Reise vollenden", which
 
 ## Stormy island
 
-`game/storm.js` owns the mode. `stormVictim()` names the tile the wind would take; `markStorm()` (called from `hud()`) puts a pulsing
+`game/storm.js` owns the mode. `stormVictim()` names the tile the wind would take (never a mountain, a wood next to another wood, or a tile beside a mountain or two woods); `markStorm()` (called from `hud()`) puts a pulsing
 hexagon on it and the dial shows a storm cloud where the next storm falls. `gale` (0–1, declared in `scene/mood.js`) rises as the storm
 approaches: it greys and darkens sky, cloud sea and clouds in `scene/daylight.js` and `scene/atmosphere.js`, and drives `windAmp`, the
 sway amplitude in `scene/sway.js`. Rain sets in two moves before the storm when weather is enabled. The storm strikes 700 ms after the

@@ -48,7 +48,8 @@ function openBests() {
       const row = mk('div', 'bestIsle'),
         art = mk('span', 'bestArt'),
         steps = mk('span', 'bestSteps');
-      art.innerHTML = miniIsle(d.type);
+      const secret = !reached(d.type) && d.type === 'wueste'; // die letzte Insel bleibt verborgen, bis man sie erreicht, wie auf der Reisekarte
+      art.innerHTML = miniIsle(d.type, !reached(d.type));
       for (let i = 0; i < 3; i++) {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
@@ -57,7 +58,7 @@ function openBests() {
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }
-      row.append(art, mk('span', 'bestName', d.name), steps);
+      row.append(art, mk('span', 'bestName', secret ? '? ? ?' : d.name), steps);
       return row;
     })
   );

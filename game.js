@@ -5512,7 +5512,7 @@ const MODES = {
     quests: 3,
     bonus: true,
     medals: [700, 500, 300],
-    hint: 'Alle 6 Kacheln zieht ein Sturm auf. Er reißt die Kachel fort, die am weitesten ins Freie ragt. Berge und Wälder brechen den Wind: Eine Kachel neben einem Berg oder neben zwei Wäldern bleibt liegen, ebenso der Ankerplatz. Jede verlorene Kachel kostet 25 Punkte. Findet der Sturm nichts, gibt es 30 Punkte dazu.'
+    hint: 'Alle 6 Kacheln zieht ein Sturm auf. Er reißt die Kachel fort, die am weitesten ins Freie ragt. Berge stehen immer fest, Wälder ab zwei nebeneinander. Beide brechen auch den Wind: Eine Kachel neben einem Berg oder neben zwei Wäldern bleibt liegen, ebenso der Ankerplatz. Jede verlorene Kachel kostet 25 Punkte. Findet der Sturm nichts, gibt es 30 Punkte dazu.'
   },
   seasons: {
     hidden: true,
@@ -7083,10 +7083,11 @@ const STORM_EVERY = 6,
   STORM_COST = 25, // Punkte, die eine fortgerissene Kachel kostet
   STORM_SAFE = 30; // Lohn, wenn der Sturm nichts zu fassen bekommt
 const stormIn = () => STORM_EVERY - (placed % STORM_EVERY);
-// Berge und Wälder brechen den Wind
+// Berge stehen fest, Wälder halten sich gegenseitig, und beide brechen den Wind für ihre Nachbarn
 const sheltered = t => {
-  const ns = neighbours(t.q, t.r);
-  return ns.some(n => n.type === 'berg') || ns.filter(n => n.type === 'wald').length >= 2;
+  const ns = neighbours(t.q, t.r),
+    woods = ns.filter(n => n.type === 'wald').length;
+  return t.type === 'berg' || (t.type === 'wald' && woods >= 1) || ns.some(n => n.type === 'berg') || woods >= 2;
 };
 // bleibt die Insel ein Stück, wenn diese Kachel fehlt?
 function holdsWithout(gone) {
@@ -7201,6 +7202,15 @@ function storm() {
   if (settings.sound && audio()) noise(ac.currentTime + 0.05, 1.6, 0.26, sfxBus, 'bandpass', 420, 180, 0.8);
   galeFlash = 1;
   wx.hold = Math.min(wx.hold, 8); // der Regen zieht mit dem Sturm ab
+  // nach dem ersten Sturm erklärt ein Tipp, was schützt
+  setTimeout(
+    () =>
+      tipOnce(
+        'storm',
+        'Schutz vor dem Sturm: Berge stehen immer fest, Wälder ab zwei nebeneinander. Was neben einem Berg oder zwei Wäldern liegt, bleibt ebenfalls liegen.'
+      ),
+    2600
+  );
   if (!t) {
     score += STORM_SAFE;
     pts.storm += STORM_SAFE;
@@ -8338,7 +8348,8 @@ function openBests() {
       const row = mk('div', 'bestIsle'),
         art = mk('span', 'bestArt'),
         steps = mk('span', 'bestSteps');
-      art.innerHTML = miniIsle(d.type);
+      const secret = !reached(d.type) && d.type === 'wueste'; // die letzte Insel bleibt verborgen, bis man sie erreicht, wie auf der Reisekarte
+      art.innerHTML = miniIsle(d.type, !reached(d.type));
       for (let i = 0; i < 3; i++) {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
@@ -8347,7 +8358,7 @@ function openBests() {
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }
-      row.append(art, mk('span', 'bestName', d.name), steps);
+      row.append(art, mk('span', 'bestName', secret ? '? ? ?' : d.name), steps);
       return row;
     })
   );
@@ -12311,7 +12322,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '51d62d6d';
+const VERSION = '6fec7de8';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

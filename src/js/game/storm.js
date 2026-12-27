@@ -3,10 +3,11 @@ const STORM_EVERY = 6,
   STORM_COST = 25, // Punkte, die eine fortgerissene Kachel kostet
   STORM_SAFE = 30; // Lohn, wenn der Sturm nichts zu fassen bekommt
 const stormIn = () => STORM_EVERY - (placed % STORM_EVERY);
-// Berge und Wälder brechen den Wind
+// Berge stehen fest, Wälder halten sich gegenseitig, und beide brechen den Wind für ihre Nachbarn
 const sheltered = t => {
-  const ns = neighbours(t.q, t.r);
-  return ns.some(n => n.type === 'berg') || ns.filter(n => n.type === 'wald').length >= 2;
+  const ns = neighbours(t.q, t.r),
+    woods = ns.filter(n => n.type === 'wald').length;
+  return t.type === 'berg' || (t.type === 'wald' && woods >= 1) || ns.some(n => n.type === 'berg') || woods >= 2;
 };
 // bleibt die Insel ein Stück, wenn diese Kachel fehlt?
 function holdsWithout(gone) {
@@ -121,6 +122,15 @@ function storm() {
   if (settings.sound && audio()) noise(ac.currentTime + 0.05, 1.6, 0.26, sfxBus, 'bandpass', 420, 180, 0.8);
   galeFlash = 1;
   wx.hold = Math.min(wx.hold, 8); // der Regen zieht mit dem Sturm ab
+  // nach dem ersten Sturm erklärt ein Tipp, was schützt
+  setTimeout(
+    () =>
+      tipOnce(
+        'storm',
+        'Schutz vor dem Sturm: Berge stehen immer fest, Wälder ab zwei nebeneinander. Was neben einem Berg oder zwei Wäldern liegt, bleibt ebenfalls liegen.'
+      ),
+    2600
+  );
   if (!t) {
     score += STORM_SAFE;
     pts.storm += STORM_SAFE;
