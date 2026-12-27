@@ -77,13 +77,16 @@ function startTut() {
   showPreview(queue[0]);
   $('hint').hidden = true;
   tutGame = true;
+  arrivalIsle = true;
   tutSeen.gain = 0;
   tutSeen.turned = '';
   tut = 1;
   showCoach();
 }
 // die übrigen Tipps schweigen, solange die Insel der Einführung läuft
+let arrivalIsle = false; // die Insel der Ankunft gehört zur Reise, auch wenn sie frei gespielt wird
 on('newGame', () => {
+  arrivalIsle = false;
   tutGame = false;
   document.body.classList.remove('tut-early');
 });

@@ -8765,13 +8765,16 @@ function startTut() {
   showPreview(queue[0]);
   $('hint').hidden = true;
   tutGame = true;
+  arrivalIsle = true;
   tutSeen.gain = 0;
   tutSeen.turned = '';
   tut = 1;
   showCoach();
 }
 // die übrigen Tipps schweigen, solange die Insel der Einführung läuft
+let arrivalIsle = false; // die Insel der Ankunft gehört zur Reise, auch wenn sie frei gespielt wird
 on('newGame', () => {
+  arrivalIsle = false;
   tutGame = false;
   document.body.classList.remove('tut-early');
 });
@@ -9447,7 +9450,7 @@ function renderEnd(record, animate, tripFrom) {
   }
   box.classList.toggle('missed', missed);
   // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
-  const trip = mode === 'camp';
+  const trip = mode === 'camp' || arrivalIsle;
   $('otherMode').textContent = trip ? 'Reisekarte' : 'Spielarten';
   $('otherMode').dataset.to = trip ? 'journal' : 'modes';
   $('coach').hidden = true;
@@ -12327,7 +12330,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'c2743db4';
+const VERSION = '40fc84ec';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

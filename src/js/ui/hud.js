@@ -37,7 +37,7 @@ function renderEnd(record, animate, tripFrom) {
   }
   box.classList.toggle('missed', missed);
   // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
-  const trip = mode === 'camp';
+  const trip = mode === 'camp' || arrivalIsle;
   $('otherMode').textContent = trip ? 'Reisekarte' : 'Spielarten';
   $('otherMode').dataset.to = trip ? 'journal' : 'modes';
   $('coach').hidden = true;
