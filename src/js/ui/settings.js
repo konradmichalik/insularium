@@ -54,6 +54,24 @@ $('resetStats').addEventListener('click', ev => {
   resetArmed = 0;
   b.textContent = 'Gelöscht';
 });
+/* Alles zurücksetzen: der ganze Spielstand weg, danach lädt die Seite neu und beginnt bei der Ankunft */
+let resetAllArmed = 0;
+$('resetAll').addEventListener('click', ev => {
+  const b = ev.currentTarget;
+  if (performance.now() - resetAllArmed > 4000) {
+    resetAllArmed = performance.now();
+    b.textContent = 'Wirklich alles?';
+    setTimeout(() => {
+      if (b.textContent === 'Wirklich alles?') b.textContent = 'Löschen';
+    }, 4000);
+    return;
+  }
+  try {
+    for (const k of ['diorama-stats', 'diorama-resume', 'diorama-best']) localStorage.removeItem(k);
+  } catch (e) {}
+  noSave = true; // beim Verlassen der Seite nichts mehr zurückschreiben
+  location.reload();
+});
 
 /* Jeder Dialog bekommt oben rechts dasselbe Schließen-Zeichen; es löst den Knopf in der Fußzeile aus, damit beide Wege dasselbe tun */
 for (const [box, btn] of [

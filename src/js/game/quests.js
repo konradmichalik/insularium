@@ -14,16 +14,16 @@ function showQuest(qu) {
     prog = '';
   if (qu.kind === 'area') {
     const cur = largest(qu.type);
-    text = `Lege ${N}-Kacheln so, dass ${qu.n} davon ein zusammenhängendes Gebiet bilden. Zusammenhängend heißt: Die Kacheln berühren sich an einer Kante. Erfüllt ist der Auftrag mit der Kachel, die das Gebiet auf ${qu.n} bringt.`;
+    text = `Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren. Lege ${N}-Kacheln aneinander, bis ${qu.n} davon zusammenhängen. Erfüllt ist der Auftrag mit der Kachel, die das Gebiet auf ${qu.n} bringt.`;
     prog = `Dein größtes ${N}-Gebiet hat gerade ${cur} ${cur === 1 ? 'Kachel' : 'Kacheln'}.`;
   } else if (qu.kind === 'count') {
     text = `Lege ${qu.n} ${N}-Kacheln. Wohin, ist egal, sie müssen sich nicht berühren. Gezählt wird ab dem Moment, in dem der Auftrag erschienen ist.`;
     prog = `Bisher ${Math.min(qu.p, qu.n)} von ${qu.n}.`;
   } else if (qu.kind === 'score')
-    text = `Lege eine Kachel, die mit einem einzigen Zug mindestens ${qu.n} Punkte bringt. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die aktuelle Kachel dort gibt. Viele gleiche Nachbarn bringen am meisten.`;
+    text = `Lege eine Kachel auf ein Feld, auf dem mindestens +${qu.n} steht. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die Kachel in deiner Hand dort bringt. Viele gleiche Nachbarn bringen am meisten.`;
   else if (qu.kind === 'turn')
     text =
-      'Lege eine Kachel so, dass sich etwas verwandelt: sie selbst oder eine Nachbarin. Welche Nachbarschaften das auslösen, steht in der Ablage unter der Kachel. Hier zeigt kein Stern das passende Feld, das findest du selbst.';
+      'Manche Kacheln verändern sich neben einer bestimmten Landschaft: Ein Wald neben einem Dorf wird zum Beispiel zur Lichtung. Lege eine Kachel so, dass das passiert, bei ihr selbst oder bei einer Nachbarin. Welche Nachbarn deine Kachel verwandeln, steht unten in der Ablage hinter dem ✦. Hier zeigt kein Stern das passende Feld, das findest du selbst.';
   else if (qu.kind === 'join')
     text =
       'Lege eine Kachel zwischen zwei getrennte Gebiete derselben Landschaft, sodass sie zu einem zusammenwachsen. Zum Beispiel einen Wald in die Lücke zwischen zwei Wäldern.';
@@ -40,7 +40,7 @@ function showQuest(qu) {
     prog,
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
-      ' Felder mit ★ erfüllen mit der aktuellen Kachel einen Auftrag. Danach kommt sofort ein neuer.',
+      ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
     qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type)
   );
 }
@@ -62,9 +62,17 @@ function showInfo(title, text, prog, foot, img) {
 /* Weitere Auftragsarten kommen mit der Reise dazu: je eine, sobald eine Insel vollendet ist.
    Auf der Insel des Tages bleiben sie aus, damit alle dieselben Aufträge bekommen. */
 const QUEST_EXTRA = [
-  { kind: 'turn', isle: 'wald', n: 1, text: 'Eine Verwandlung auslösen', badge: '✦', short: 'Verwandlung', name: 'Verwandlung' },
-  { kind: 'join', isle: 'feld', n: 2, text: 'Zwei Gebiete verbinden', badge: '2', short: '2 Gebiete', name: 'Gebiete verbinden' },
-  { kind: 'four', isle: 'berg', n: 4, text: 'Kachel neben 4 Landschaftsarten', badge: '4', short: '4 Arten', name: 'Bunte Ecke' }
+  { kind: 'turn', isle: 'wald', n: 1, text: 'Eine Verwandlung auslösen', badge: '✦', short: 'Etwas verwandeln', name: 'Verwandlung' },
+  { kind: 'join', isle: 'feld', n: 2, text: 'Zwei Gebiete verbinden', badge: '2', short: 'Gebiete verbinden', name: 'Gebiete verbinden' },
+  {
+    kind: 'four',
+    isle: 'berg',
+    n: 4,
+    text: 'Kachel neben 4 verschiedenen Landschaften',
+    badge: '4',
+    short: '4 Landschaften',
+    name: 'Bunte Ecke'
+  }
 ];
 function questOpen(X) {
   return campDone(X.isle, 2);
@@ -107,7 +115,7 @@ function genQuest(not) {
     } else if (r < 0.4) {
       const cur = largest(type),
         n = Math.max(QMIN[type], cur + 1 + Math.floor(next(questSt) * 2) + questLvOf('area' + type));
-      q = { kind: 'area', type, n, p: cur, text: `${N}-Gebiet mit ${n}` };
+      q = { kind: 'area', type, n, p: cur, text: `Ein ${N}-Gebiet aus ${n} Kacheln` };
     } else if (r < 0.68) {
       const n = (type === 'dorf' || type === 'berg' || type === 'wueste' || type === 'fluss' ? 2 : 3) + questLvOf('count' + type);
       q = { kind: 'count', type, n, p: 0, text: `${n}× ${N} legen` };
@@ -119,16 +127,16 @@ function genQuest(not) {
     } else if (r < 0.94) {
       const n = 4 + questLvOf('fill');
       if (n > 6) continue;
-      q = { kind: 'fill', n, p: 0, text: n === 6 ? 'Eine Lücke ganz schließen' : `Kachel mit ${n} Nachbarn legen` };
+      q = { kind: 'fill', n, p: 0, text: n === 6 ? 'Eine Lücke ganz schließen' : `Ein Feld mit ${n} Nachbarn füllen` };
     } else {
       const n = 3 + questLvOf('mix');
       if (n > 4) continue;
-      q = { kind: 'mix', n, p: 0, text: `Dorf neben ${n} Landschaftsarten` };
+      q = { kind: 'mix', n, p: 0, text: `Dorf neben ${n} verschiedenen Landschaften` };
     }
     if (tries < 30 && not && questKey(q) === not) continue; // was eben erfüllt wurde, kommt nicht gleich wieder
     if (!quests.some(o => o && o.kind === q.kind && o.type === q.type) && questFits(q)) return q;
   }
-  return { kind: 'fill', n: 4, p: 0, text: 'Kachel mit 4 Nachbarn legen' };
+  return { kind: 'fill', n: 4, p: 0, text: 'Ein Feld mit 4 Nachbarn füllen' };
 }
 // groups: wie viele getrennte Gebiete der eigenen Art die Kachel berührt; changed: ob der Zug eine Verwandlung ausgelöst hat (vorab nicht bekannt)
 function questHit(qu, type, g, nb, distinct, size, groups, changed) {
@@ -146,37 +154,37 @@ const QUEST_KINDS = [
   {
     kind: 'area',
     name: 'Gebiet',
-    eg: 'Wald-Gebiet mit 5',
-    short: 'Gleiche Kacheln zu einem Gebiet verbinden.',
-    text: 'Gleiche Kacheln so legen, dass sie sich berühren und zusammen die geforderte Größe erreichen.'
+    eg: 'Ein Wald-Gebiet aus 5 Kacheln',
+    short: 'Gleiche Kacheln aneinanderlegen.',
+    text: 'Gleiche Kacheln aneinanderlegen, bis so viele zusammenhängen wie verlangt. Sie müssen sich an einer Kante berühren.'
   },
   {
     kind: 'count',
     name: 'Anzahl',
     eg: '3× Feld legen',
     short: 'Eine Landschaft mehrmals legen, egal wohin.',
-    text: 'Eine Landschaft mehrmals legen, egal wohin. Gezählt wird ab dem Erscheinen des Auftrags.'
+    text: 'Eine Landschaft mehrmals legen, egal wohin. Es zählen nur Kacheln, die du legst, nachdem der Auftrag erschienen ist.'
   },
   {
     kind: 'score',
     name: 'Großer Zug',
     eg: 'Ein Zug mit 30 Punkten',
     short: 'Mit einer einzigen Kachel viele Punkte holen.',
-    text: 'Mit einer einzigen Kachel die geforderte Punktzahl holen.'
+    text: 'Eine Kachel auf ein Feld legen, auf dem mindestens die verlangte Punktzahl steht.'
   },
   {
     kind: 'fill',
     name: 'Lücke füllen',
-    eg: 'Kachel mit 4 Nachbarn legen',
-    short: 'Eine Bucht mit vier Nachbarn schließen.',
-    text: 'Eine Kachel in eine Bucht legen, die schon an vier Kacheln grenzt.'
+    eg: 'Ein Feld mit 4 Nachbarn füllen',
+    short: 'Ein freies Feld füllen, das schon von Kacheln umgeben ist.',
+    text: 'Eine Kachel auf ein freies Feld legen, an das schon mindestens vier Kacheln grenzen. Solche Felder liegen in Buchten und Lücken der Insel.'
   },
   {
     kind: 'mix',
     name: 'Dorf mit Aussicht',
-    eg: 'Dorf neben 3 Landschaftsarten',
-    short: 'Ein Dorf zwischen drei Landschaften setzen.',
-    text: 'Ein Dorf dorthin legen, wo drei verschiedene Landschaften angrenzen.'
+    eg: 'Dorf neben 3 verschiedenen Landschaften',
+    short: 'Ein Dorf zwischen verschiedene Landschaften setzen.',
+    text: 'Ein Dorf auf ein Feld legen, an das drei verschiedene Landschaften grenzen, zum Beispiel Wald, Feld und Wasser.'
   }
 ];
 function openQuests() {

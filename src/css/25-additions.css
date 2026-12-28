@@ -2120,7 +2120,7 @@
   background: #e9c46a;
   opacity: 0.7;
   transform-origin: left;
-  animation: coachTime 9s linear both;
+  animation: coachTime 12s linear both;
 }
 @keyframes coachTime {
   to {
@@ -2133,13 +2133,194 @@
     display: none;
   }
 }
-/* im Hochformat steht der Tipp über dem Platz der Erfolgsmeldungen, damit sich beide nicht verdecken */
+/* im Hochformat steht der Tipp direkt über der Ablage; Erfolgsmeldungen rücken solange über ihn (--tip-h) */
 @media (orientation: portrait) and (max-width: 560px) {
   #coach.tip {
     top: auto;
-    bottom: calc(var(--tray-h, 190px) + 92px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tray-h, 190px) + 14px);
   }
 }
 #otherMode[data-to='modes'] {
   --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.700' stroke-linejoin='round'%3E%3Cpath d='M6 3.500 9 5.200v3.400L6 10.300 3 8.600V5.200z'/%3E%3Cpath d='M14 3.500l3 1.700v3.400l-3 1.700-3-1.700V5.200z'/%3E%3Cpath d='M10 10.500l3 1.700v3.400l-3 1.700-3-1.700v-3.400z'/%3E%3C/svg%3E");
+}
+
+/* ---------- Ziel der Etappe: eine eigene Karte über den Aufträgen, damit es niemand übersieht ---------- */
+.quests button.tag.goal {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  justify-self: stretch;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 8px 14px 11px 10px;
+  border-radius: 16px;
+  text-align: left;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow:
+    0 4px 0 #0c2229,
+    0 10px 22px rgba(20, 50, 59, 0.28);
+  overflow: hidden;
+}
+.goalIco {
+  width: 30px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font: 800 15px/1 var(--font-body);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2314323B' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 17V3.500'/%3E%3Cpath d='M6 4h8.500l-2 3 2 3H6'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    #e9c46a;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.goal.hit .goalIco {
+  background: #8fd18a;
+}
+.goalBody {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.goalBody small {
+  font: 700 calc(10.5px * var(--ts)) / 1.2 var(--font-body);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #e9c46a;
+}
+.goalBody b {
+  font: 700 calc(15px * var(--ts)) / 1.2 var(--font-display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goalNum {
+  font: 700 calc(14px * var(--ts)) / 1 var(--font-display);
+  color: #e9c46a;
+  white-space: nowrap;
+}
+.goalBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(243, 239, 226, 0.14);
+}
+.goalBar i {
+  display: block;
+  height: 100%;
+  background: #e9c46a;
+  border-radius: 0 3px 3px 0;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.goal.hit .goalBar i {
+  background: #8fd18a;
+}
+.cheer .seal.medalSeal {
+  background: none;
+  clip-path: none;
+  box-shadow: none;
+  width: 46px;
+  height: 46px;
+}
+.cheer .seal.medalSeal svg {
+  width: 46px;
+  height: 46px;
+  display: block;
+}
+
+/* ---------- Rundgang: ein Lichtfleck hebt einen Bereich hervor, eine Karte erklärt ihn ---------- */
+#tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  touch-action: none;
+}
+.tourHole {
+  position: fixed;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #e9c46a,
+    0 0 0 200vmax rgba(8, 24, 30, 0.68);
+  transition:
+    left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.tourHole.none {
+  box-shadow: 0 0 0 200vmax rgba(8, 24, 30, 0.32);
+}
+.tourCard {
+  position: fixed;
+  left: 50%;
+  width: min(340px, calc(100% - 28px));
+  translate: -50% 0;
+  display: grid;
+  gap: 5px;
+  padding: 14px 16px 14px;
+  border-radius: 20px;
+  color: #14323b;
+  background: #fbf8ee;
+  box-shadow:
+    0 5px 0 rgba(12, 34, 41, 0.35),
+    0 18px 40px rgba(8, 24, 30, 0.45);
+}
+.tourCard.in {
+  animation: tourIn 0.35s ease both;
+}
+@keyframes tourIn {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.tourCard small {
+  font: 700 calc(10.5px * var(--ts)) / 1.2 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a8791f;
+}
+.tourCard b {
+  font: 800 calc(18px * var(--ts)) / 1.2 var(--font-display);
+}
+.tourCard p {
+  margin: 0;
+  font-size: calc(14px * var(--ts));
+  line-height: 1.45;
+  color: rgba(20, 50, 59, 0.86);
+}
+.tourRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.tourRow .btn {
+  margin-left: auto;
+  padding: 9px 20px;
+}
+.tourSkip {
+  border: 0;
+  background: none;
+  padding: 8px 2px;
+  font: 600 calc(13px * var(--ts)) / 1 var(--font-body);
+  color: rgba(20, 50, 59, 0.62);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tourHole {
+    transition: none;
+  }
+  .tourCard.in {
+    animation: none;
+  }
 }

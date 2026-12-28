@@ -66,7 +66,9 @@ try {
   stats.best = Math.max(stats.best, +localStorage.getItem('diorama-best') || 0);
 } catch (e) {}
 if (!stats.bestBy || typeof stats.bestBy !== 'object') stats.bestBy = {};
+let noSave = false; // nach „Alles zurücksetzen“ schreibt bis zum Neuladen nichts mehr in den Speicher
 const saveStats = () => {
+  if (noSave) return;
   try {
     localStorage.setItem('diorama-stats', JSON.stringify(stats));
   } catch (e) {}

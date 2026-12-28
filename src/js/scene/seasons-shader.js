@@ -55,11 +55,21 @@ function addSeason(material, kind) {
       c0 = mix(c0, vec3(0.78, 0.63, 0.25) * (0.55 + lum * 0.95), sea.y * 0.62); c0 = mix(c0, c0 * vec3(0.9, 1.12, 0.88), sea.z); c0 = mix(c0, c0 * vec3(1.14, 1.04, 0.72), sea.w);
     } else if (uSeaK < 4.5) { // Halme, Blumen, Korn: verschwinden im Winter fast unter dem Schnee
       c0 = mix(c0, c0 * vec3(1.28, 0.98, 0.58), sea.y); c0 = mix(c0, c0 * vec3(0.95, 1.1, 0.95), sea.z); c0 = mix(c0, c0 * vec3(1.12, 1.04, 0.8), sea.w);
-      c0 = mix(c0, vec3(0.93, 0.96, 1.0), sea.x * 0.82);
+      c0 = mix(c0, vec3(0.93, 0.96, 1.0), sea.x * 0.42); // Halme und Korn ragen aus dem Schnee, daran erkennt man Feld und Wiese
     }
-    float lo = uSeaK > 4.5 ? 0.02 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.2 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.12 : 0.32;
-    float snow = uSeaK > 3.5 && uSeaK < 4.5 ? 0.0 : smoothstep(lo, lo + (uSeaK > 1.5 && uSeaK < 2.5 ? 0.6 : 0.4), up) * sea.x * (uSeaK > 1.5 && uSeaK < 2.5 ? 0.82 : 1.0);
-    diffuseColor.rgb = mix(c0, vec3(0.95, 0.975, 1.0), snow);
+    // Winter: jede Landschaft bleibt erkennbar. Der Boden trägt Schnee in seinem eigenen Ton und apere Flecken,
+    // Nadelbäume bleiben dunkelgrün mit weißen Spitzen, kahle Laubkronen graubraun, Dächer schimmern durch. Nur Fels wird ganz weiß.
+    float lo = uSeaK > 4.5 ? 0.02 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.5 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.4 : 0.32;
+    float most = uSeaK > 4.5 ? 1.0 : uSeaK > 2.5 && uSeaK < 3.5 ? 0.92 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.45 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.4 : 0.8;
+    vec3 snowC = vec3(0.95, 0.975, 1.0);
+    if (uSeaK > 2.5 && uSeaK < 3.5) {
+      float thaw = 0.5 + 0.5 * sin(vSeaP.x * 6.3 + sin(vSeaP.z * 4.7) * 2.2) * sin(vSeaP.z * 5.9 + 1.3);
+      most *= mix(0.55, 1.0, smoothstep(0.2, 0.6, thaw));
+      snowC = mix(snowC, clamp(c0 * 1.3 + 0.2, 0.0, 1.0), 0.5);
+    }
+    if (uSeaK > 0.5 && uSeaK < 1.5) c0 = mix(c0, vec3(0.46, 0.38, 0.3) * (0.55 + lum), sea.x * 0.8 * clamp((c0.g - max(c0.r, c0.b)) * 9.0, 0.0, 1.0));
+    float snow = uSeaK > 3.5 && uSeaK < 4.5 ? 0.0 : smoothstep(lo, lo + 0.4, up) * sea.x * most;
+    diffuseColor.rgb = mix(c0, snowC, snow);
   }`
       );
   };

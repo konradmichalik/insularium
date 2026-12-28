@@ -89,7 +89,7 @@ function refreshFrontier() {
   if ([...frontier.values()].some(c => c.turn === 2))
     tipOnce(
       'turnHint',
-      'Ein dunkles Feld mit ✦ heißt: Hier entstünde mit dieser Kachel eine seltene Entdeckung, die du noch nicht kennst.'
+      'Ein dunkles Feld mit ✦ heißt: Legst du die Kachel hierhin, verwandelt sie sich in etwas Seltenes, das du noch nicht kennst.'
     );
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);

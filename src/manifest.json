@@ -84,6 +84,7 @@
     "js/ui/calm.js",
     "js/ui/find-card.js",
     "js/ui/tips.js",
+    "js/ui/tour.js",
     "js/ui/modes.js",
     "js/ui/tutorial.js",
     "js/data/journey.js",

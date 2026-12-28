@@ -104,8 +104,8 @@ function discover(id, delay) {
         tipOnce(
           RBY[id].special ? 'special' : 'rare',
           RBY[id].special
-            ? 'Besondere Entdeckungen entstehen nur in einer bestimmten Jahreszeit oder bei Nacht.'
-            : 'Seltene Entdeckungen brauchen mehr als einen passenden Nachbarn.'
+            ? 'Das war eine besondere Entdeckung: Sie gelingt nur in einer bestimmten Jahreszeit oder bei Nacht.'
+            : 'Das war eine seltene Entdeckung: Dafür müssen mehrere passende Nachbarn zugleich anliegen.'
         ),
       delay + 2500
     );

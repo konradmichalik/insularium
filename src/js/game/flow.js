@@ -96,7 +96,7 @@ function gift(R, x, z, delay) {
     pts.find += 20;
   }
   popup(x, 0.45, z, cfg().bonus ? '+1 Kachel' : 'Geschenk +20', false, delay + 500, 'turn');
-  tipOnce('gift', 'Manche Entdeckungen schenken einmal je Insel eine Kachel.');
+  tipOnce('gift', 'Diese Entdeckung hat dir eine Kachel geschenkt. Das tut sie einmal je Insel.');
 }
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));

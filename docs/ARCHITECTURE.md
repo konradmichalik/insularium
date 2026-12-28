@@ -276,3 +276,14 @@ animation (`stepTear`), after which the island is rebuilt.
 
 `genQuest()` only returns quests that `questFits()` accepts. `comingTiles(type)` in `game/bag.js` counts the tiles of a landscape still to
 come: those already drawn, the rest of the open bag, every full bag after it and the average share of the last partial one.
+
+## Guided tours
+
+`ui/tour.js` shows short spotlight tours, each once (`stats.tours`): `hud` during the arrival island once the quests appear, `goal` at the
+first journey stage, `map` when the journey map first opens. A step is `[selector, title, text]`; an empty selector shows the card without
+a spotlight. Tests switch tours off through `tourOff` in the browser hooks.
+
+## Winter
+
+The season shader keeps every landscape readable under snow: the ground takes snow in its own tint with thawed patches, conifers stay
+dark green with white tips, bare crowns turn grey-brown, roofs show through, and only rock goes fully white.

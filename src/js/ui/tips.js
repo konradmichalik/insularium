@@ -29,5 +29,12 @@ function tipOnce(id, text) {
   clearTimeout(tipTimer);
   tipTimer = setTimeout(() => {
     if (!tut) box.hidden = true;
-  }, 9000);
+  }, 12000);
 }
+/* Tipp und Erfolgsmeldungen teilen sich den Platz über der Ablage: solange ein Tipp offen ist, rücken die Meldungen um seine Höhe nach oben */
+if (typeof MutationObserver === 'function')
+  new MutationObserver(() => {
+    const box = $('coach'),
+      open = !box.hidden && box.classList.contains('tip');
+    document.body.style.setProperty('--tip-h', open ? box.offsetHeight + 10 + 'px' : '0px');
+  }).observe($('coach'), { attributes: true, attributeFilter: ['hidden', 'class'] });

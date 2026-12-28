@@ -31,7 +31,7 @@ const DIRS = [
 const MODES = {
   free: {
     name: 'Freie Insel',
-    info: 'Zufällige Kacheln, Aufträge bringen Nachschub',
+    info: 'Eine Insel ohne Vorgabe: so viele Punkte wie möglich, jeder Auftrag bringt eine Kachel mehr',
     deck: 26,
     quests: 3,
     bonus: true,
@@ -50,7 +50,7 @@ const MODES = {
   storm: {
     need: 6,
     name: 'Stürmische Insel',
-    info: 'Alle 6 Kacheln zieht ein Sturm auf und reißt die ungeschützteste Randkachel fort',
+    info: 'Nach jeder sechsten Kachel reißt ein Sturm die Kachel fort, die am weitesten herausragt',
     deck: 28,
     quests: 3,
     bonus: true,

@@ -17,16 +17,16 @@ const stageNow = () => (camp ? STAGES[camp.type][camp.i] : null);
 const destOf = t => DEST.find(d => d.type === t);
 // Zielarten einer Etappe: [Art, Landschaft oder Entdeckung, Menge]
 const GOALS = {
-  area: { text: g => `${TYPES[g[1]].name}-Gebiet mit ${g[2]}`, have: g => largest(g[1]) },
+  area: { text: g => `Ein ${TYPES[g[1]].name}-Gebiet aus ${g[2]} Kacheln`, have: g => largest(g[1]) },
   count: { text: g => `${g[2]}× ${TYPES[g[1]].name} auf der Insel`, have: g => tiles.filter(t => t.type === g[1]).length },
-  score: { text: g => `${g[2]} Punkte`, have: () => score },
+  score: { text: g => `${g[2]} Punkte erreichen`, have: () => score },
   quests: { text: g => `${g[2]} Aufträge erfüllen`, have: () => questsDone },
   // eine bestimmte Entdeckung mehrfach auf der Insel
-  find: { text: g => `${g[2]}× ${g[1]}`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
+  find: { text: g => `${g[2]}× ${g[1]} auf der Insel`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
   // ein einzelner Zug mit vielen Punkten
   move: { text: g => `Ein Zug mit ${g[2]} Punkten`, have: () => campMove },
   // mehrere Landschaften, jede mit einem zusammenhängenden Gebiet ab vier Kacheln
-  lands: { text: g => `${g[2]} Landschaften mit Gebiet ab 3`, have: () => typesNow().filter(t => largest(t) >= 3).length }
+  lands: { text: g => `${g[2]} Landschaften mit je 3 Kacheln aneinander`, have: () => typesNow().filter(t => largest(t) >= 3).length }
 };
 const goalText = g => GOALS[g[0]].text(g);
 const goalHave = g => GOALS[g[0]].have(g);
@@ -34,13 +34,13 @@ const goalHave = g => GOALS[g[0]].have(g);
 function goalHow(g) {
   const R = g[0] === 'find' ? REACTIONS.find(x => x.name === g[1]) : null;
   return {
-    area: 'Ein Gebiet sind gleiche Kacheln, die sich berühren.',
+    area: 'Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren.',
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
     score: 'Passende Nachbarn, Entdeckungen und erfüllte Aufträge bringen Punkte.',
-    quests: 'Felder mit ★ erfüllen einen der Aufträge oben.',
+    quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
     move: 'Es zählt alles, was ein einzelner Zug bringt: Nachbarn, Entdeckungen und Aufträge zusammen.',
-    lands: 'Ein Gebiet sind gleiche Kacheln, die sich berühren. Gebraucht werden mehrere Landschaften mit je einem solchen Gebiet.'
+    lands: 'Gebraucht werden mehrere Landschaften, von denen jeweils mindestens drei gleiche Kacheln aneinander liegen.'
   }[g[0]];
 }
 // Erklärung zum Ziel der Etappe: was zählt, wie weit man ist und wie es gelingt
@@ -61,13 +61,18 @@ function startStage(type, i) {
   startMusic();
   // beim ersten Mal das Prinzip, später jede neue Zielart einmal
   const goal = stageNow().goal;
-  if (!(stats.tips && stats.tips.stage)) tipOnce('stage', 'Oben links steht das Ziel dieser Etappe. Tippe darauf für Stand und Hilfe.');
+  if (!tourSeen('goal'))
+    setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
   else tipOnce('goal-' + goal[0], `Ziel dieser Etappe: ${goalText(goal)}. ${goalHow(goal)}`);
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
 on('placed', ({ q, r, before }) => {
   if (!demo && !tut) {
-    if (questsDone > before.questsDone) tipOnce('quest', 'Die Karten oben sind Aufträge. Felder mit ★ erfüllen einen davon.');
+    if (questsDone > before.questsDone)
+      tipOnce(
+        'quest',
+        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
+      );
     const t0 = map.get(key(q, r)); // würde hier etwas entstehen, das die Reise noch nicht geöffnet hat?
     for (const t of [t0].concat(t0 ? neighbours(q, r) : [])) {
       if (!t || t.opt) continue;
@@ -77,15 +82,15 @@ on('placed', ({ q, r, before }) => {
         tipOnce(
           reached(R.isle) ? 'lock-rare' : 'lock',
           reached(R.isle)
-            ? 'Hier entstünde etwas Seltenes. Es öffnet sich mit der ersten Etappe seiner Insel.'
-            : 'Hier entstünde eine Verwandlung, die sich erst später auf deiner Reise öffnet.'
+            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das geht erst, wenn du die erste Etappe der passenden Insel geschafft hast.'
+            : 'Auf diesem Feld würde sich die Kachel verwandeln. Diese Verwandlung lernst du erst auf einer späteren Insel deiner Reise.'
         );
         break;
       }
     }
   }
   if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
-    tipOnce('river', 'Neu im Beutel: der Fluss. Er wächst an Fluss und Wasser nebenan heran.');
+    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
   if (mode !== 'camp' || !camp) return;
   campMove = Math.max(campMove, score - before.score);
   if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');

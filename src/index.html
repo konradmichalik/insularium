@@ -44,6 +44,15 @@
   <div class="wordmark" role="img" aria-label="insularium"><span class="wmI">ı<i></i></span>nsular<span class="wmI">ı<i></i></span>um</div>
   <p>Die Insel entsteht …</p>
 </div>
+<div id="tour" hidden>
+  <div class="tourHole" id="tourHole"></div>
+  <div class="tourCard" id="tourCard" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourText">
+    <small id="tourStep"></small>
+    <b id="tourTitle"></b>
+    <p id="tourText"></p>
+    <div class="tourRow"><button type="button" class="tourSkip" id="tourSkip">Überspringen</button><button type="button" class="btn" id="tourNext">Weiter</button></div>
+  </div>
+</div>
 <div id="update" role="status" hidden><span>Neue Version verfügbar</span><button id="updateBtn" type="button">Aktualisieren</button><button id="updateLater" type="button" aria-label="Später">×</button></div>
 <p id="fail" hidden>Dieses Spiel braucht WebGL. In diesem Browser oder dieser Umgebung ist es nicht verfügbar.</p>
 
@@ -264,6 +273,7 @@
     <textarea id="saveText" rows="3" spellcheck="false" aria-label="Spielstand als Text" placeholder="Gesicherten Text hier einfügen" hidden></textarea>
   </div>
   <div class="opt"><span>Rekorde<small>Bestwerte und Zähler zurücksetzen. Reise und Entdeckungen bleiben.</small></span><button class="btn quiet sm" id="resetStats">Löschen</button></div>
+  <div class="opt"><span>Alles zurücksetzen<small>Löscht Reise, Entdeckungen, Medaillen und Rekorde und beginnt wieder bei der Ankunft. Die Einstellungen bleiben.</small></span><button class="btn quiet sm" id="resetAll">Löschen</button></div>
   <div class="foot"><button class="btn" id="settingsClose">Schließen</button></div>
 </div>
 

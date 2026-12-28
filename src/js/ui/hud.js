@@ -200,6 +200,26 @@ function hud() {
           : S
             ? `${S.glyph} ${S.name} · ${TYPES[S.type].name} ×2 · noch ${SLEN - (placed % SLEN)}`
             : cfg().name;
+  if (mode === 'camp' && camp) {
+    // Das Ziel der Etappe ist das Wichtigste auf dem Bildschirm: eigene Karte mit Überschrift, Stand und Balken statt einer kleinen Marke
+    const st = stageNow(),
+      need = st.goal[2],
+      have = Math.min(goalHave(st.goal), need),
+      mk = (el, cls, text) => Object.assign(document.createElement(el), { className: cls, textContent: text || '' }),
+      body = mk('span', 'goalBody'),
+      bar = mk('span', 'goalBar'),
+      fill = mk('i');
+    tag.className = 'tag goal' + (campHit ? ' hit' : '');
+    tag.title = 'Ziel erklären';
+    tag.textContent = '';
+    fill.style.width = (campHit ? 100 : Math.round((have / need) * 100)) + '%';
+    bar.append(fill);
+    body.append(
+      mk('small', '', campHit ? 'Ziel erreicht' : `Ziel der Etappe · ${stageSky(st)[1]}`),
+      mk('b', '', campHit ? 'Jetzt zählt jeder weitere Punkt' + campBest().replace(' · jetzt Punkte sammeln', '') : goalText(st.goal))
+    );
+    tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
+  }
   const rule = gameRule();
   tag.addEventListener('click', () =>
     showInfo(
@@ -240,18 +260,18 @@ function hud() {
           sh.className = 'qShort';
           sh.textContent =
             qu.kind === 'area'
-              ? `${TYPES[qu.type].name}-Gebiet ${qu.n}`
+              ? `${TYPES[qu.type].name}-Gebiet aus ${qu.n}`
               : qu.kind === 'count'
-                ? `${qu.n}× ${TYPES[qu.type].name}`
+                ? `${qu.n}× ${TYPES[qu.type].name} legen`
                 : qu.kind === 'score'
-                  ? 'Punkte im Zug'
+                  ? 'Punkte in 1 Zug'
                   : qu.kind === 'fill'
                     ? qu.n === 6
                       ? 'Lücke schließen'
-                      : qu.n + ' Nachbarn'
+                      : `Feld mit ${qu.n} Nachbarn`
                     : questBadge(qu)
                       ? QUEST_EXTRA.find(X => X.kind === qu.kind).short
-                      : `Dorf, ${qu.n} Arten`;
+                      : `Dorf an ${qu.n} Landschaften`;
           d.setAttribute('aria-label', 'Auftrag: ' + qu.text);
           col.append(t, sh);
           if (pic) d.append(pic);

@@ -1684,11 +1684,21 @@ function addSeason(material, kind) {
       c0 = mix(c0, vec3(0.78, 0.63, 0.25) * (0.55 + lum * 0.95), sea.y * 0.62); c0 = mix(c0, c0 * vec3(0.9, 1.12, 0.88), sea.z); c0 = mix(c0, c0 * vec3(1.14, 1.04, 0.72), sea.w);
     } else if (uSeaK < 4.5) { // Halme, Blumen, Korn: verschwinden im Winter fast unter dem Schnee
       c0 = mix(c0, c0 * vec3(1.28, 0.98, 0.58), sea.y); c0 = mix(c0, c0 * vec3(0.95, 1.1, 0.95), sea.z); c0 = mix(c0, c0 * vec3(1.12, 1.04, 0.8), sea.w);
-      c0 = mix(c0, vec3(0.93, 0.96, 1.0), sea.x * 0.82);
+      c0 = mix(c0, vec3(0.93, 0.96, 1.0), sea.x * 0.42); // Halme und Korn ragen aus dem Schnee, daran erkennt man Feld und Wiese
     }
-    float lo = uSeaK > 4.5 ? 0.02 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.2 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.12 : 0.32;
-    float snow = uSeaK > 3.5 && uSeaK < 4.5 ? 0.0 : smoothstep(lo, lo + (uSeaK > 1.5 && uSeaK < 2.5 ? 0.6 : 0.4), up) * sea.x * (uSeaK > 1.5 && uSeaK < 2.5 ? 0.82 : 1.0);
-    diffuseColor.rgb = mix(c0, vec3(0.95, 0.975, 1.0), snow);
+    // Winter: jede Landschaft bleibt erkennbar. Der Boden trägt Schnee in seinem eigenen Ton und apere Flecken,
+    // Nadelbäume bleiben dunkelgrün mit weißen Spitzen, kahle Laubkronen graubraun, Dächer schimmern durch. Nur Fels wird ganz weiß.
+    float lo = uSeaK > 4.5 ? 0.02 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.5 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.4 : 0.32;
+    float most = uSeaK > 4.5 ? 1.0 : uSeaK > 2.5 && uSeaK < 3.5 ? 0.92 : uSeaK > 1.5 && uSeaK < 2.5 ? 0.45 : uSeaK > 0.5 && uSeaK < 1.5 ? 0.4 : 0.8;
+    vec3 snowC = vec3(0.95, 0.975, 1.0);
+    if (uSeaK > 2.5 && uSeaK < 3.5) {
+      float thaw = 0.5 + 0.5 * sin(vSeaP.x * 6.3 + sin(vSeaP.z * 4.7) * 2.2) * sin(vSeaP.z * 5.9 + 1.3);
+      most *= mix(0.55, 1.0, smoothstep(0.2, 0.6, thaw));
+      snowC = mix(snowC, clamp(c0 * 1.3 + 0.2, 0.0, 1.0), 0.5);
+    }
+    if (uSeaK > 0.5 && uSeaK < 1.5) c0 = mix(c0, vec3(0.46, 0.38, 0.3) * (0.55 + lum), sea.x * 0.8 * clamp((c0.g - max(c0.r, c0.b)) * 9.0, 0.0, 1.0));
+    float snow = uSeaK > 3.5 && uSeaK < 4.5 ? 0.0 : smoothstep(lo, lo + 0.4, up) * sea.x * most;
+    diffuseColor.rgb = mix(c0, snowC, snow);
   }`
       );
   };
@@ -5488,7 +5498,7 @@ const DIRS = [
 const MODES = {
   free: {
     name: 'Freie Insel',
-    info: 'Zufällige Kacheln, Aufträge bringen Nachschub',
+    info: 'Eine Insel ohne Vorgabe: so viele Punkte wie möglich, jeder Auftrag bringt eine Kachel mehr',
     deck: 26,
     quests: 3,
     bonus: true,
@@ -5507,7 +5517,7 @@ const MODES = {
   storm: {
     need: 6,
     name: 'Stürmische Insel',
-    info: 'Alle 6 Kacheln zieht ein Sturm auf und reißt die ungeschützteste Randkachel fort',
+    info: 'Nach jeder sechsten Kachel reißt ein Sturm die Kachel fort, die am weitesten herausragt',
     deck: 28,
     quests: 3,
     bonus: true,
@@ -5636,7 +5646,9 @@ try {
   stats.best = Math.max(stats.best, +localStorage.getItem('diorama-best') || 0);
 } catch (e) {}
 if (!stats.bestBy || typeof stats.bestBy !== 'object') stats.bestBy = {};
+let noSave = false; // nach „Alles zurücksetzen“ schreibt bis zum Neuladen nichts mehr in den Speicher
 const saveStats = () => {
+  if (noSave) return;
   try {
     localStorage.setItem('diorama-stats', JSON.stringify(stats));
   } catch (e) {}
@@ -5793,16 +5805,16 @@ function showQuest(qu) {
     prog = '';
   if (qu.kind === 'area') {
     const cur = largest(qu.type);
-    text = `Lege ${N}-Kacheln so, dass ${qu.n} davon ein zusammenhängendes Gebiet bilden. Zusammenhängend heißt: Die Kacheln berühren sich an einer Kante. Erfüllt ist der Auftrag mit der Kachel, die das Gebiet auf ${qu.n} bringt.`;
+    text = `Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren. Lege ${N}-Kacheln aneinander, bis ${qu.n} davon zusammenhängen. Erfüllt ist der Auftrag mit der Kachel, die das Gebiet auf ${qu.n} bringt.`;
     prog = `Dein größtes ${N}-Gebiet hat gerade ${cur} ${cur === 1 ? 'Kachel' : 'Kacheln'}.`;
   } else if (qu.kind === 'count') {
     text = `Lege ${qu.n} ${N}-Kacheln. Wohin, ist egal, sie müssen sich nicht berühren. Gezählt wird ab dem Moment, in dem der Auftrag erschienen ist.`;
     prog = `Bisher ${Math.min(qu.p, qu.n)} von ${qu.n}.`;
   } else if (qu.kind === 'score')
-    text = `Lege eine Kachel, die mit einem einzigen Zug mindestens ${qu.n} Punkte bringt. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die aktuelle Kachel dort gibt. Viele gleiche Nachbarn bringen am meisten.`;
+    text = `Lege eine Kachel auf ein Feld, auf dem mindestens +${qu.n} steht. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die Kachel in deiner Hand dort bringt. Viele gleiche Nachbarn bringen am meisten.`;
   else if (qu.kind === 'turn')
     text =
-      'Lege eine Kachel so, dass sich etwas verwandelt: sie selbst oder eine Nachbarin. Welche Nachbarschaften das auslösen, steht in der Ablage unter der Kachel. Hier zeigt kein Stern das passende Feld, das findest du selbst.';
+      'Manche Kacheln verändern sich neben einer bestimmten Landschaft: Ein Wald neben einem Dorf wird zum Beispiel zur Lichtung. Lege eine Kachel so, dass das passiert, bei ihr selbst oder bei einer Nachbarin. Welche Nachbarn deine Kachel verwandeln, steht unten in der Ablage hinter dem ✦. Hier zeigt kein Stern das passende Feld, das findest du selbst.';
   else if (qu.kind === 'join')
     text =
       'Lege eine Kachel zwischen zwei getrennte Gebiete derselben Landschaft, sodass sie zu einem zusammenwachsen. Zum Beispiel einen Wald in die Lücke zwischen zwei Wäldern.';
@@ -5819,7 +5831,7 @@ function showQuest(qu) {
     prog,
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
-      ' Felder mit ★ erfüllen mit der aktuellen Kachel einen Auftrag. Danach kommt sofort ein neuer.',
+      ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
     qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type)
   );
 }
@@ -5841,9 +5853,17 @@ function showInfo(title, text, prog, foot, img) {
 /* Weitere Auftragsarten kommen mit der Reise dazu: je eine, sobald eine Insel vollendet ist.
    Auf der Insel des Tages bleiben sie aus, damit alle dieselben Aufträge bekommen. */
 const QUEST_EXTRA = [
-  { kind: 'turn', isle: 'wald', n: 1, text: 'Eine Verwandlung auslösen', badge: '✦', short: 'Verwandlung', name: 'Verwandlung' },
-  { kind: 'join', isle: 'feld', n: 2, text: 'Zwei Gebiete verbinden', badge: '2', short: '2 Gebiete', name: 'Gebiete verbinden' },
-  { kind: 'four', isle: 'berg', n: 4, text: 'Kachel neben 4 Landschaftsarten', badge: '4', short: '4 Arten', name: 'Bunte Ecke' }
+  { kind: 'turn', isle: 'wald', n: 1, text: 'Eine Verwandlung auslösen', badge: '✦', short: 'Etwas verwandeln', name: 'Verwandlung' },
+  { kind: 'join', isle: 'feld', n: 2, text: 'Zwei Gebiete verbinden', badge: '2', short: 'Gebiete verbinden', name: 'Gebiete verbinden' },
+  {
+    kind: 'four',
+    isle: 'berg',
+    n: 4,
+    text: 'Kachel neben 4 verschiedenen Landschaften',
+    badge: '4',
+    short: '4 Landschaften',
+    name: 'Bunte Ecke'
+  }
 ];
 function questOpen(X) {
   return campDone(X.isle, 2);
@@ -5886,7 +5906,7 @@ function genQuest(not) {
     } else if (r < 0.4) {
       const cur = largest(type),
         n = Math.max(QMIN[type], cur + 1 + Math.floor(next(questSt) * 2) + questLvOf('area' + type));
-      q = { kind: 'area', type, n, p: cur, text: `${N}-Gebiet mit ${n}` };
+      q = { kind: 'area', type, n, p: cur, text: `Ein ${N}-Gebiet aus ${n} Kacheln` };
     } else if (r < 0.68) {
       const n = (type === 'dorf' || type === 'berg' || type === 'wueste' || type === 'fluss' ? 2 : 3) + questLvOf('count' + type);
       q = { kind: 'count', type, n, p: 0, text: `${n}× ${N} legen` };
@@ -5898,16 +5918,16 @@ function genQuest(not) {
     } else if (r < 0.94) {
       const n = 4 + questLvOf('fill');
       if (n > 6) continue;
-      q = { kind: 'fill', n, p: 0, text: n === 6 ? 'Eine Lücke ganz schließen' : `Kachel mit ${n} Nachbarn legen` };
+      q = { kind: 'fill', n, p: 0, text: n === 6 ? 'Eine Lücke ganz schließen' : `Ein Feld mit ${n} Nachbarn füllen` };
     } else {
       const n = 3 + questLvOf('mix');
       if (n > 4) continue;
-      q = { kind: 'mix', n, p: 0, text: `Dorf neben ${n} Landschaftsarten` };
+      q = { kind: 'mix', n, p: 0, text: `Dorf neben ${n} verschiedenen Landschaften` };
     }
     if (tries < 30 && not && questKey(q) === not) continue; // was eben erfüllt wurde, kommt nicht gleich wieder
     if (!quests.some(o => o && o.kind === q.kind && o.type === q.type) && questFits(q)) return q;
   }
-  return { kind: 'fill', n: 4, p: 0, text: 'Kachel mit 4 Nachbarn legen' };
+  return { kind: 'fill', n: 4, p: 0, text: 'Ein Feld mit 4 Nachbarn füllen' };
 }
 // groups: wie viele getrennte Gebiete der eigenen Art die Kachel berührt; changed: ob der Zug eine Verwandlung ausgelöst hat (vorab nicht bekannt)
 function questHit(qu, type, g, nb, distinct, size, groups, changed) {
@@ -5925,37 +5945,37 @@ const QUEST_KINDS = [
   {
     kind: 'area',
     name: 'Gebiet',
-    eg: 'Wald-Gebiet mit 5',
-    short: 'Gleiche Kacheln zu einem Gebiet verbinden.',
-    text: 'Gleiche Kacheln so legen, dass sie sich berühren und zusammen die geforderte Größe erreichen.'
+    eg: 'Ein Wald-Gebiet aus 5 Kacheln',
+    short: 'Gleiche Kacheln aneinanderlegen.',
+    text: 'Gleiche Kacheln aneinanderlegen, bis so viele zusammenhängen wie verlangt. Sie müssen sich an einer Kante berühren.'
   },
   {
     kind: 'count',
     name: 'Anzahl',
     eg: '3× Feld legen',
     short: 'Eine Landschaft mehrmals legen, egal wohin.',
-    text: 'Eine Landschaft mehrmals legen, egal wohin. Gezählt wird ab dem Erscheinen des Auftrags.'
+    text: 'Eine Landschaft mehrmals legen, egal wohin. Es zählen nur Kacheln, die du legst, nachdem der Auftrag erschienen ist.'
   },
   {
     kind: 'score',
     name: 'Großer Zug',
     eg: 'Ein Zug mit 30 Punkten',
     short: 'Mit einer einzigen Kachel viele Punkte holen.',
-    text: 'Mit einer einzigen Kachel die geforderte Punktzahl holen.'
+    text: 'Eine Kachel auf ein Feld legen, auf dem mindestens die verlangte Punktzahl steht.'
   },
   {
     kind: 'fill',
     name: 'Lücke füllen',
-    eg: 'Kachel mit 4 Nachbarn legen',
-    short: 'Eine Bucht mit vier Nachbarn schließen.',
-    text: 'Eine Kachel in eine Bucht legen, die schon an vier Kacheln grenzt.'
+    eg: 'Ein Feld mit 4 Nachbarn füllen',
+    short: 'Ein freies Feld füllen, das schon von Kacheln umgeben ist.',
+    text: 'Eine Kachel auf ein freies Feld legen, an das schon mindestens vier Kacheln grenzen. Solche Felder liegen in Buchten und Lücken der Insel.'
   },
   {
     kind: 'mix',
     name: 'Dorf mit Aussicht',
-    eg: 'Dorf neben 3 Landschaftsarten',
-    short: 'Ein Dorf zwischen drei Landschaften setzen.',
-    text: 'Ein Dorf dorthin legen, wo drei verschiedene Landschaften angrenzen.'
+    eg: 'Dorf neben 3 verschiedenen Landschaften',
+    short: 'Ein Dorf zwischen verschiedene Landschaften setzen.',
+    text: 'Ein Dorf auf ein Feld legen, an das drei verschiedene Landschaften grenzen, zum Beispiel Wald, Feld und Wasser.'
   }
 ];
 function openQuests() {
@@ -6158,8 +6178,8 @@ function discover(id, delay) {
         tipOnce(
           RBY[id].special ? 'special' : 'rare',
           RBY[id].special
-            ? 'Besondere Entdeckungen entstehen nur in einer bestimmten Jahreszeit oder bei Nacht.'
-            : 'Seltene Entdeckungen brauchen mehr als einen passenden Nachbarn.'
+            ? 'Das war eine besondere Entdeckung: Sie gelingt nur in einer bestimmten Jahreszeit oder bei Nacht.'
+            : 'Das war eine seltene Entdeckung: Dafür müssen mehrere passende Nachbarn zugleich anliegen.'
         ),
       delay + 2500
     );
@@ -6451,7 +6471,7 @@ function refreshFrontier() {
   if ([...frontier.values()].some(c => c.turn === 2))
     tipOnce(
       'turnHint',
-      'Ein dunkles Feld mit ✦ heißt: Hier entstünde mit dieser Kachel eine seltene Entdeckung, die du noch nicht kennst.'
+      'Ein dunkles Feld mit ✦ heißt: Legst du die Kachel hierhin, verwandelt sie sich in etwas Seltenes, das du noch nicht kennst.'
     );
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
@@ -6517,7 +6537,7 @@ function toScreen(x, y, z) {
 }
 /* Zwischenerfolg: ein Siegel mit Sechseck-Konfetti, der neue Auftragszettel rutscht nach, der Sonnenbogen pulst */
 const fresh = new Set();
-function celebrate(title, reward, delay, kicker, glyph) {
+function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
   if (demo) return;
   setTimeout(() => {
     if (over) return; // am Ende erzählt die Abschlusskarte, was erreicht wurde
@@ -6529,7 +6549,10 @@ function celebrate(title, reward, delay, kicker, glyph) {
     burst.className = 'burst';
     seal.className = 'seal';
     txt.className = 'cheerText';
-    seal.textContent = glyph || '★';
+    if (sealHtml) {
+      seal.className = 'seal medalSeal'; // eine Errungenschaft zeigt ihre Medaille statt eines Zeichens
+      seal.innerHTML = sealHtml;
+    } else seal.textContent = glyph || '★';
     const tones = ['#F6CF57', '#7DBE5A', '#4FB0DC', '#E9806A', '#FBF8EE'];
     for (let k = 0; k < 14; k++) {
       const p = document.createElement('i');
@@ -6554,7 +6577,8 @@ function celebrate(title, reward, delay, kicker, glyph) {
       void dial.offsetWidth;
       dial.classList.add('pulse');
     }
-    setTimeout(() => el.remove(), 2700);
+    while ($('cheers').children.length > 3) $('cheers').firstElementChild.remove(); // höchstens drei übereinander
+    setTimeout(() => el.remove(), 5100);
   }, delay);
 }
 /* Die Punkte-Marken liegen als Schrift über dem Bild: zieht eine Wolke davor, blenden sie aus */
@@ -6752,7 +6776,7 @@ function gift(R, x, z, delay) {
     pts.find += 20;
   }
   popup(x, 0.45, z, cfg().bonus ? '+1 Kachel' : 'Geschenk +20', false, delay + 500, 'turn');
-  tipOnce('gift', 'Manche Entdeckungen schenken einmal je Insel eine Kachel.');
+  tipOnce('gift', 'Diese Entdeckung hat dir eine Kachel geschenkt. Das tut sie einmal je Insel.');
 }
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));
@@ -8098,6 +8122,7 @@ function openJournal() {
     if (!cur || !cur.scrollIntoView) return;
     if (!fresh || !was) {
       cur.scrollIntoView({ block: 'center', behavior: 'auto' });
+      if (arrived() && !demo) setTimeout(() => !$('journal').hidden && $('jrIsleView').hidden && tour('map'), 500); // beim ersten Mal erklärt ein Rundgang die Karte
       return;
     }
     /* Eine Etappe ist neu geschafft: die Karte zeigt erst die Insel, auf der das geschah, ihr Etappenstein leuchtet auf,
@@ -8601,8 +8626,144 @@ function tipOnce(id, text) {
   clearTimeout(tipTimer);
   tipTimer = setTimeout(() => {
     if (!tut) box.hidden = true;
-  }, 9000);
+  }, 12000);
 }
+/* Tipp und Erfolgsmeldungen teilen sich den Platz über der Ablage: solange ein Tipp offen ist, rücken die Meldungen um seine Höhe nach oben */
+if (typeof MutationObserver === 'function')
+  new MutationObserver(() => {
+    const box = $('coach'),
+      open = !box.hidden && box.classList.contains('tip');
+    document.body.style.setProperty('--tip-h', open ? box.offsetHeight + 10 + 'px' : '0px');
+  }).observe($('coach'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+/* ---------- Rundgang: zeigt Stück für Stück, was wo steht. Ein Lichtfleck hebt den Bereich hervor, eine Karte erklärt ihn.
+   Drei kurze Rundgänge, jeder nur einmal: die Anzeigen im Spiel (während der Ankunft), das Ziel der ersten Etappe, die Reisekarte. ---------- */
+const TOURS = {
+  hud: [
+    [
+      '#scoreBtn',
+      'Deine Punkte',
+      'Jede Kachel bringt Punkte für passende Nachbarn. Tippe auf die Zahl, um zu sehen, woher deine Punkte kommen.'
+    ],
+    [
+      '#bagBtn',
+      'Kacheln und Tageszeit',
+      'So viele Kacheln hast du noch. Die Sonne wandert mit: Erreicht sie den Mond, ist die Insel fertig.'
+    ],
+    [
+      '#quests',
+      'Aufträge',
+      'Kleine Aufgaben nebenbei. Jede erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
+    ],
+    [
+      '.tray',
+      'Deine Kachel',
+      'Hier liegt die Kachel, die du als Nächstes legst, und was sie neben welchen Nachbarn bringt. „Tauschen“ holt stattdessen die folgende.'
+    ],
+    [
+      '',
+      'Zahlen und Sterne auf der Insel',
+      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag.'
+    ],
+    [
+      '.hud .right',
+      'Zurück und Menü',
+      'Der Pfeil nimmt den letzten Zug zurück. Im Menü findest du die Reisekarte, deine Sammlung und die Einstellungen.'
+    ]
+  ],
+  goal: [
+    [
+      '.tag.goal',
+      'Das Ziel der Etappe',
+      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Die Aufträge darunter helfen dabei, sind aber nicht das Ziel. Tippe auf die Karte für Hilfe.'
+    ]
+  ],
+  map: [
+    [
+      '.jrHead',
+      'Die Reisekarte',
+      'Deine Reise führt über sieben Inseln, jede mit drei Etappen. Hier siehst du, wie weit du gekommen bist.'
+    ],
+    [
+      '.rtStop.here',
+      'Wo du gerade bist',
+      'Der Ballon zeigt deine Insel. Die drei Steine daneben sind ihre Etappen, ein goldener ist geschafft. Tippe eine Insel an, um ihre Etappen und Entdeckungen zu sehen.'
+    ],
+    ['.jrNext', 'Weiterreisen', 'Hier steht die nächste Etappe mit Jahreszeit und Ziel. „Weiterreisen“ bringt dich hin.']
+  ]
+};
+let tourOff = false, // Tests schalten die Rundgänge ab
+  tourNow = null;
+const tourSeen = id => !!(stats.tours && stats.tours[id]);
+function tourShow() {
+  const T = tourNow,
+    [sel, title, text] = T.steps[T.i],
+    el = sel ? document.querySelector(sel) : null,
+    hole = $('tourHole'),
+    card = $('tourCard'),
+    W = innerWidth,
+    H = innerHeight;
+  if (el && el.scrollIntoView && T.id === 'map') el.scrollIntoView({ block: 'center' });
+  const r = el && el.getBoundingClientRect(),
+    ok = r && r.width > 4 && r.height > 4,
+    p = 6,
+    x = ok ? Math.max(4, r.left - p) : W / 2,
+    y = ok ? Math.max(4, r.top - p) : H * 0.42,
+    w = ok ? Math.min(W - 8, r.right + p) - x : 0,
+    h = ok ? Math.min(H - 8, r.bottom + p) - y : 0;
+  Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  hole.classList.toggle('none', !ok);
+  $('tourStep').textContent = T.steps.length > 1 ? `${T.i + 1} von ${T.steps.length}` : 'Gut zu wissen';
+  $('tourTitle').textContent = title;
+  $('tourText').textContent = text;
+  $('tourNext').textContent = T.i === T.steps.length - 1 ? 'Verstanden' : 'Weiter';
+  $('tourSkip').hidden = T.steps.length < 2 || T.i === T.steps.length - 1;
+  // die Karte steht unter dem Lichtfleck, wenn er oben liegt, sonst darüber; ohne Ziel in der Mitte
+  const below = !ok || y + h / 2 < H / 2;
+  card.style.top = ok ? (below ? Math.min(H - card.offsetHeight - 12, y + h + 14) + 'px' : 'auto') : '108px'; // ohne Lichtfleck steht die Karte oben und lässt die Insel frei
+  card.style.bottom = ok && !below ? H - y + 14 + 'px' : 'auto';
+  card.classList.remove('in');
+  void card.offsetWidth;
+  card.classList.add('in');
+}
+function tourEnd() {
+  if (!tourNow) return;
+  const T = tourNow;
+  tourNow = null;
+  $('tour').hidden = true;
+  if (!stats.tours) stats.tours = {};
+  stats.tours[T.id] = 1;
+  saveStats();
+  if (T.done) T.done();
+}
+function tour(id, done) {
+  if (tourOff || tourNow || tourSeen(id) || over) return false;
+  tourNow = { id, i: 0, steps: TOURS[id], done };
+  $('tour').hidden = false;
+  tourShow();
+  $('tourNext').focus({ preventScroll: true });
+  sfxUi('tick');
+  return true;
+}
+$('tourNext').addEventListener('click', () => {
+  if (!tourNow) return;
+  if (++tourNow.i >= tourNow.steps.length) tourEnd();
+  else {
+    tourShow();
+    sfxUi('tick');
+  }
+});
+$('tourSkip').addEventListener('click', tourEnd);
+addEventListener('resize', () => tourNow && tourShow());
+addEventListener(
+  'keydown',
+  ev => {
+    if (tourNow && ev.key === 'Escape') {
+      ev.stopPropagation();
+      tourEnd();
+    }
+  },
+  true
+);
 /* ---------- Spielart wählen: ein eigener Schirm, vom Intro und aus dem Menü ---------- */
 
 function openModes() {
@@ -8695,7 +8856,7 @@ const TUT = [
   {
     text: c =>
       (c.turned || 'Neben einem Dorf wird ein Wald zur Lichtung. ') +
-      'Solche Verwandlungen sind Entdeckungen. Oben liegen jetzt Aufträge; bau die Insel in Ruhe zu Ende.'
+      'Solche Verwandlungen heißen Entdeckungen und werden gesammelt. Bau die Insel jetzt in Ruhe zu Ende.'
   }
 ];
 /* Damit jeder Schritt zeigt, was er ankündigt: die ersten Wälder liegen nicht am Dorf (sonst gäbe es die Verwandlung zu früh),
@@ -8743,6 +8904,7 @@ function endTut() {
   showCoach();
 }
 function startTut() {
+  if (arrived()) stats.tours = {}; // wer die Ankunft wiederholt, bekommt auch die Rundgänge noch einmal
   if (demo) {
     demo = false;
     clearInterval(demoTimer);
@@ -8796,6 +8958,8 @@ on('placed', ({ q, r, before }) => {
   if (tut < TUT.length && !over) {
     tut++;
     showCoach();
+    // sind die Aufträge eingeblendet, führt ein kurzer Rundgang durch alles, was auf dem Bildschirm steht
+    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2200);
     if (tut === TUT.length) {
       tutLearned();
       saveStats();
@@ -8876,17 +9040,29 @@ MODES.camp = {
 /* ---------- MILESTONES: Ziele über alle Inseln hinweg, je drei Stufen ---------- */
 // `have` liest den Stand aus dem gespeicherten Fortschritt; `unit` beschreibt, was gezählt wird
 const MILESTONES = [
-  { id: 'isles', name: 'Inselbauer', unit: 'Inseln vollendet', steps: [5, 25, 100], have: () => stats.games || 0 },
+  { id: 'isles', name: 'Inselbauer', unit: 'Inseln zu Ende gebaut', steps: [5, 25, 100], have: () => stats.games || 0 },
   { id: 'tiles', name: 'Kachelleger', unit: 'Kacheln gelegt', steps: [100, 500, 2000], have: () => (stats.ms && stats.ms.tiles) || 0 },
   { id: 'quests', name: 'Auftragsbuch', unit: 'Aufträge erfüllt', steps: [20, 100, 400], have: () => stats.quests || 0 },
-  { id: 'finds', name: 'Entdecker', unit: 'Entdeckungen gemacht', steps: [10, 25, 46], have: () => foundCount() },
-  { id: 'stages', name: 'Weltreisender', unit: 'Etappen geschafft', steps: [3, 12, 21], have: () => stagesDone() },
-  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer Insel', steps: [600, 900, 1200], have: () => stats.best || 0 },
-  { id: 'move', name: 'Großer Wurf', unit: 'Punkte in einem Zug', steps: [60, 90, 120], have: () => (stats.ms && stats.ms.move) || 0 },
-  { id: 'area', name: 'Weites Land', unit: 'Kacheln im größten Gebiet', steps: [8, 12, 16], have: () => (stats.ms && stats.ms.area) || 0 },
+  { id: 'finds', name: 'Entdecker', unit: 'verschiedene Entdeckungen gefunden', steps: [10, 25, 46], have: () => foundCount() },
+  { id: 'stages', name: 'Weltreisender', unit: 'Etappen der Reise geschafft', steps: [3, 12, 21], have: () => stagesDone() },
+  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer einzigen Insel', steps: [600, 900, 1200], have: () => stats.best || 0 },
+  {
+    id: 'move',
+    name: 'Großer Wurf',
+    unit: 'Punkte mit einer einzigen Kachel',
+    steps: [60, 90, 120],
+    have: () => (stats.ms && stats.ms.move) || 0
+  },
+  { id: 'area', name: 'Weites Land', unit: 'gleiche Kacheln aneinander', steps: [8, 12, 16], have: () => (stats.ms && stats.ms.area) || 0 },
   { id: 'daily', name: 'Tagesgast', unit: 'Inseln des Tages gespielt', steps: [3, 10, 30], have: () => (stats.ms && stats.ms.daily) || 0 },
-  { id: 'streak', name: 'Treue Seele', unit: 'Tage in Folge', steps: [3, 7, 14], have: () => (stats.ms && stats.ms.streak) || 0 },
-  { id: 'meets', name: 'Gern gesehen', unit: 'verschiedene Begegnungen', steps: [3, 6, 8], have: () => meetCount() }
+  {
+    id: 'streak',
+    name: 'Treue Seele',
+    unit: 'Tage in Folge die Insel des Tages gespielt',
+    steps: [3, 7, 14],
+    have: () => (stats.ms && stats.ms.streak) || 0
+  },
+  { id: 'meets', name: 'Gern gesehen', unit: 'verschiedene Inselgäste angetippt', steps: [3, 6, 8], have: () => meetCount() }
 ];
 /* ---------- Die Reise im Spiel: Etappen starten, Ziele prüfen, Entdeckungen freischalten ---------- */
 let camp = null,
@@ -8907,16 +9083,16 @@ const stageNow = () => (camp ? STAGES[camp.type][camp.i] : null);
 const destOf = t => DEST.find(d => d.type === t);
 // Zielarten einer Etappe: [Art, Landschaft oder Entdeckung, Menge]
 const GOALS = {
-  area: { text: g => `${TYPES[g[1]].name}-Gebiet mit ${g[2]}`, have: g => largest(g[1]) },
+  area: { text: g => `Ein ${TYPES[g[1]].name}-Gebiet aus ${g[2]} Kacheln`, have: g => largest(g[1]) },
   count: { text: g => `${g[2]}× ${TYPES[g[1]].name} auf der Insel`, have: g => tiles.filter(t => t.type === g[1]).length },
-  score: { text: g => `${g[2]} Punkte`, have: () => score },
+  score: { text: g => `${g[2]} Punkte erreichen`, have: () => score },
   quests: { text: g => `${g[2]} Aufträge erfüllen`, have: () => questsDone },
   // eine bestimmte Entdeckung mehrfach auf der Insel
-  find: { text: g => `${g[2]}× ${g[1]}`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
+  find: { text: g => `${g[2]}× ${g[1]} auf der Insel`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
   // ein einzelner Zug mit vielen Punkten
   move: { text: g => `Ein Zug mit ${g[2]} Punkten`, have: () => campMove },
   // mehrere Landschaften, jede mit einem zusammenhängenden Gebiet ab vier Kacheln
-  lands: { text: g => `${g[2]} Landschaften mit Gebiet ab 3`, have: () => typesNow().filter(t => largest(t) >= 3).length }
+  lands: { text: g => `${g[2]} Landschaften mit je 3 Kacheln aneinander`, have: () => typesNow().filter(t => largest(t) >= 3).length }
 };
 const goalText = g => GOALS[g[0]].text(g);
 const goalHave = g => GOALS[g[0]].have(g);
@@ -8924,13 +9100,13 @@ const goalHave = g => GOALS[g[0]].have(g);
 function goalHow(g) {
   const R = g[0] === 'find' ? REACTIONS.find(x => x.name === g[1]) : null;
   return {
-    area: 'Ein Gebiet sind gleiche Kacheln, die sich berühren.',
+    area: 'Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren.',
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
     score: 'Passende Nachbarn, Entdeckungen und erfüllte Aufträge bringen Punkte.',
-    quests: 'Felder mit ★ erfüllen einen der Aufträge oben.',
+    quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
     move: 'Es zählt alles, was ein einzelner Zug bringt: Nachbarn, Entdeckungen und Aufträge zusammen.',
-    lands: 'Ein Gebiet sind gleiche Kacheln, die sich berühren. Gebraucht werden mehrere Landschaften mit je einem solchen Gebiet.'
+    lands: 'Gebraucht werden mehrere Landschaften, von denen jeweils mindestens drei gleiche Kacheln aneinander liegen.'
   }[g[0]];
 }
 // Erklärung zum Ziel der Etappe: was zählt, wie weit man ist und wie es gelingt
@@ -8951,13 +9127,18 @@ function startStage(type, i) {
   startMusic();
   // beim ersten Mal das Prinzip, später jede neue Zielart einmal
   const goal = stageNow().goal;
-  if (!(stats.tips && stats.tips.stage)) tipOnce('stage', 'Oben links steht das Ziel dieser Etappe. Tippe darauf für Stand und Hilfe.');
+  if (!tourSeen('goal'))
+    setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
   else tipOnce('goal-' + goal[0], `Ziel dieser Etappe: ${goalText(goal)}. ${goalHow(goal)}`);
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
 on('placed', ({ q, r, before }) => {
   if (!demo && !tut) {
-    if (questsDone > before.questsDone) tipOnce('quest', 'Die Karten oben sind Aufträge. Felder mit ★ erfüllen einen davon.');
+    if (questsDone > before.questsDone)
+      tipOnce(
+        'quest',
+        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
+      );
     const t0 = map.get(key(q, r)); // würde hier etwas entstehen, das die Reise noch nicht geöffnet hat?
     for (const t of [t0].concat(t0 ? neighbours(q, r) : [])) {
       if (!t || t.opt) continue;
@@ -8967,15 +9148,15 @@ on('placed', ({ q, r, before }) => {
         tipOnce(
           reached(R.isle) ? 'lock-rare' : 'lock',
           reached(R.isle)
-            ? 'Hier entstünde etwas Seltenes. Es öffnet sich mit der ersten Etappe seiner Insel.'
-            : 'Hier entstünde eine Verwandlung, die sich erst später auf deiner Reise öffnet.'
+            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das geht erst, wenn du die erste Etappe der passenden Insel geschafft hast.'
+            : 'Auf diesem Feld würde sich die Kachel verwandeln. Diese Verwandlung lernst du erst auf einer späteren Insel deiner Reise.'
         );
         break;
       }
     }
   }
   if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
-    tipOnce('river', 'Neu im Beutel: der Fluss. Er wächst an Fluss und Wasser nebenan heran.');
+    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
   if (mode !== 'camp' || !camp) return;
   campMove = Math.max(campMove, score - before.score);
   if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');
@@ -9337,7 +9518,12 @@ on('placed', ({ before }) => {
   if (demo || tutGame) return;
   const ms = mileStats();
   ms.tiles = (ms.tiles || 0) + 1;
-  ms.move = Math.max(ms.move || 0, score - before.score); // gemeldet wird am Ende der Insel, damit das Spiel ruhig bleibt
+  ms.move = Math.max(ms.move || 0, score - before.score);
+  // eine neu erreichte Stufe wird sofort mit ihrer Medaille gefeiert und steht am Ende noch einmal auf der Abschlusskarte
+  for (const m of mileCheck()) {
+    gameMiles.push(m);
+    celebrate(m.name, m.note, 900, `Medaille · ${m.tier}`, '', medalSvg(m.id, m.level));
+  }
 });
 on('finished', () => {
   if (tutGame) return;
@@ -9345,7 +9531,7 @@ on('finished', () => {
   ms.area = Math.max(ms.area || 0, ...ORDER.map(t => largest(t)));
   if (mode === 'daily') ms.daily = (ms.daily || 0) + 1;
   ms.streak = Math.max(ms.streak || 0, stats.streak || 0);
-  gameMiles = mileCheck();
+  gameMiles.push(...mileCheck());
 });
 function openMiles() {
   menu.hidden = true;
@@ -9613,6 +9799,26 @@ function hud() {
           : S
             ? `${S.glyph} ${S.name} · ${TYPES[S.type].name} ×2 · noch ${SLEN - (placed % SLEN)}`
             : cfg().name;
+  if (mode === 'camp' && camp) {
+    // Das Ziel der Etappe ist das Wichtigste auf dem Bildschirm: eigene Karte mit Überschrift, Stand und Balken statt einer kleinen Marke
+    const st = stageNow(),
+      need = st.goal[2],
+      have = Math.min(goalHave(st.goal), need),
+      mk = (el, cls, text) => Object.assign(document.createElement(el), { className: cls, textContent: text || '' }),
+      body = mk('span', 'goalBody'),
+      bar = mk('span', 'goalBar'),
+      fill = mk('i');
+    tag.className = 'tag goal' + (campHit ? ' hit' : '');
+    tag.title = 'Ziel erklären';
+    tag.textContent = '';
+    fill.style.width = (campHit ? 100 : Math.round((have / need) * 100)) + '%';
+    bar.append(fill);
+    body.append(
+      mk('small', '', campHit ? 'Ziel erreicht' : `Ziel der Etappe · ${stageSky(st)[1]}`),
+      mk('b', '', campHit ? 'Jetzt zählt jeder weitere Punkt' + campBest().replace(' · jetzt Punkte sammeln', '') : goalText(st.goal))
+    );
+    tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
+  }
   const rule = gameRule();
   tag.addEventListener('click', () =>
     showInfo(
@@ -9653,18 +9859,18 @@ function hud() {
           sh.className = 'qShort';
           sh.textContent =
             qu.kind === 'area'
-              ? `${TYPES[qu.type].name}-Gebiet ${qu.n}`
+              ? `${TYPES[qu.type].name}-Gebiet aus ${qu.n}`
               : qu.kind === 'count'
-                ? `${qu.n}× ${TYPES[qu.type].name}`
+                ? `${qu.n}× ${TYPES[qu.type].name} legen`
                 : qu.kind === 'score'
-                  ? 'Punkte im Zug'
+                  ? 'Punkte in 1 Zug'
                   : qu.kind === 'fill'
                     ? qu.n === 6
                       ? 'Lücke schließen'
-                      : qu.n + ' Nachbarn'
+                      : `Feld mit ${qu.n} Nachbarn`
                     : questBadge(qu)
                       ? QUEST_EXTRA.find(X => X.kind === qu.kind).short
-                      : `Dorf, ${qu.n} Arten`;
+                      : `Dorf an ${qu.n} Landschaften`;
           d.setAttribute('aria-label', 'Auftrag: ' + qu.text);
           col.append(t, sh);
           if (pic) d.append(pic);
@@ -10922,6 +11128,24 @@ $('resetStats').addEventListener('click', ev => {
   } catch (e) {}
   resetArmed = 0;
   b.textContent = 'Gelöscht';
+});
+/* Alles zurücksetzen: der ganze Spielstand weg, danach lädt die Seite neu und beginnt bei der Ankunft */
+let resetAllArmed = 0;
+$('resetAll').addEventListener('click', ev => {
+  const b = ev.currentTarget;
+  if (performance.now() - resetAllArmed > 4000) {
+    resetAllArmed = performance.now();
+    b.textContent = 'Wirklich alles?';
+    setTimeout(() => {
+      if (b.textContent === 'Wirklich alles?') b.textContent = 'Löschen';
+    }, 4000);
+    return;
+  }
+  try {
+    for (const k of ['diorama-stats', 'diorama-resume', 'diorama-best']) localStorage.removeItem(k);
+  } catch (e) {}
+  noSave = true; // beim Verlassen der Seite nichts mehr zurückschreiben
+  location.reload();
 });
 
 /* Jeder Dialog bekommt oben rechts dasselbe Schließen-Zeichen; es löst den Knopf in der Fußzeile aus, damit beide Wege dasselbe tun */
@@ -12330,7 +12554,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '2c2e59e6';
+const VERSION = '5a5940a5';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },
@@ -12461,6 +12685,7 @@ $('aboutClose').addEventListener('click', () => {
 });
 /* iOS beendet die App im Hintergrund ohne Vorwarnung: die laufende Insel wird beim Verlassen gesichert und beim nächsten Start fortgesetzt */
 function keepRunning() {
+  if (noSave) return;
   try {
     if (!demo && !over && !tut && placed > 0) localStorage.setItem('diorama-resume', JSON.stringify(snap()));
     else localStorage.removeItem('diorama-resume');

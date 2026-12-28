@@ -6,7 +6,7 @@ function toScreen(x, y, z) {
 }
 /* Zwischenerfolg: ein Siegel mit Sechseck-Konfetti, der neue Auftragszettel rutscht nach, der Sonnenbogen pulst */
 const fresh = new Set();
-function celebrate(title, reward, delay, kicker, glyph) {
+function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
   if (demo) return;
   setTimeout(() => {
     if (over) return; // am Ende erzählt die Abschlusskarte, was erreicht wurde
@@ -18,7 +18,10 @@ function celebrate(title, reward, delay, kicker, glyph) {
     burst.className = 'burst';
     seal.className = 'seal';
     txt.className = 'cheerText';
-    seal.textContent = glyph || '★';
+    if (sealHtml) {
+      seal.className = 'seal medalSeal'; // eine Errungenschaft zeigt ihre Medaille statt eines Zeichens
+      seal.innerHTML = sealHtml;
+    } else seal.textContent = glyph || '★';
     const tones = ['#F6CF57', '#7DBE5A', '#4FB0DC', '#E9806A', '#FBF8EE'];
     for (let k = 0; k < 14; k++) {
       const p = document.createElement('i');
@@ -43,7 +46,8 @@ function celebrate(title, reward, delay, kicker, glyph) {
       void dial.offsetWidth;
       dial.classList.add('pulse');
     }
-    setTimeout(() => el.remove(), 2700);
+    while ($('cheers').children.length > 3) $('cheers').firstElementChild.remove(); // höchstens drei übereinander
+    setTimeout(() => el.remove(), 5100);
   }, delay);
 }
 /* Die Punkte-Marken liegen als Schrift über dem Bild: zieht eine Wolke davor, blenden sie aus */

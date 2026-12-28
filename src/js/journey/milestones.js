@@ -28,7 +28,12 @@ on('placed', ({ before }) => {
   if (demo || tutGame) return;
   const ms = mileStats();
   ms.tiles = (ms.tiles || 0) + 1;
-  ms.move = Math.max(ms.move || 0, score - before.score); // gemeldet wird am Ende der Insel, damit das Spiel ruhig bleibt
+  ms.move = Math.max(ms.move || 0, score - before.score);
+  // eine neu erreichte Stufe wird sofort mit ihrer Medaille gefeiert und steht am Ende noch einmal auf der Abschlusskarte
+  for (const m of mileCheck()) {
+    gameMiles.push(m);
+    celebrate(m.name, m.note, 900, `Medaille · ${m.tier}`, '', medalSvg(m.id, m.level));
+  }
 });
 on('finished', () => {
   if (tutGame) return;
@@ -36,7 +41,7 @@ on('finished', () => {
   ms.area = Math.max(ms.area || 0, ...ORDER.map(t => largest(t)));
   if (mode === 'daily') ms.daily = (ms.daily || 0) + 1;
   ms.streak = Math.max(ms.streak || 0, stats.streak || 0);
-  gameMiles = mileCheck();
+  gameMiles.push(...mileCheck());
 });
 function openMiles() {
   menu.hidden = true;

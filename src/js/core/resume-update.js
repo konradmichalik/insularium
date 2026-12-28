@@ -130,6 +130,7 @@ $('aboutClose').addEventListener('click', () => {
 });
 /* iOS beendet die App im Hintergrund ohne Vorwarnung: die laufende Insel wird beim Verlassen gesichert und beim nächsten Start fortgesetzt */
 function keepRunning() {
+  if (noSave) return;
   try {
     if (!demo && !over && !tut && placed > 0) localStorage.setItem('diorama-resume', JSON.stringify(snap()));
     else localStorage.removeItem('diorama-resume');

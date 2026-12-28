@@ -325,6 +325,7 @@ function openJournal() {
     if (!cur || !cur.scrollIntoView) return;
     if (!fresh || !was) {
       cur.scrollIntoView({ block: 'center', behavior: 'auto' });
+      if (arrived() && !demo) setTimeout(() => !$('journal').hidden && $('jrIsleView').hidden && tour('map'), 500); // beim ersten Mal erklärt ein Rundgang die Karte
       return;
     }
     /* Eine Etappe ist neu geschafft: die Karte zeigt erst die Insel, auf der das geschah, ihr Etappenstein leuchtet auf,

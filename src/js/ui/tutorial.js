@@ -7,7 +7,7 @@ const TUT = [
   {
     text: c =>
       (c.turned || 'Neben einem Dorf wird ein Wald zur Lichtung. ') +
-      'Solche Verwandlungen sind Entdeckungen. Oben liegen jetzt Aufträge; bau die Insel in Ruhe zu Ende.'
+      'Solche Verwandlungen heißen Entdeckungen und werden gesammelt. Bau die Insel jetzt in Ruhe zu Ende.'
   }
 ];
 /* Damit jeder Schritt zeigt, was er ankündigt: die ersten Wälder liegen nicht am Dorf (sonst gäbe es die Verwandlung zu früh),
@@ -55,6 +55,7 @@ function endTut() {
   showCoach();
 }
 function startTut() {
+  if (arrived()) stats.tours = {}; // wer die Ankunft wiederholt, bekommt auch die Rundgänge noch einmal
   if (demo) {
     demo = false;
     clearInterval(demoTimer);
@@ -108,6 +109,8 @@ on('placed', ({ q, r, before }) => {
   if (tut < TUT.length && !over) {
     tut++;
     showCoach();
+    // sind die Aufträge eingeblendet, führt ein kurzer Rundgang durch alles, was auf dem Bildschirm steht
+    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2200);
     if (tut === TUT.length) {
       tutLearned();
       saveStats();

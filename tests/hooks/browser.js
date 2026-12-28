@@ -398,3 +398,12 @@ window.__tip = text => {
   tipCount = 0;
   tipOnce('probe' + Math.random(), text);
 };
+window.__cheer = (...a) => celebrate(...a);
+window.__medalCheer = () =>
+  celebrate(MILESTONES[0].name, '100 Kacheln gelegt', 200, 'Medaille · Silber', '', medalSvg(MILESTONES[0].id, 2));
+tourOff = true; // die Rundgänge würden die übrigen Tests aufhalten
+window.__tours = on => {
+  tourOff = !on;
+  if (on) stats.tours = {};
+};
+window.__tourState = () => (tourNow ? [tourNow.id, tourNow.i] : null);
