@@ -22,7 +22,15 @@ function tutAllow(q, r) {
 let tut = 0,
   tutArmed = 0,
   tutGame = false;
-const tutSeen = { gain: 0, turned: '' };
+const tutSeen = { gain: 0, turned: '', at: null };
+// der Fleck auf dem Bildschirm, an dem die erste Verwandlung der Ankunft liegt; ohne Verwandlung gibt es keinen
+function tutSpot() {
+  if (!tutSeen.at) return null;
+  const [x, z] = pos(tutSeen.at.q, tutSeen.at.r),
+    [sx, sy] = toScreen(x, 0.35, z),
+    k = Math.max(34, Math.min(70, 900 / camera.position.distanceTo(controls.target)));
+  return { left: sx - k, right: sx + k, top: sy - k * 0.8, bottom: sy + k * 0.62, width: 2 * k, height: 1.42 * k };
+}
 // wer die Ankunft gespielt hat, kennt die Aufträge schon; dieser Tipp kommt dann nicht noch einmal
 function tutLearned() {
   stats.tut = 1;
@@ -81,6 +89,7 @@ function startTut() {
   arrivalIsle = true;
   tutSeen.gain = 0;
   tutSeen.turned = '';
+  tutSeen.at = null;
   tut = 1;
   showCoach();
 }
@@ -100,6 +109,7 @@ on('placed', ({ q, r, before }) => {
     const by = t => t && RBY[t.type + t.v],
       near = neighbours(q, r).find(t => t && t.type === 'wald' && by(t)),
       any = tiles.find(t => by(t) && by(t).near);
+    tutSeen.at = near || any || null;
     tutSeen.turned = near
       ? `Der Wald ist zur ${by(near).name} geworden. `
       : any
@@ -110,7 +120,7 @@ on('placed', ({ q, r, before }) => {
     tut++;
     showCoach();
     // sind die Aufträge eingeblendet, führt ein kurzer Rundgang durch alles, was auf dem Bildschirm steht
-    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2200);
+    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2600); // erst darf die Verwandlung ausspielen
     if (tut === TUT.length) {
       tutLearned();
       saveStats();

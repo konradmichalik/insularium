@@ -75,7 +75,11 @@ function refreshFrontier() {
       }
       gsize.push(n);
     }
-    const ty = queue[0].type;
+    const ty = queue[0].type,
+      // Ziel der Etappe: Felder, die ihm näherkommen, tragen eine Fahne. Punkte und Aufträge zeigen schon Zahl und Stern,
+      // und beim Zählen einer Landschaft wäre jedes Feld recht.
+      G = mode === 'camp' && camp && !campHit && !demo && !tut && flagsHere() ? stageNow().goal : null,
+      big = G && (G[0] === 'area' ? largest(G[1]) : G[0] === 'lands' ? largest(ty) : 0);
     for (const c of frontier.values()) {
       const ns = neighbours(c.q, c.r),
         ids = new Set(ns.filter(n => n.type === ty).map(n => gid.get(key(n.q, n.r))));
@@ -84,6 +88,17 @@ function refreshFrontier() {
       const distinct = new Set(ns.map(n => n.type)).size;
       c.turn = demo ? 0 : turnsAt(c.q, c.r, queue[0]);
       c.bonus = ns.length === 6 || quests.some(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      c.goal =
+        !!G &&
+        (G[0] === 'area'
+          ? ty === G[1] && size > big
+          : G[0] === 'lands'
+            ? big < 3 && size > big
+            : G[0] === 'move'
+              ? c.g >= G[2]
+              : G[0] === 'find'
+                ? findsAt(c.q, c.r, queue[0]).includes(G[1])
+                : false);
     }
   }
   if ([...frontier.values()].some(c => c.turn === 2))
@@ -117,7 +132,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -137,6 +152,7 @@ function refreshFrontier() {
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
     labels[i].el.classList.toggle('bonus', !!c.bonus);
+    labels[i].el.classList.toggle('goal', !!c.goal);
   });
   for (let i = cells.length; i < labels.length; i++) labels[i].el.hidden = true;
   drawOutlines();

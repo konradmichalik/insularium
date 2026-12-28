@@ -3,6 +3,11 @@
 const TOURS = {
   hud: [
     [
+      () => tutSpot(),
+      'Deine erste Verwandlung',
+      'Dieser Wald liegt jetzt neben einem Dorf und ist zu einer Lichtung geworden. Manche Kacheln verändern sich, wenn die richtige Nachbarin dazukommt. Ein Lichtfaden zeigt jedes Mal, wer es ausgelöst hat, und darüber steht der Grund.'
+    ],
+    [
       '#scoreBtn',
       'Deine Punkte',
       'Jede Kachel bringt Punkte für passende Nachbarn. Tippe auf die Zahl, um zu sehen, woher deine Punkte kommen.'
@@ -25,7 +30,7 @@ const TOURS = {
     [
       '',
       'Zahlen und Sterne auf der Insel',
-      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag.'
+      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag. Die höchste Zahl ist nicht immer der beste Zug.'
     ],
     [
       '.hud .right',
@@ -37,7 +42,7 @@ const TOURS = {
     [
       '.tag.goal',
       'Das Ziel der Etappe',
-      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Die Aufträge darunter helfen dabei, sind aber nicht das Ziel. Tippe auf die Karte für Hilfe.'
+      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Felder mit einer Fahne bringen dich ihm näher. Die Aufträge darunter helfen, sind aber nicht das Ziel.'
     ]
   ],
   map: [
@@ -60,13 +65,13 @@ const tourSeen = id => !!(stats.tours && stats.tours[id]);
 function tourShow() {
   const T = tourNow,
     [sel, title, text] = T.steps[T.i],
-    el = sel ? document.querySelector(sel) : null,
+    el = sel && typeof sel === 'string' ? document.querySelector(sel) : null,
     hole = $('tourHole'),
     card = $('tourCard'),
     W = innerWidth,
     H = innerHeight;
   if (el && el.scrollIntoView && T.id === 'map') el.scrollIntoView({ block: 'center' });
-  const r = el && el.getBoundingClientRect(),
+  const r = typeof sel === 'function' ? sel() : el && el.getBoundingClientRect(), // eine Funktion liefert einen Fleck auf der Insel
     ok = r && r.width > 4 && r.height > 4,
     p = 6,
     x = ok ? Math.max(4, r.left - p) : W / 2,

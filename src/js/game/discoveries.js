@@ -52,6 +52,22 @@ function turnsAt(q, r, item) {
   map.delete(k);
   return out;
 }
+/* Namen der Entdeckungen, die auf diesem Feld mit dieser Kachel entstünden: an ihr selbst oder an einer Nachbarin */
+function findsAt(q, r, item) {
+  const k = key(q, r),
+    out = [],
+    see = id => RBY[id] && can(RBY[id]) && out.push(RBY[id].name);
+  map.set(k, { q, r, type: item.type, opt: item.opt, seed: item.seed, v: 0 });
+  if (!item.opt) see(item.type + variantFor(q, r, item.type, item.opt, item.seed));
+  for (const [da, db] of DIRS) {
+    const n = map.get(key(q + da, r + db));
+    if (!n || n.opt || (RBY[n.type + n.v] && RBY[n.type + n.v].special)) continue;
+    const nv = variantFor(n.q, n.r, n.type, n.opt, n.seed);
+    if (nv !== n.v) see(n.type + nv);
+  }
+  map.delete(k);
+  return out;
+}
 let gameFinds = [];
 /* Eine Kachel verwandelt sich: die alte Gestalt verschwindet, die neue setzt sich mit einem kleinen Hüpfer an ihre Stelle */
 function transformTile(t, nv, wait) {

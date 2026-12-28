@@ -46,7 +46,7 @@ function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
       void dial.offsetWidth;
       dial.classList.add('pulse');
     }
-    while ($('cheers').children.length > 3) $('cheers').firstElementChild.remove(); // höchstens drei übereinander
+    while ($('cheers').children.length > 2) $('cheers').firstElementChild.remove(); // höchstens zwei übereinander, sonst verschwindet die Insel dahinter
     setTimeout(() => el.remove(), 5100);
   }, delay);
 }
@@ -134,16 +134,47 @@ function turnFx(x, z, delay, grade) {
     setTimeout(() => el.remove(), 1300);
   }, delay);
 }
-function popup(x, y, z, text, big, delay, cls) {
+/* Warum sich etwas verwandelt: von jeder auslösenden Nachbarin läuft ein Lichtfaden zur Kachel, erst dann leuchtet sie auf.
+   causeOf nennt die Nachbarn, die eine Verwandlung auslösen; turnWhy sagt es in Worten. */
+function causeOf(R, t) {
+  const types = R.near ? [R.near] : Object.keys(TYPES).filter(k => (R.how || '').replace(/^\S+/, '').includes(TYPES[k].name));
+  return neighbours(t.q, t.r).filter(n => n && types.includes(n.type));
+}
+const turnWhy = R => (R.near ? `${TYPES[R.type].name} neben ${TYPES[R.near].name}` : R.how || '');
+function turnLink(from, to, delay) {
+  if (RM || demo) return;
+  setTimeout(
+    () => {
+      const [fx, fz] = pos(from.q, from.r),
+        [tx, tz] = pos(to.q, to.r),
+        [ax, ay] = toScreen(fx, 0.3, fz),
+        [bx, by] = toScreen(tx, 0.3, tz),
+        el = document.createElement('div'),
+        len = Math.hypot(bx - ax, by - ay);
+      el.className = 'turnLink';
+      el.style.left = ax + 'px';
+      el.style.top = ay + 'px';
+      el.style.width = len + 'px';
+      el.style.rotate = Math.atan2(by - ay, bx - ax) + 'rad';
+      el.innerHTML = '<i></i><b></b>';
+      $('labels').appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    },
+    Math.max(0, delay)
+  );
+}
+function popup(x, y, z, text, big, delay, cls, sub) {
   if (demo) return; // die Vorschau-Insel des Startbilds meldet nichts
   setTimeout(() => {
     const [sx, sy] = toScreen(x, y, z),
       el = document.createElement('div');
     el.className = 'pop' + (big ? ' big' : '') + (cls ? ' ' + cls : '');
     el.textContent = text;
+    if (sub) el.classList.add('why');
+    if (sub) el.append(Object.assign(document.createElement('small'), { textContent: sub })); // zweite Zeile: der Grund
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     $('labels').appendChild(el);
-    setTimeout(() => el.remove(), 1700);
+    setTimeout(() => el.remove(), sub ? 3000 : 1700);
   }, delay);
 }

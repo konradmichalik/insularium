@@ -28,7 +28,25 @@ const GOALS = {
   // mehrere Landschaften, jede mit einem zusammenhängenden Gebiet ab vier Kacheln
   lands: { text: g => `${g[2]} Landschaften mit je 3 Kacheln aneinander`, have: () => typesNow().filter(t => largest(t) >= 3).length }
 };
+/* Fahnen auf den Feldern sind eine Starthilfe: Auf den ersten beiden Inseln zeigen sie, welches Feld dem Ziel dient.
+   Danach weiß man, worauf es ankommt, und sucht den Weg zum Ziel selbst. */
+const FLAG_ISLES = 2;
+const flagsHere = () => !!camp && DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES;
 const goalText = g => GOALS[g[0]].text(g);
+// bei verfehltem Ziel: woran es lag, in einem Satz
+function goalMiss(g) {
+  const have = Math.min(goalHave(g), g[2]),
+    N = g[1] && TYPES[g[1]] ? TYPES[g[1]].name : g[1];
+  return {
+    area: `Dein größtes ${N}-Gebiet hatte ${have} von ${g[2]} Kacheln.`,
+    count: `Es lagen ${have} von ${g[2]} ${N}-Kacheln auf der Insel.`,
+    score: `Du hattest ${have} von ${g[2]} Punkten.`,
+    quests: `Du hast ${have} von ${g[2]} Aufträgen erfüllt.`,
+    find: `${N} lag ${have}-mal auf der Insel, verlangt waren ${g[2]}.`,
+    move: `Dein bester Zug brachte ${have} von ${g[2]} Punkten.`,
+    lands: `${have} von ${g[2]} Landschaften hatten drei Kacheln aneinander.`
+  }[g[0]];
+}
 const goalHave = g => GOALS[g[0]].have(g);
 // wie ein Ziel gelingt, in einem Satz
 function goalHow(g) {
@@ -63,6 +81,8 @@ function startStage(type, i) {
   const goal = stageNow().goal;
   if (!tourSeen('goal'))
     setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
+  else if (DEST.findIndex(d => d.type === type) === FLAG_ISLES)
+    tipOnce('noFlags', 'Ab dieser Insel zeigen die Felder keine Fahnen mehr. Welcher Zug dem Ziel dient, findest du jetzt selbst heraus.');
   else tipOnce('goal-' + goal[0], `Ziel dieser Etappe: ${goalText(goal)}. ${goalHow(goal)}`);
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist

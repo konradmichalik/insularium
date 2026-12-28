@@ -287,3 +287,11 @@ a spotlight. Tests switch tours off through `tourOff` in the browser hooks.
 
 The season shader keeps every landscape readable under snow: the ground takes snow in its own tint with thawed patches, conifers stay
 dark green with white tips, bare crowns turn grey-brown, roofs show through, and only rock goes fully white.
+
+## Goal flags and why a tile turns
+
+On the first two islands (`FLAG_ISLES` in `journey/campaign.js`) free cells that bring the stage goal closer carry a flag (`c.goal` in
+`game/frontier.js`); later islands leave that to the player. Taking the highest number while a flagged cell was free triggers a one-time
+tip. A missed stage says why on the result card (`goalMiss`). When a tile turns, `turnLink` draws a thread of light from each neighbour
+that causes it (`causeOf`) and the popup names the reason (`turnWhy`). Stage goals were tuned with the `__greedy` test player, which
+always takes the highest number, so that this alone passes roughly half of the runs.

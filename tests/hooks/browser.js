@@ -407,3 +407,24 @@ window.__tours = on => {
   if (on) stats.tours = {};
 };
 window.__tourState = () => (tourNow ? [tourNow.id, tourNow.i] : null);
+window.__goalHit = () => [campHit, goalHave(stageNow().goal), stageNow().goal[2]];
+/* Zwei einfache Spieler zum Ausbalancieren: 'num' nimmt immer die höchste Zahl, 'flag' zieht Fahne und Stern vor */
+window.__greedy = how => {
+  let n = 0;
+  while (!over && n++ < 400) {
+    const cells = [...frontier.values()];
+    if (!cells.length) break;
+    const val = c => c.g + (how === 'flag' ? (c.goal ? 1000 : 0) + (c.bonus ? 200 : 0) : 0);
+    cells.sort((a, b) => val(b) - val(a));
+    place(cells[0].q, cells[0].r);
+  }
+  return [campHit || goalHave(stageNow().goal) >= stageNow().goal[2] ? 1 : 0, score, questsDone, goalHave(stageNow().goal)];
+};
+/* legt die Kachel in der Hand auf ein Feld, auf dem sich etwas verwandelt; false, wenn es gerade keines gibt */
+window.__turnMove = () => {
+  const c = [...frontier.values()].find(x => x.turn > 0);
+  if (!c) return false;
+  place(c.q, c.r);
+  return true;
+};
+window.__dbgMove = () => [mode, !!camp, camp && camp.type, camp && camp.i, score, placed];

@@ -47,7 +47,7 @@ function renderActs(start) {
         'stage',
         ok ? '★' : '☆',
         `${destOf(camp.type).name} · Etappe ${camp.i + 1} ${ok ? 'geschafft' : 'verfehlt'}`,
-        `${goalText(st.goal)} · erreicht: ${have}` + (ok ? (campNews ? ' · ' + campNews : '') : ' · noch einmal oder andere Etappe'),
+        ok ? `${goalText(st.goal)}` + (campNews ? ' · ' + campNews : '') : `Ziel: ${goalText(st.goal)}. ${goalMiss(st.goal)}`,
         at
       ),
       pips = document.createElement('span');

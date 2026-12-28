@@ -101,6 +101,17 @@ function gift(R, x, z, delay) {
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));
   if (!cell || over) return;
+  // die höchste Zahl genommen, obwohl ein Feld mit Fahne dem Ziel gedient hätte: dazu gibt es einmal einen Hinweis
+  const passedGoal = cell.best && !cell.goal && [...frontier.values()].some(c => c.goal);
+  if (passedGoal)
+    setTimeout(
+      () =>
+        tipOnce(
+          'goalFlag',
+          'Die höchste Zahl ist nicht immer der beste Zug. Ein Feld mit Fahne bringt dich dem Ziel der Etappe näher, auch wenn dort weniger Punkte stehen.'
+        ),
+      900
+    );
   if (poolsTight()) rebuildAll(); // viele Verwandlungen lassen Lücken in den Instanzlisten: dann einmal neu packen
   const item = queue.shift(),
     T = TYPES[item.type],
@@ -152,9 +163,10 @@ function placeTile(q, r) {
     // die neue Kachel kommt schon verwandelt an: auch das leuchtet auf und nennt seinen Namen
     const [lx, lz] = pos(q, r),
       L = RBY[laid.type + laid.v];
+    for (const c of causeOf(L, laid)) turnLink(c, laid, 180);
     turnFx(lx, lz, 520, L.special ? 2 : L.rare ? 1 : 0);
     sfxTurn(0.5, L.special ? 2 : L.rare ? 1 : 0, 0);
-    popup(lx, 1.35, lz, (isFound(L) ? '✦ ' : '✦ Neu · ') + L.name, false, 900, 'turn');
+    popup(lx, 1.35, lz, (isFound(L) ? '✦ ' : '✦ Neu · ') + L.name, false, 900, 'turn', turnWhy(L));
     discover(L.id, 1500);
   }
   let turned = 0;
@@ -179,18 +191,20 @@ function placeTile(q, r) {
       score += bonus;
       pts.find += bonus;
     }
+    if (R) for (const c of causeOf(R, n)) turnLink(c, n, 100 + turned * 160);
     turnFx(nx, nz, 450 + turned * 160, R && R.special ? 2 : R && R.rare ? 1 : 0);
     sfxTurn(0.45 + turned * 0.16, R && R.special ? 2 : R && R.rare ? 1 : 0, turned);
     gift(R, nx, nz, 1000 + turned * 160);
     if (R) {
       popup(
         nx,
-        1.2 + turned * 0.4,
+        (RBY[laid.type + laid.v] && !laid.opt ? 2.1 : 1.2) + turned * 0.85, // zweizeilige Einblendungen brauchen Abstand, sonst liegen Ketten übereinander
         nz,
         (isFound(R) ? '✦ ' : '✦ Neu · ') + (mode === 'zen' ? R.name : R.name + ' +' + bonus),
         true,
-        600 + turned * 160,
-        'turn'
+        600 + turned * 260,
+        'turn',
+        turnWhy(R)
       );
       discover(R.id, 1700 + turned * 900);
     }

@@ -6126,6 +6126,22 @@ function turnsAt(q, r, item) {
   map.delete(k);
   return out;
 }
+/* Namen der Entdeckungen, die auf diesem Feld mit dieser Kachel entstünden: an ihr selbst oder an einer Nachbarin */
+function findsAt(q, r, item) {
+  const k = key(q, r),
+    out = [],
+    see = id => RBY[id] && can(RBY[id]) && out.push(RBY[id].name);
+  map.set(k, { q, r, type: item.type, opt: item.opt, seed: item.seed, v: 0 });
+  if (!item.opt) see(item.type + variantFor(q, r, item.type, item.opt, item.seed));
+  for (const [da, db] of DIRS) {
+    const n = map.get(key(q + da, r + db));
+    if (!n || n.opt || (RBY[n.type + n.v] && RBY[n.type + n.v].special)) continue;
+    const nv = variantFor(n.q, n.r, n.type, n.opt, n.seed);
+    if (nv !== n.v) see(n.type + nv);
+  }
+  map.delete(k);
+  return out;
+}
 let gameFinds = [];
 /* Eine Kachel verwandelt sich: die alte Gestalt verschwindet, die neue setzt sich mit einem kleinen Hüpfer an ihre Stelle */
 function transformTile(t, nv, wait) {
@@ -6457,7 +6473,11 @@ function refreshFrontier() {
       }
       gsize.push(n);
     }
-    const ty = queue[0].type;
+    const ty = queue[0].type,
+      // Ziel der Etappe: Felder, die ihm näherkommen, tragen eine Fahne. Punkte und Aufträge zeigen schon Zahl und Stern,
+      // und beim Zählen einer Landschaft wäre jedes Feld recht.
+      G = mode === 'camp' && camp && !campHit && !demo && !tut && flagsHere() ? stageNow().goal : null,
+      big = G && (G[0] === 'area' ? largest(G[1]) : G[0] === 'lands' ? largest(ty) : 0);
     for (const c of frontier.values()) {
       const ns = neighbours(c.q, c.r),
         ids = new Set(ns.filter(n => n.type === ty).map(n => gid.get(key(n.q, n.r))));
@@ -6466,6 +6486,17 @@ function refreshFrontier() {
       const distinct = new Set(ns.map(n => n.type)).size;
       c.turn = demo ? 0 : turnsAt(c.q, c.r, queue[0]);
       c.bonus = ns.length === 6 || quests.some(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      c.goal =
+        !!G &&
+        (G[0] === 'area'
+          ? ty === G[1] && size > big
+          : G[0] === 'lands'
+            ? big < 3 && size > big
+            : G[0] === 'move'
+              ? c.g >= G[2]
+              : G[0] === 'find'
+                ? findsAt(c.q, c.r, queue[0]).includes(G[1])
+                : false);
     }
   }
   if ([...frontier.values()].some(c => c.turn === 2))
@@ -6499,7 +6530,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -6519,6 +6550,7 @@ function refreshFrontier() {
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
     labels[i].el.classList.toggle('bonus', !!c.bonus);
+    labels[i].el.classList.toggle('goal', !!c.goal);
   });
   for (let i = cells.length; i < labels.length; i++) labels[i].el.hidden = true;
   drawOutlines();
@@ -6577,7 +6609,7 @@ function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
       void dial.offsetWidth;
       dial.classList.add('pulse');
     }
-    while ($('cheers').children.length > 3) $('cheers').firstElementChild.remove(); // höchstens drei übereinander
+    while ($('cheers').children.length > 2) $('cheers').firstElementChild.remove(); // höchstens zwei übereinander, sonst verschwindet die Insel dahinter
     setTimeout(() => el.remove(), 5100);
   }, delay);
 }
@@ -6665,17 +6697,48 @@ function turnFx(x, z, delay, grade) {
     setTimeout(() => el.remove(), 1300);
   }, delay);
 }
-function popup(x, y, z, text, big, delay, cls) {
+/* Warum sich etwas verwandelt: von jeder auslösenden Nachbarin läuft ein Lichtfaden zur Kachel, erst dann leuchtet sie auf.
+   causeOf nennt die Nachbarn, die eine Verwandlung auslösen; turnWhy sagt es in Worten. */
+function causeOf(R, t) {
+  const types = R.near ? [R.near] : Object.keys(TYPES).filter(k => (R.how || '').replace(/^\S+/, '').includes(TYPES[k].name));
+  return neighbours(t.q, t.r).filter(n => n && types.includes(n.type));
+}
+const turnWhy = R => (R.near ? `${TYPES[R.type].name} neben ${TYPES[R.near].name}` : R.how || '');
+function turnLink(from, to, delay) {
+  if (RM || demo) return;
+  setTimeout(
+    () => {
+      const [fx, fz] = pos(from.q, from.r),
+        [tx, tz] = pos(to.q, to.r),
+        [ax, ay] = toScreen(fx, 0.3, fz),
+        [bx, by] = toScreen(tx, 0.3, tz),
+        el = document.createElement('div'),
+        len = Math.hypot(bx - ax, by - ay);
+      el.className = 'turnLink';
+      el.style.left = ax + 'px';
+      el.style.top = ay + 'px';
+      el.style.width = len + 'px';
+      el.style.rotate = Math.atan2(by - ay, bx - ax) + 'rad';
+      el.innerHTML = '<i></i><b></b>';
+      $('labels').appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    },
+    Math.max(0, delay)
+  );
+}
+function popup(x, y, z, text, big, delay, cls, sub) {
   if (demo) return; // die Vorschau-Insel des Startbilds meldet nichts
   setTimeout(() => {
     const [sx, sy] = toScreen(x, y, z),
       el = document.createElement('div');
     el.className = 'pop' + (big ? ' big' : '') + (cls ? ' ' + cls : '');
     el.textContent = text;
+    if (sub) el.classList.add('why');
+    if (sub) el.append(Object.assign(document.createElement('small'), { textContent: sub })); // zweite Zeile: der Grund
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     $('labels').appendChild(el);
-    setTimeout(() => el.remove(), 1700);
+    setTimeout(() => el.remove(), sub ? 3000 : 1700);
   }, delay);
 }
 /* ---------- Spielablauf: neue Insel, legen, tauschen, zurücknehmen, Ende ---------- */
@@ -6781,6 +6844,17 @@ function gift(R, x, z, delay) {
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));
   if (!cell || over) return;
+  // die höchste Zahl genommen, obwohl ein Feld mit Fahne dem Ziel gedient hätte: dazu gibt es einmal einen Hinweis
+  const passedGoal = cell.best && !cell.goal && [...frontier.values()].some(c => c.goal);
+  if (passedGoal)
+    setTimeout(
+      () =>
+        tipOnce(
+          'goalFlag',
+          'Die höchste Zahl ist nicht immer der beste Zug. Ein Feld mit Fahne bringt dich dem Ziel der Etappe näher, auch wenn dort weniger Punkte stehen.'
+        ),
+      900
+    );
   if (poolsTight()) rebuildAll(); // viele Verwandlungen lassen Lücken in den Instanzlisten: dann einmal neu packen
   const item = queue.shift(),
     T = TYPES[item.type],
@@ -6832,9 +6906,10 @@ function placeTile(q, r) {
     // die neue Kachel kommt schon verwandelt an: auch das leuchtet auf und nennt seinen Namen
     const [lx, lz] = pos(q, r),
       L = RBY[laid.type + laid.v];
+    for (const c of causeOf(L, laid)) turnLink(c, laid, 180);
     turnFx(lx, lz, 520, L.special ? 2 : L.rare ? 1 : 0);
     sfxTurn(0.5, L.special ? 2 : L.rare ? 1 : 0, 0);
-    popup(lx, 1.35, lz, (isFound(L) ? '✦ ' : '✦ Neu · ') + L.name, false, 900, 'turn');
+    popup(lx, 1.35, lz, (isFound(L) ? '✦ ' : '✦ Neu · ') + L.name, false, 900, 'turn', turnWhy(L));
     discover(L.id, 1500);
   }
   let turned = 0;
@@ -6859,18 +6934,20 @@ function placeTile(q, r) {
       score += bonus;
       pts.find += bonus;
     }
+    if (R) for (const c of causeOf(R, n)) turnLink(c, n, 100 + turned * 160);
     turnFx(nx, nz, 450 + turned * 160, R && R.special ? 2 : R && R.rare ? 1 : 0);
     sfxTurn(0.45 + turned * 0.16, R && R.special ? 2 : R && R.rare ? 1 : 0, turned);
     gift(R, nx, nz, 1000 + turned * 160);
     if (R) {
       popup(
         nx,
-        1.2 + turned * 0.4,
+        (RBY[laid.type + laid.v] && !laid.opt ? 2.1 : 1.2) + turned * 0.85, // zweizeilige Einblendungen brauchen Abstand, sonst liegen Ketten übereinander
         nz,
         (isFound(R) ? '✦ ' : '✦ Neu · ') + (mode === 'zen' ? R.name : R.name + ' +' + bonus),
         true,
-        600 + turned * 160,
-        'turn'
+        600 + turned * 260,
+        'turn',
+        turnWhy(R)
       );
       discover(R.id, 1700 + turned * 900);
     }
@@ -7844,7 +7921,7 @@ function renderActs(start) {
         'stage',
         ok ? '★' : '☆',
         `${destOf(camp.type).name} · Etappe ${camp.i + 1} ${ok ? 'geschafft' : 'verfehlt'}`,
-        `${goalText(st.goal)} · erreicht: ${have}` + (ok ? (campNews ? ' · ' + campNews : '') : ' · noch einmal oder andere Etappe'),
+        ok ? `${goalText(st.goal)}` + (campNews ? ' · ' + campNews : '') : `Ziel: ${goalText(st.goal)}. ${goalMiss(st.goal)}`,
         at
       ),
       pips = document.createElement('span');
@@ -8640,6 +8717,11 @@ if (typeof MutationObserver === 'function')
 const TOURS = {
   hud: [
     [
+      () => tutSpot(),
+      'Deine erste Verwandlung',
+      'Dieser Wald liegt jetzt neben einem Dorf und ist zu einer Lichtung geworden. Manche Kacheln verändern sich, wenn die richtige Nachbarin dazukommt. Ein Lichtfaden zeigt jedes Mal, wer es ausgelöst hat, und darüber steht der Grund.'
+    ],
+    [
       '#scoreBtn',
       'Deine Punkte',
       'Jede Kachel bringt Punkte für passende Nachbarn. Tippe auf die Zahl, um zu sehen, woher deine Punkte kommen.'
@@ -8662,7 +8744,7 @@ const TOURS = {
     [
       '',
       'Zahlen und Sterne auf der Insel',
-      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag.'
+      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag. Die höchste Zahl ist nicht immer der beste Zug.'
     ],
     [
       '.hud .right',
@@ -8674,7 +8756,7 @@ const TOURS = {
     [
       '.tag.goal',
       'Das Ziel der Etappe',
-      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Die Aufträge darunter helfen dabei, sind aber nicht das Ziel. Tippe auf die Karte für Hilfe.'
+      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Felder mit einer Fahne bringen dich ihm näher. Die Aufträge darunter helfen, sind aber nicht das Ziel.'
     ]
   ],
   map: [
@@ -8697,13 +8779,13 @@ const tourSeen = id => !!(stats.tours && stats.tours[id]);
 function tourShow() {
   const T = tourNow,
     [sel, title, text] = T.steps[T.i],
-    el = sel ? document.querySelector(sel) : null,
+    el = sel && typeof sel === 'string' ? document.querySelector(sel) : null,
     hole = $('tourHole'),
     card = $('tourCard'),
     W = innerWidth,
     H = innerHeight;
   if (el && el.scrollIntoView && T.id === 'map') el.scrollIntoView({ block: 'center' });
-  const r = el && el.getBoundingClientRect(),
+  const r = typeof sel === 'function' ? sel() : el && el.getBoundingClientRect(), // eine Funktion liefert einen Fleck auf der Insel
     ok = r && r.width > 4 && r.height > 4,
     p = 6,
     x = ok ? Math.max(4, r.left - p) : W / 2,
@@ -8871,7 +8953,15 @@ function tutAllow(q, r) {
 let tut = 0,
   tutArmed = 0,
   tutGame = false;
-const tutSeen = { gain: 0, turned: '' };
+const tutSeen = { gain: 0, turned: '', at: null };
+// der Fleck auf dem Bildschirm, an dem die erste Verwandlung der Ankunft liegt; ohne Verwandlung gibt es keinen
+function tutSpot() {
+  if (!tutSeen.at) return null;
+  const [x, z] = pos(tutSeen.at.q, tutSeen.at.r),
+    [sx, sy] = toScreen(x, 0.35, z),
+    k = Math.max(34, Math.min(70, 900 / camera.position.distanceTo(controls.target)));
+  return { left: sx - k, right: sx + k, top: sy - k * 0.8, bottom: sy + k * 0.62, width: 2 * k, height: 1.42 * k };
+}
 // wer die Ankunft gespielt hat, kennt die Aufträge schon; dieser Tipp kommt dann nicht noch einmal
 function tutLearned() {
   stats.tut = 1;
@@ -8930,6 +9020,7 @@ function startTut() {
   arrivalIsle = true;
   tutSeen.gain = 0;
   tutSeen.turned = '';
+  tutSeen.at = null;
   tut = 1;
   showCoach();
 }
@@ -8949,6 +9040,7 @@ on('placed', ({ q, r, before }) => {
     const by = t => t && RBY[t.type + t.v],
       near = neighbours(q, r).find(t => t && t.type === 'wald' && by(t)),
       any = tiles.find(t => by(t) && by(t).near);
+    tutSeen.at = near || any || null;
     tutSeen.turned = near
       ? `Der Wald ist zur ${by(near).name} geworden. `
       : any
@@ -8959,7 +9051,7 @@ on('placed', ({ q, r, before }) => {
     tut++;
     showCoach();
     // sind die Aufträge eingeblendet, führt ein kurzer Rundgang durch alles, was auf dem Bildschirm steht
-    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2200);
+    if (tut === TUT.length) setTimeout(() => tut && tour('hud'), 2600); // erst darf die Verwandlung ausspielen
     if (tut === TUT.length) {
       tutLearned();
       saveStats();
@@ -8993,9 +9085,9 @@ const DEST = [
 ];
 const STAGES = {
   wald: [
-    { season: 'spring', goal: ['area', 'wald', 7] },
+    { season: 'spring', goal: ['area', 'wald', 8] },
     { season: 'autumn', goal: ['score', '', 860] },
-    { night: true, goal: ['find', 'Glühwürmchenhain', 10] }
+    { night: true, goal: ['find', 'Glühwürmchenhain', 12] }
   ],
   wiese: [
     { season: 'summer', goal: ['area', 'wiese', 8] },
@@ -9003,27 +9095,27 @@ const STAGES = {
     { season: 'spring', goal: ['lands', '', 3] }
   ],
   feld: [
-    { season: 'summer', goal: ['area', 'feld', 7] },
-    { season: 'spring', goal: ['find', 'Kornspeicher', 6] },
+    { season: 'summer', goal: ['area', 'feld', 12] },
+    { season: 'spring', goal: ['find', 'Kornspeicher', 8] },
     { season: 'autumn', goal: ['move', '', 70] }
   ],
   dorf: [
-    { season: 'spring', goal: ['area', 'dorf', 8] },
-    { season: 'summer', goal: ['score', '', 500] },
+    { season: 'spring', goal: ['area', 'dorf', 10] },
+    { season: 'summer', goal: ['score', '', 650] },
     { night: true, goal: ['find', 'Laternenfest', 7] }
   ],
   berg: [
-    { season: 'winter', goal: ['area', 'berg', 5] },
+    { season: 'winter', goal: ['area', 'berg', 10] },
     { season: 'summer', goal: ['score', '', 760] },
-    { night: true, goal: ['quests', '', 4] }
+    { night: true, goal: ['quests', '', 5] }
   ],
   wasser: [
-    { season: 'summer', goal: ['area', 'wasser', 7] },
+    { season: 'summer', goal: ['area', 'wasser', 11] },
     { season: 'autumn', goal: ['find', 'Regatta', 5] },
-    { season: 'winter', goal: ['score', '', 570] }
+    { season: 'winter', goal: ['score', '', 700] }
   ],
   wueste: [
-    { season: 'summer', goal: ['area', 'wueste', 5] },
+    { season: 'summer', goal: ['area', 'wueste', 8] },
     { season: 'spring', goal: ['find', 'Dünenmeer', 3] },
     { night: true, goal: ['find', 'Oase', 3] }
   ]
@@ -9094,7 +9186,25 @@ const GOALS = {
   // mehrere Landschaften, jede mit einem zusammenhängenden Gebiet ab vier Kacheln
   lands: { text: g => `${g[2]} Landschaften mit je 3 Kacheln aneinander`, have: () => typesNow().filter(t => largest(t) >= 3).length }
 };
+/* Fahnen auf den Feldern sind eine Starthilfe: Auf den ersten beiden Inseln zeigen sie, welches Feld dem Ziel dient.
+   Danach weiß man, worauf es ankommt, und sucht den Weg zum Ziel selbst. */
+const FLAG_ISLES = 2;
+const flagsHere = () => !!camp && DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES;
 const goalText = g => GOALS[g[0]].text(g);
+// bei verfehltem Ziel: woran es lag, in einem Satz
+function goalMiss(g) {
+  const have = Math.min(goalHave(g), g[2]),
+    N = g[1] && TYPES[g[1]] ? TYPES[g[1]].name : g[1];
+  return {
+    area: `Dein größtes ${N}-Gebiet hatte ${have} von ${g[2]} Kacheln.`,
+    count: `Es lagen ${have} von ${g[2]} ${N}-Kacheln auf der Insel.`,
+    score: `Du hattest ${have} von ${g[2]} Punkten.`,
+    quests: `Du hast ${have} von ${g[2]} Aufträgen erfüllt.`,
+    find: `${N} lag ${have}-mal auf der Insel, verlangt waren ${g[2]}.`,
+    move: `Dein bester Zug brachte ${have} von ${g[2]} Punkten.`,
+    lands: `${have} von ${g[2]} Landschaften hatten drei Kacheln aneinander.`
+  }[g[0]];
+}
 const goalHave = g => GOALS[g[0]].have(g);
 // wie ein Ziel gelingt, in einem Satz
 function goalHow(g) {
@@ -9129,6 +9239,8 @@ function startStage(type, i) {
   const goal = stageNow().goal;
   if (!tourSeen('goal'))
     setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
+  else if (DEST.findIndex(d => d.type === type) === FLAG_ISLES)
+    tipOnce('noFlags', 'Ab dieser Insel zeigen die Felder keine Fahnen mehr. Welcher Zug dem Ziel dient, findest du jetzt selbst heraus.');
   else tipOnce('goal-' + goal[0], `Ziel dieser Etappe: ${goalText(goal)}. ${goalHow(goal)}`);
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
@@ -12554,7 +12666,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '5a5940a5';
+const VERSION = 'ed664652';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },
