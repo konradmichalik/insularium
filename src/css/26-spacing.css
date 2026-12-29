@@ -1,0 +1,295 @@
+/* ---------- Abstände der Hauptteile, alle aus der Skala in 00-base.css. Steht zuletzt, damit kein älterer Einzelwert gewinnt.
+   Regel: Teile einer Gruppe 8, Überschrift zu Inhalt 12, Blöcke untereinander 16, Dialogrand 16, Bildschirmrand 12. ---------- */
+
+/* Spielfläche: Anzeigen, Ziel, Aufträge und Ablage teilen sich dieselben Außenkanten */
+.hud {
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
+}
+.left,
+.right {
+  gap: var(--s2);
+}
+.quests {
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
+  gap: var(--s2);
+}
+.quests button.tag.goal {
+  column-gap: var(--s3);
+  padding: var(--s2) var(--s3) var(--s3);
+  border-radius: var(--r-tile);
+}
+.menu.menu.menu {
+  right: max(var(--edge), env(safe-area-inset-right));
+  padding: var(--s2);
+  gap: var(--s2);
+}
+.menu .menuGroup {
+  gap: 0;
+}
+.menuGroup + .menuGroup {
+  margin-top: 0;
+  padding-top: var(--s2);
+}
+.menu .menuHead {
+  margin: var(--s1) var(--s3);
+}
+.menu .menuGroup button {
+  padding: var(--s2) var(--s3);
+}
+
+/* Dialoge: ein Innenrand, eine Kopfzeile, ein Fuß */
+.settings {
+  width: min(400px, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - 2 * var(--edge));
+  padding: var(--s4);
+}
+.settings.settings.journal {
+  width: min(760px, calc(100% - 2 * var(--edge)));
+  padding: 0;
+}
+.settings.about {
+  padding: 0 0 var(--s4);
+}
+/* das Schließen-Zeichen sitzt auf dem Innenrand, die Kopfzeile daneben ist genauso hoch: so liegt nie Inhalt darunter */
+.xClose {
+  top: 0;
+  margin: 0 0 -36px var(--s2);
+}
+.settings.about .xClose {
+  margin: var(--s4) var(--s4) -52px var(--s2);
+}
+.settings.journal .xClose {
+  top: var(--s4);
+  right: var(--s4);
+}
+.settings:not(.about, .journal) > .xClose + * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 36px;
+  margin: 0 0 var(--s3);
+  padding-right: 48px;
+}
+.settings .foot {
+  gap: var(--s2);
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+}
+.modesBox .foot {
+  padding-top: var(--s3);
+  border-top: 1px solid rgba(243, 239, 226, 0.16);
+}
+.settings.journal .foot {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+}
+.settings.journal .jrHead {
+  padding: var(--s4) var(--s4) var(--s3);
+}
+.jrBack {
+  top: var(--s4);
+  right: calc(var(--s4) + 36px + var(--s2));
+  min-height: 36px;
+}
+.jrNext {
+  padding: var(--s3) var(--s4);
+}
+
+/* Umbrüche verteilen sich auf beide Zeilen, statt eine einzelne Ziffer stehen zu lassen */
+.settings h2,
+.sheetKicker,
+.findCard h2,
+.modesBox small,
+.quest,
+#doneName,
+.questList small {
+  text-wrap: balance;
+}
+.seg button {
+  border-radius: 999px;
+}
+
+/* Blöcke in Dialogen */
+.milesLead,
+.questStats,
+.bagNext,
+.bagGrid,
+.ptsRows {
+  margin: 0;
+}
+.miles,
+.modesBox .modes {
+  gap: var(--s2);
+}
+.settings > .milesLead,
+.settings > .questStats {
+  margin-bottom: var(--s3);
+}
+.settings > .questHead,
+.settings > .bestsHead,
+.questList > .questHead,
+.jrSub {
+  margin: var(--s4) 0 var(--s2);
+}
+.questList > .questHead {
+  margin: var(--s2) 0 0; /* die Liste setzt selbst 8 darüber und darunter */
+}
+.questList > .questHead:first-child {
+  margin-top: var(--s1);
+}
+.settings > .ptsBar {
+  margin: 0 0 var(--s2);
+}
+.settings > .sheetHero,
+.settings > .skyBand,
+.settings > #qiText,
+.settings > #qiProg {
+  margin: 0 0 var(--s3);
+}
+.settings > #qiReward {
+  margin: 0;
+}
+.settings > .sheetFoot {
+  margin: var(--s4) 0 0;
+}
+.settings.journal .jrDetail {
+  margin-top: var(--s2);
+  padding: var(--s3);
+}
+
+/* Über insularium */
+.aboutFacts,
+.aboutUpdate,
+.aboutMore,
+.about #statsText {
+  margin: var(--s4) var(--s4) 0;
+}
+.aboutFacts {
+  gap: var(--s2);
+}
+.aboutUpdate p:empty {
+  display: none;
+}
+.aboutUpdate .btn,
+.aboutMore .btn {
+  width: 100%;
+  padding-left: var(--s1);
+  padding-right: var(--s1);
+}
+.aboutMore .btn {
+  font-size: calc(13.5px * var(--ts));
+}
+.aboutMore {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.aboutBy {
+  margin: var(--s1) var(--s4) 0;
+}
+.settings.about .foot {
+  margin: var(--s4) var(--s4) 0;
+}
+
+/* Karten über dem Spiel */
+.share,
+.find {
+  padding: var(--edge);
+}
+
+.shareCard,
+.findCard {
+  padding: var(--s4);
+}
+
+/* Ablage und Abschlusskarte */
+.tray {
+  width: min(470px, calc(100% - 2 * var(--edge)));
+  padding: var(--s3);
+}
+.play {
+  gap: var(--s3);
+}
+#done {
+  padding: 0;
+}
+/* der Kopf der Insel und die Etappen gehören zusammen */
+.settings.journal #jrIsleView {
+  padding-top: var(--s1);
+}
+.acts {
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.done .doneStats {
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.done .act {
+  padding: var(--s2) var(--s3);
+}
+#done .row {
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+#done .calmRow {
+  margin-top: var(--s2);
+}
+#coach {
+  width: min(430px, calc(100% - 2 * var(--edge)));
+  padding: var(--s3);
+}
+
+/* steht das Ziel in der schmalen Spalte links (Tablet, Laptop, quer), bricht es um, statt abgeschnitten zu werden */
+@media (min-width: 561px) {
+  .quests button.tag.goal {
+    grid-template-columns: auto 1fr;
+    row-gap: var(--s1);
+  }
+  .goalBody b {
+    white-space: normal;
+  }
+  .goalNum {
+    grid-column: 2;
+  }
+  .goalIco {
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Hochformat: die ✦-Zeile läuft unter „Danach“ weiter, statt mitten im Wort abzubrechen */
+@media (orientation: portrait) and (max-width: 560px) {
+  .now #curReact {
+    margin-right: -118px;
+  }
+}
+
+/* Handy quer: dieselben Verhältnisse, eine Stufe enger */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --s3: 8px;
+    --s4: 12px;
+  }
+  .tray {
+    width: min(270px, 34%);
+  }
+  .menu .menuGroup + .menuGroup {
+    padding-top: 0;
+  }
+  .settings.modesBox {
+    width: min(660px, calc(100% - 2 * var(--edge)));
+  }
+  .acts {
+    gap: var(--s1);
+    margin-top: var(--s1);
+  }
+  .done .act {
+    padding: var(--s1) var(--s2);
+  }
+  #done .row {
+    margin-top: var(--s2);
+  }
+}

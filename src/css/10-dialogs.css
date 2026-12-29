@@ -3,7 +3,7 @@
   position: absolute;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-card);
   box-shadow: 0 12px 34px rgba(20, 50, 59, 0.28);
 }
 .menu {
@@ -21,7 +21,7 @@
   gap: 2px;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 10px 12px;
   font-weight: 600;
   font-size: calc(15px * var(--ts));
@@ -46,7 +46,7 @@
 .modes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .modeBtn {
   display: flex;
@@ -55,7 +55,7 @@
   gap: 2px;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 9px 12px;
   font-weight: 600;
   font-size: calc(15px * var(--ts));
@@ -77,7 +77,7 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 11px;
-  row-gap: 1px;
+  row-gap: 2px;
 }
 .mIcon {
   display: block;
@@ -117,7 +117,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
@@ -188,7 +188,7 @@
   width: 300px;
   background: rgba(18, 32, 40, 0.9);
   color: #eaf2f0;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 10px 12px;
   z-index: 6;
   font:
@@ -201,7 +201,7 @@
 .dbgHead {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 .dbgHead b {
@@ -286,7 +286,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--line);

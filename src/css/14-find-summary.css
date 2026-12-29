@@ -6,7 +6,7 @@
   flex-wrap: wrap;
 }
 .findPics.many {
-  gap: 8px 10px;
+  gap: 8px 12px;
   max-height: min(46vh, 330px);
   overflow: auto;
   padding: 6px 2px;
@@ -15,7 +15,7 @@
   width: 92px;
   height: 81px;
   border-width: 3px;
-  border-radius: 9px;
+  border-radius: var(--r-tile);
 }
 .findPics.many figcaption {
   font-size: calc(11.5px * var(--ts));

@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 6px;
 }
 .medal {
@@ -62,7 +62,7 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 .doneStats span {
@@ -243,7 +243,7 @@
     font-size: calc(32px * var(--ts));
   }
   .doneTop {
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 2px;
   }
   .done .doneStats {
@@ -262,7 +262,7 @@
 /* Zeilen der Abschlusskarte: Etappe, Entdeckungen, Meilensteine. Gleicher Aufbau, eine nach der anderen. */
 .acts {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin-top: 12px;
   text-align: left;
 }
@@ -270,14 +270,14 @@
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 10px;
-  row-gap: 7px;
+  column-gap: 12px;
+  row-gap: 8px;
   width: 100%;
   min-height: 0;
   padding: 9px 12px;
   background: var(--ink-2);
   border: 1px solid rgba(251, 248, 238, 0.16);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   color: var(--paper);
   font: inherit;
   font-weight: 400;
@@ -308,7 +308,7 @@
 .actMain {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 .actMain b {
   font: 700 calc(13.5px * var(--ts))/1.25 var(--font-body);
@@ -339,7 +339,7 @@
   width: 30px;
   height: 30px;
   margin-left: -7px;
-  border-radius: 9px;
+  border-radius: var(--r-tile);
   background: #e9f1ef;
   border: 2px solid var(--ink-2);
   object-fit: cover;
@@ -417,7 +417,7 @@
   .done .act {
     padding: 5px 9px;
     column-gap: 8px;
-    border-radius: 11px;
+    border-radius: var(--r-tile);
   }
   .actBar,
   .actPips,

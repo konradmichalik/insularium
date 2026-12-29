@@ -17,7 +17,7 @@
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  gap: 4px 14px;
+  gap: 4px 16px;
   flex-wrap: nowrap;
 }
 .introLinks .textlink {
@@ -25,16 +25,16 @@
   white-space: nowrap;
 }
 .modesBox .modes {
-  gap: 6px;
+  gap: 8px;
 }
 .modesBox .modeBtn {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 13px;
-  row-gap: 1px;
+  row-gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   padding: 11px 13px;
   background: transparent;
   color: #f3efe2;

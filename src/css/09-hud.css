@@ -3,7 +3,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   pointer-events: none;
 }
 .hud > * {
@@ -17,7 +17,7 @@
 .left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 /* Punkte: eine Sechseck-Marke wie ein Spielstein */
 .marke {

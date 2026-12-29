@@ -7,7 +7,7 @@
   display: grid;
   grid-template-columns: 44px auto 1fr 44px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 10px 14px;
   background: #fffdf6;
   border-bottom: 1px solid rgba(20, 50, 59, 0.1);
@@ -17,7 +17,7 @@
   width: 112px;
   height: 99px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   border: 4px solid #fff;
   background: linear-gradient(#cfe6f1, #eef6f4);
   box-shadow:

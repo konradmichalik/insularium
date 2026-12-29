@@ -58,7 +58,7 @@
 .introCard {
   width: min(360px, 100%);
   padding: 26px 24px 14px;
-  border-radius: 22px;
+  border-radius: var(--r-card);
   text-align: center;
 }
 .wordmark {
@@ -139,12 +139,12 @@
 .menu {
   padding: 10px;
   gap: 4px;
-  border-radius: 18px;
+  border-radius: var(--r-card);
 }
 .menu button,
 .menu .modeBtn {
   border-color: transparent;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   color: #f3efe2;
   font-weight: 600;
 }
@@ -216,7 +216,7 @@
   .quests {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
     right: max(14px, env(safe-area-inset-right));
     max-width: none;
   }
@@ -234,7 +234,7 @@
     padding: 5px 4px 6px;
     border-left: 0;
     border-top: 4px solid var(--sun);
-    border-radius: 10px;
+    border-radius: var(--r-tile);
     text-align: center;
   }
   button.quest::after {

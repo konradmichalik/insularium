@@ -25,7 +25,8 @@
     "css/22-share.css",
     "css/23-landscape-phone.css",
     "css/24-tutorial.css",
-    "css/25-additions.css"
+    "css/25-additions.css",
+    "css/26-spacing.css"
   ],
   "js": [
     "js/core/setup.js",

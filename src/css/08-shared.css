@@ -32,7 +32,7 @@
 .jrRecipe {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin: 0 0 4px !important;
   font: 600 calc(11.5px * var(--ts))/1.2 var(--font-body) !important;
   font-style: normal !important;
@@ -53,7 +53,7 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: var(--ink);
   color: var(--paper);
   border-radius: 999px;

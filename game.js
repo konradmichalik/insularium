@@ -7856,9 +7856,10 @@ const MEDAL_SIGN = {
   streak: c => `<path d="M0 -15q9 8 9 17a9 9 0 0 1-18 0q0-4 3-7 1 4 3 4 0-8 3-14z" fill="${c}"/>`,
   meets: c => `<circle cy="-8" r="5" fill="${c}"/><path d="M-10 13q0-13 10-13t10 13z" fill="${c}"/>`
 };
+let medalNo = 0; // jede Medaille braucht eine eigene Verlaufs-ID: steht dieselbe in einem geschlossenen Dialog, bliebe sie sonst schwarz
 function medalSvg(id, tier) {
   const [a, b, ink] = MEDAL_TINT[tier],
-    g = 'md' + id + tier;
+    g = 'md' + ++medalNo;
   return (
     `<svg class="mdl${tier ? '' : ' off'}" viewBox="-30 -34 60 68" aria-hidden="true">` +
     `<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
@@ -9521,7 +9522,7 @@ function openShare() {
     } catch (e) {}
   }
   $('shareMsg').textContent = '';
-  $('shareUrl').textContent = GAME_URL.replace('https://', '');
+  $('shareUrl').textContent = GAME_URL.replace('https://', '').replace('/', '/\u200b'); // darf nach der Domain umbrechen
   const box = $('shareBox');
   box.hidden = false;
   box.classList.remove('show');
@@ -12666,7 +12667,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'ed664652';
+const VERSION = '6f75b11f';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

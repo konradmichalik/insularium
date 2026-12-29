@@ -8,7 +8,7 @@
   align-items: center;
   /* Erfolgsmeldungen stehen unten, direkt über der Ablage: dort verdecken sie weder die Aufträge noch die Insel */
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
   padding-bottom: calc(var(--tray-h, 170px) + 14px + var(--tip-h, 0px)); /* ein offener Tipp schiebt die Meldungen nach oben */
 }
 .cheer {

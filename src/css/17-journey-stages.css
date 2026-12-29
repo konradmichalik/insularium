@@ -27,16 +27,16 @@
 .jrStages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin-top: 9px;
 }
 .jrStage {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   text-align: left;
   padding: 8px 9px;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   border: 1px solid rgba(243, 239, 226, 0.16);
   background: rgba(243, 239, 226, 0.05);
   color: #f3efe2;

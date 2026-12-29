@@ -13,6 +13,16 @@
   --sky: #cfe6ee;
   --font-display: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-body: 'Figtree', 'Avenir Next', 'Segoe UI', sans-serif;
+  /* Abstände: eine Skala für alles. s1 Zeichen und Text, s2 Teile einer Gruppe, s3 innerhalb einer Karte, s4 zwischen Blöcken und
+     als Innenrand der Dialoge, s5 große Ruhezonen. --edge ist der Rand zum Bildschirm. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --edge: 12px;
+  --r-card: 20px; /* Karten und Dialoge */
+  --r-tile: 12px; /* alles, was in einer Karte liegt */
   --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 * {

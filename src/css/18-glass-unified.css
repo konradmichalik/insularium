@@ -96,7 +96,7 @@
   align-items: center;
   gap: 4px;
   padding: 6px 4px 7px;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   border: 1px solid rgba(243, 239, 226, 0.14);
   background: rgba(243, 239, 226, 0.05);
   color: #f3efe2;
@@ -144,7 +144,7 @@
   min-height: 0;
   margin-top: 10px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   background: rgba(8, 24, 30, 0.35);
   border: 0;
 }
@@ -154,7 +154,7 @@
   rotate: none;
   border: 0;
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   background: linear-gradient(#8fc6e2, #ddeef2);
 }
 .settings.journal .jrStop h3,

@@ -295,3 +295,10 @@ On the first two islands (`FLAG_ISLES` in `journey/campaign.js`) free cells that
 tip. A missed stage says why on the result card (`goalMiss`). When a tile turns, `turnLink` draws a thread of light from each neighbour
 that causes it (`causeOf`) and the popup names the reason (`turnWhy`). Stage goals were tuned with the `__greedy` test player, which
 always takes the highest number, so that this alone passes roughly half of the runs.
+
+## Spacing
+
+All distances come from one scale in `css/00-base.css`: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 16, `--s5` 24, plus `--edge` for the screen
+margin and `--r-card` / `--r-tile` for corners. `css/26-spacing.css` loads last and applies it to the main parts: 8 within a group, 12 from
+a heading to its content, 16 between blocks and as dialog padding. In phone landscape `--s3` and `--s4` shrink by one step. New dialogs get
+the right header height, close mark and footer from the generic `.settings` rules there.

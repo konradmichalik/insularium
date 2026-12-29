@@ -160,7 +160,7 @@ function openShare() {
     } catch (e) {}
   }
   $('shareMsg').textContent = '';
-  $('shareUrl').textContent = GAME_URL.replace('https://', '');
+  $('shareUrl').textContent = GAME_URL.replace('https://', '').replace('/', '/\u200b'); // darf nach der Domain umbrechen
   const box = $('shareBox');
   box.hidden = false;
   box.classList.remove('show');

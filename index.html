@@ -55,6 +55,16 @@
   --sky: #cfe6ee;
   --font-display: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-body: 'Figtree', 'Avenir Next', 'Segoe UI', sans-serif;
+  /* Abstände: eine Skala für alles. s1 Zeichen und Text, s2 Teile einer Gruppe, s3 innerhalb einer Karte, s4 zwischen Blöcken und
+     als Innenrand der Dialoge, s5 große Ruhezonen. --edge ist der Rand zum Bildschirm. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --edge: 12px;
+  --r-card: 20px; /* Karten und Dialoge */
+  --r-tile: 12px; /* alles, was in einer Karte liegt */
   --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 * {
@@ -226,7 +236,7 @@ body.big {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   background: radial-gradient(ellipse at 50% 40%, #24596a, #14323b 70%);
   color: #f3efe2;
   transition: opacity 0.7s ease;
@@ -394,7 +404,7 @@ body:has(#fail:not([hidden])) #loader {
   align-items: center;
   /* Erfolgsmeldungen stehen unten, direkt über der Ablage: dort verdecken sie weder die Aufträge noch die Insel */
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
   padding-bottom: calc(var(--tray-h, 170px) + 14px + var(--tip-h, 0px)); /* ein offener Tipp schiebt die Meldungen nach oben */
 }
 .cheer {
@@ -563,7 +573,7 @@ body:has(#fail:not([hidden])) #loader {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 6px;
 }
 .medal {
@@ -623,7 +633,7 @@ body:has(#fail:not([hidden])) #loader {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 .doneStats span {
@@ -804,7 +814,7 @@ body:has(#fail:not([hidden])) #loader {
     font-size: calc(32px * var(--ts));
   }
   .doneTop {
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 2px;
   }
   .done .doneStats {
@@ -823,7 +833,7 @@ body:has(#fail:not([hidden])) #loader {
 /* Zeilen der Abschlusskarte: Etappe, Entdeckungen, Meilensteine. Gleicher Aufbau, eine nach der anderen. */
 .acts {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin-top: 12px;
   text-align: left;
 }
@@ -831,14 +841,14 @@ body:has(#fail:not([hidden])) #loader {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 10px;
-  row-gap: 7px;
+  column-gap: 12px;
+  row-gap: 8px;
   width: 100%;
   min-height: 0;
   padding: 9px 12px;
   background: var(--ink-2);
   border: 1px solid rgba(251, 248, 238, 0.16);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   color: var(--paper);
   font: inherit;
   font-weight: 400;
@@ -869,7 +879,7 @@ body:has(#fail:not([hidden])) #loader {
 .actMain {
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
 }
 .actMain b {
   font: 700 calc(13.5px * var(--ts))/1.25 var(--font-body);
@@ -900,7 +910,7 @@ body:has(#fail:not([hidden])) #loader {
   width: 30px;
   height: 30px;
   margin-left: -7px;
-  border-radius: 9px;
+  border-radius: var(--r-tile);
   background: #e9f1ef;
   border: 2px solid var(--ink-2);
   object-fit: cover;
@@ -978,7 +988,7 @@ body:has(#fail:not([hidden])) #loader {
   .done .act {
     padding: 5px 9px;
     column-gap: 8px;
-    border-radius: 11px;
+    border-radius: var(--r-tile);
   }
   .actBar,
   .actPips,
@@ -1098,7 +1108,7 @@ body:has(#fail:not([hidden])) #loader {
   width: min(400px, 100%);
   max-height: 100%;
   overflow: hidden auto;
-  border-radius: 24px;
+  border-radius: var(--r-card);
   padding: 20px 20px 18px;
   text-align: center;
 }
@@ -1138,7 +1148,7 @@ body:has(#fail:not([hidden])) #loader {
   height: 148px;
   object-fit: contain;
   background: linear-gradient(#cfe6f1, #eef6f4);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   border: 5px solid #fff;
   box-shadow:
     0 3px 0 rgba(20, 50, 59, 0.18),
@@ -1303,7 +1313,7 @@ body:has(#fail:not([hidden])) #loader {
 }
 @media (max-width: 460px) {
   #photoBar {
-    gap: 5px;
+    gap: 4px;
     padding: 6px;
   }
   #photoBar button {
@@ -1346,7 +1356,7 @@ body:has(#fail:not([hidden])) #loader {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 16px;
   padding: 18px;
   background: rgba(12, 34, 41, 0.72);
 }
@@ -1357,7 +1367,7 @@ body:has(#fail:not([hidden])) #loader {
   display: block;
   max-width: min(92%, 720px);
   max-height: calc(100% - 130px);
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   box-shadow:
     0 6px 0 rgba(8, 24, 30, 0.5),
     0 28px 60px rgba(8, 24, 30, 0.55);
@@ -1379,7 +1389,7 @@ body:has(#fail:not([hidden])) #loader {
 }
 .cardRow {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -1435,7 +1445,7 @@ body:has(#fail:not([hidden])) #loader {
 .jrRecipe {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin: 0 0 4px !important;
   font: 600 calc(11.5px * var(--ts))/1.2 var(--font-body) !important;
   font-style: normal !important;
@@ -1456,7 +1466,7 @@ body:has(#fail:not([hidden])) #loader {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: var(--ink);
   color: var(--paper);
   border-radius: 999px;
@@ -1488,7 +1498,7 @@ body:has(#fail:not([hidden])) #loader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   pointer-events: none;
 }
 .hud > * {
@@ -1502,7 +1512,7 @@ body:has(#fail:not([hidden])) #loader {
 .left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 /* Punkte: eine Sechseck-Marke wie ein Spielstein */
 .marke {
@@ -1767,7 +1777,7 @@ button.tag {
   position: absolute;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-card);
   box-shadow: 0 12px 34px rgba(20, 50, 59, 0.28);
 }
 .menu {
@@ -1785,7 +1795,7 @@ button.tag {
   gap: 2px;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 10px 12px;
   font-weight: 600;
   font-size: calc(15px * var(--ts));
@@ -1810,7 +1820,7 @@ button.tag {
 .modes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .modeBtn {
   display: flex;
@@ -1819,7 +1829,7 @@ button.tag {
   gap: 2px;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 9px 12px;
   font-weight: 600;
   font-size: calc(15px * var(--ts));
@@ -1841,7 +1851,7 @@ button.tag {
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 11px;
-  row-gap: 1px;
+  row-gap: 2px;
 }
 .mIcon {
   display: block;
@@ -1881,7 +1891,7 @@ button.tag {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
@@ -1952,7 +1962,7 @@ button.tag {
   width: 300px;
   background: rgba(18, 32, 40, 0.9);
   color: #eaf2f0;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 10px 12px;
   z-index: 6;
   font:
@@ -1965,7 +1975,7 @@ button.tag {
 .dbgHead {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 .dbgHead b {
@@ -2050,7 +2060,7 @@ button.tag {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -2083,7 +2093,7 @@ button.tag {
   width: min(470px, calc(100% - 28px));
   background: var(--ink);
   color: var(--paper);
-  border-radius: 22px;
+  border-radius: var(--r-card);
   padding: 10px 16px 12px;
   box-shadow:
     0 6px 0 #0c2229,
@@ -2140,7 +2150,7 @@ button.tag {
 .after {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   font-size: calc(12px * var(--ts));
   color: var(--paper-soft);
 }
@@ -2148,11 +2158,11 @@ button.tag {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
   min-height: 44px;
   background: var(--ink-2);
   border: 1px solid rgba(251, 248, 238, 0.22);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   padding: 6px 10px 7px;
   font-size: calc(11px * var(--ts));
   font-weight: 600;
@@ -2166,13 +2176,13 @@ button.tag {
 .next {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding-left: 10px;
 }
 .chip {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: calc(14px * var(--ts));
   font-weight: 600;
   letter-spacing: 0;
@@ -2189,23 +2199,23 @@ button.tag {
 .zenBar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 .zenTypes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 .zt {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 40px;
   background: var(--ink-2);
   border: 1px solid rgba(251, 248, 238, 0.22);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   padding: 6px 8px;
   font-size: calc(14px * var(--ts));
   font-weight: 600;
@@ -2384,7 +2394,7 @@ button.tag {
 }
 .how li {
   background: #f1eddd;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   padding: 10px 8px 11px;
   font-size: calc(12.5px * var(--ts));
   line-height: 1.3;
@@ -2521,7 +2531,7 @@ html.alone {
     transform: none;
     width: min(300px, 40%);
     padding: 8px 12px 10px;
-    border-radius: 18px;
+    border-radius: var(--r-card);
     max-height: calc(100% - 82px);
     overflow: auto;
   }
@@ -2577,7 +2587,7 @@ html.alone {
   .quests {
     top: max(92px, calc(env(safe-area-inset-top) + 80px));
     max-width: 190px;
-    gap: 5px;
+    gap: 4px;
   }
   .quest {
     font-size: calc(12px * var(--ts));
@@ -2690,7 +2700,7 @@ html.alone {
 .introCard {
   width: min(360px, 100%);
   padding: 26px 24px 14px;
-  border-radius: 22px;
+  border-radius: var(--r-card);
   text-align: center;
 }
 .wordmark {
@@ -2771,12 +2781,12 @@ html.alone {
 .menu {
   padding: 10px;
   gap: 4px;
-  border-radius: 18px;
+  border-radius: var(--r-card);
 }
 .menu button,
 .menu .modeBtn {
   border-color: transparent;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   color: #f3efe2;
   font-weight: 600;
 }
@@ -2848,7 +2858,7 @@ html.alone {
   .quests {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
     right: max(14px, env(safe-area-inset-right));
     max-width: none;
   }
@@ -2866,7 +2876,7 @@ html.alone {
     padding: 5px 4px 6px;
     border-left: 0;
     border-top: 4px solid var(--sun);
-    border-radius: 10px;
+    border-radius: var(--r-tile);
     text-align: center;
   }
   button.quest::after {
@@ -2936,7 +2946,7 @@ html.alone {
   flex-wrap: wrap;
 }
 .findPics.many {
-  gap: 8px 10px;
+  gap: 8px 12px;
   max-height: min(46vh, 330px);
   overflow: auto;
   padding: 6px 2px;
@@ -2945,7 +2955,7 @@ html.alone {
   width: 92px;
   height: 81px;
   border-width: 3px;
-  border-radius: 9px;
+  border-radius: var(--r-tile);
 }
 .findPics.many figcaption {
   font-size: calc(11.5px * var(--ts));
@@ -3094,16 +3104,16 @@ html.alone {
 .jrStages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin-top: 9px;
 }
 .jrStage {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   text-align: left;
   padding: 8px 9px;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   border: 1px solid rgba(243, 239, 226, 0.16);
   background: rgba(243, 239, 226, 0.05);
   color: #f3efe2;
@@ -3249,7 +3259,7 @@ html.alone {
   align-items: center;
   gap: 4px;
   padding: 6px 4px 7px;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   border: 1px solid rgba(243, 239, 226, 0.14);
   background: rgba(243, 239, 226, 0.05);
   color: #f3efe2;
@@ -3297,7 +3307,7 @@ html.alone {
   min-height: 0;
   margin-top: 10px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   background: rgba(8, 24, 30, 0.35);
   border: 0;
 }
@@ -3307,7 +3317,7 @@ html.alone {
   rotate: none;
   border: 0;
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   background: linear-gradient(#8fc6e2, #ddeef2);
 }
 .settings.journal .jrStop h3,
@@ -3411,7 +3421,7 @@ html.alone {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  gap: 4px 14px;
+  gap: 4px 16px;
   flex-wrap: nowrap;
 }
 .introLinks .textlink {
@@ -3419,16 +3429,16 @@ html.alone {
   white-space: nowrap;
 }
 .modesBox .modes {
-  gap: 6px;
+  gap: 8px;
 }
 .modesBox .modeBtn {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 13px;
-  row-gap: 1px;
+  row-gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   padding: 11px 13px;
   background: transparent;
   color: #f3efe2;
@@ -3473,7 +3483,7 @@ html.alone {
   display: grid;
   grid-template-columns: 44px auto 1fr 44px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 10px 14px;
   background: #fffdf6;
   border-bottom: 1px solid rgba(20, 50, 59, 0.1);
@@ -3483,7 +3493,7 @@ html.alone {
   width: 112px;
   height: 99px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   border: 4px solid #fff;
   background: linear-gradient(#cfe6f1, #eef6f4);
   box-shadow:
@@ -3565,7 +3575,7 @@ html.alone {
   overflow: auto;
   background: rgba(16, 40, 48, 0.96);
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 22px;
+  border-radius: var(--r-card);
   padding: 12px 12px 14px;
   color: #f3efe2;
   box-shadow: 0 24px 60px rgba(8, 24, 30, 0.5);
@@ -3578,13 +3588,13 @@ html.alone {
   width: 100%;
   aspect-ratio: 1200/630;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   background: #24596a;
 }
 .shareBody {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 14px 6px 6px;
 }
 .shareQr {
@@ -3745,12 +3755,12 @@ body.tut-early .quests {
 }
 .miles {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .mile {
   padding: 10px 12px;
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
 }
 .mile.full {
   border-color: rgba(233, 196, 106, 0.5);
@@ -3788,7 +3798,7 @@ body.tut-early .quests {
   margin-top: 8px;
   padding: 8px;
   border: 1px solid rgba(243, 239, 226, 0.25);
-  border-radius: 10px;
+  border-radius: var(--r-tile);
   background: rgba(8, 24, 30, 0.5);
   color: #f3efe2;
   font:
@@ -3834,7 +3844,7 @@ body.tut-early .quests {
   display: grid;
   grid-template-columns: 24px 1fr;
   column-gap: 12px;
-  row-gap: 1px;
+  row-gap: 2px;
   align-items: center;
   padding: 8px 12px;
   min-height: 44px;
@@ -3875,7 +3885,7 @@ body.tut-early .quests {
 .meetList {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .miles .meetList span {
   padding: 4px 10px;
@@ -3898,7 +3908,7 @@ body.tut-early .quests {
 }
 .questRow {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
   background: transparent;
   color: inherit;
@@ -4052,7 +4062,7 @@ body.tut-early .quests {
   display: grid;
   gap: 2px;
   padding: 10px 8px;
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   background: rgba(243, 239, 226, 0.06);
   text-align: center;
 }
@@ -4120,7 +4130,7 @@ body.tut-early .quests {
   width: 100%;
   padding: 8px 12px 8px 8px;
   border: 1px solid rgba(233, 196, 106, 0.35);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   background: linear-gradient(120deg, rgba(233, 196, 106, 0.12), rgba(243, 239, 226, 0.04));
   color: inherit;
   font: inherit;
@@ -4129,7 +4139,7 @@ body.tut-early .quests {
 }
 .questBody {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   flex: 1;
   min-width: 0;
 }
@@ -4166,10 +4176,10 @@ body.tut-early .quests {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 10px 10px 12px;
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   background: rgba(243, 239, 226, 0.04);
   text-align: center;
 }
@@ -4207,7 +4217,7 @@ body.tut-early .quests {
 #bagBtn:focus-visible {
   outline: 2px solid #e9c46a;
   outline-offset: 3px;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
 }
 .sheet {
   background: radial-gradient(120% 60% at 50% 0%, rgba(233, 196, 106, 0.16), transparent 70%), var(--paper);
@@ -4222,7 +4232,7 @@ body.tut-early .quests {
 .sheetHero {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin: 10px 0 14px;
 }
 .sheetHero h2 {
@@ -4261,7 +4271,7 @@ body.tut-early .quests {
 }
 .skyBand {
   margin: 10px 0 2px;
-  border-radius: 14px;
+  border-radius: var(--r-tile);
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(243, 239, 226, 0.14);
 }
@@ -4293,7 +4303,7 @@ body.tut-early .quests {
   display: grid;
   grid-template-columns: 16px 1fr auto 44px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 6px 0;
   font-size: calc(14px * var(--ts));
   border-bottom: 1px solid rgba(243, 239, 226, 0.08);
@@ -4325,10 +4335,10 @@ body.tut-early .quests {
 .medalBox {
   display: grid;
   justify-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 10px 6px;
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   opacity: 0.55;
 }
 .medalBox.on {
@@ -4362,10 +4372,10 @@ body.tut-early .quests {
 .bagTile {
   display: grid;
   justify-items: center;
-  gap: 1px;
+  gap: 2px;
   padding: 6px 4px 8px;
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
   background: rgba(243, 239, 226, 0.04);
 }
 .bagNext .bagTile:first-child {
@@ -4434,7 +4444,7 @@ body.tut-early .quests {
 .voyageIn {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   max-width: 420px;
 }
 .voyageIn > * {
@@ -4543,7 +4553,7 @@ body.tut-early .quests {
   display: grid;
   grid-template-columns: 118px 1fr;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   min-height: 96px;
   padding: 4px 0 18px;
@@ -4614,7 +4624,7 @@ body.tut-early .quests {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 4px 12px;
 }
 .rtName {
   font: 800 calc(17px * var(--ts)) / 1.15 var(--font-display);
@@ -4712,10 +4722,10 @@ body.tut-early .quests {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 8px 4px 8px 12px;
   border: 1px solid rgba(243, 239, 226, 0.12);
-  border-radius: 14px;
+  border-radius: var(--r-tile);
 }
 .medalLine.full {
   border-color: rgba(233, 196, 106, 0.5);
@@ -4740,7 +4750,7 @@ body.tut-early .quests {
 .medalItem {
   display: grid;
   justify-items: center;
-  gap: 1px;
+  gap: 2px;
   width: 46px;
 }
 .medalItem small {
@@ -5018,7 +5028,7 @@ body.tut-early .quests {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
   animation-delay: calc(var(--after, 0s) + 1.8s) !important;
 }
@@ -5258,13 +5268,13 @@ body.tut-early .quests {
 .aboutFacts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
   margin: 16px 18px 0;
 }
 .aboutFacts div {
   padding: 10px 8px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
 }
 .aboutFacts dt {
   font: 700 calc(10.5px * var(--ts))/1.2 var(--font-body);
@@ -5315,16 +5325,16 @@ body.tut-early .quests {
 .bestsTrip {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  gap: 8px;
 }
 .bestRow,
 .bestIsle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-tile);
 }
 .bestRow .mIcon {
   flex: none;
@@ -5366,7 +5376,7 @@ body.tut-early .quests {
 }
 .bestSteps {
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 .bestStep {
   display: grid;
@@ -5374,7 +5384,7 @@ body.tut-early .quests {
   gap: 2px;
   min-width: 46px;
   padding: 5px 3px;
-  border-radius: 9px;
+  border-radius: var(--r-tile);
   background: rgba(127, 140, 141, 0.14);
 }
 .bestStep small {
@@ -5400,7 +5410,7 @@ body.tut-early .quests {
 @media (orientation: landscape) and (max-height: 520px) {
   .quests {
     max-width: 172px;
-    gap: 6px;
+    gap: 8px;
   }
   .quest {
     padding: 5px 8px 6px;
@@ -5432,7 +5442,7 @@ body.tut-early .quests {
     height: 50px;
   }
   .play {
-    gap: 6px 8px;
+    gap: 8px 8px;
   }
   .now #curRule {
     line-height: 1.25;
@@ -5477,7 +5487,7 @@ body.tut-early .quests {
   .menu.menu.menu {
     flex-direction: row;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
     width: min(640px, calc(100% - 28px));
   }
   .menu .menuGroup {
@@ -5494,7 +5504,7 @@ body.tut-early .quests {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   padding-left: 14px;
   padding-right: 16px;
 }
@@ -5602,7 +5612,7 @@ body.tut-early .quests {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
-  border-radius: 22px;
+  border-radius: var(--r-card);
   outline-offset: 3px;
 }
 .wcTrack::-webkit-scrollbar {
@@ -5621,7 +5631,7 @@ body.tut-early .quests {
   color: #14323b;
   background: rgba(251, 248, 238, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 22px;
+  border-radius: var(--r-card);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   scale: 0.94;
@@ -5698,7 +5708,7 @@ body.tut-early .quests {
 .wcDots {
   display: flex;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   margin-top: 9px;
 }
 .wcDots i {
@@ -5738,7 +5748,7 @@ body.tut-early .quests {
 .zenBar {
   flex-direction: row;
   align-items: stretch;
-  gap: 6px;
+  gap: 8px;
 }
 .zenTypes {
   display: flex;
@@ -5776,7 +5786,7 @@ body.tut-early .quests {
     'icon step skip'
     'icon text text';
   column-gap: 12px;
-  row-gap: 5px;
+  row-gap: 4px;
   align-items: center;
   padding: 12px 14px 14px 12px;
   border: 1px solid rgba(243, 239, 226, 0.14);
@@ -5861,7 +5871,7 @@ body.tut-early .quests {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  column-gap: 10px;
+  column-gap: 12px;
   padding: 8px 14px 11px 10px;
   border-radius: 16px;
   text-align: left;
@@ -5890,7 +5900,7 @@ body.tut-early .quests {
 }
 .goalBody {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 .goalBody small {
@@ -5950,7 +5960,7 @@ body.tut-early .quests {
 }
 .tourHole {
   position: fixed;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   box-shadow:
     0 0 0 3px #e9c46a,
     0 0 0 200vmax rgba(8, 24, 30, 0.68);
@@ -5970,7 +5980,7 @@ body.tut-early .quests {
   width: min(340px, calc(100% - 28px));
   translate: -50% 0;
   display: grid;
-  gap: 5px;
+  gap: 4px;
   padding: 14px 16px 14px;
   border-radius: 20px;
   color: #14323b;
@@ -6007,7 +6017,7 @@ body.tut-early .quests {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin-top: 8px;
 }
 .tourRow .btn {
@@ -6123,6 +6133,301 @@ body.tut-early .quests {
 .pop.turn.why {
   text-align: center;
   animation-duration: 2.9s;
+}
+/* ---------- Abstände der Hauptteile, alle aus der Skala in 00-base.css. Steht zuletzt, damit kein älterer Einzelwert gewinnt.
+   Regel: Teile einer Gruppe 8, Überschrift zu Inhalt 12, Blöcke untereinander 16, Dialogrand 16, Bildschirmrand 12. ---------- */
+
+/* Spielfläche: Anzeigen, Ziel, Aufträge und Ablage teilen sich dieselben Außenkanten */
+.hud {
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
+}
+.left,
+.right {
+  gap: var(--s2);
+}
+.quests {
+  left: max(var(--edge), env(safe-area-inset-left));
+  right: max(var(--edge), env(safe-area-inset-right));
+  gap: var(--s2);
+}
+.quests button.tag.goal {
+  column-gap: var(--s3);
+  padding: var(--s2) var(--s3) var(--s3);
+  border-radius: var(--r-tile);
+}
+.menu.menu.menu {
+  right: max(var(--edge), env(safe-area-inset-right));
+  padding: var(--s2);
+  gap: var(--s2);
+}
+.menu .menuGroup {
+  gap: 0;
+}
+.menuGroup + .menuGroup {
+  margin-top: 0;
+  padding-top: var(--s2);
+}
+.menu .menuHead {
+  margin: var(--s1) var(--s3);
+}
+.menu .menuGroup button {
+  padding: var(--s2) var(--s3);
+}
+
+/* Dialoge: ein Innenrand, eine Kopfzeile, ein Fuß */
+.settings {
+  width: min(400px, calc(100% - 2 * var(--edge)));
+  max-height: calc(100% - 2 * var(--edge));
+  padding: var(--s4);
+}
+.settings.settings.journal {
+  width: min(760px, calc(100% - 2 * var(--edge)));
+  padding: 0;
+}
+.settings.about {
+  padding: 0 0 var(--s4);
+}
+/* das Schließen-Zeichen sitzt auf dem Innenrand, die Kopfzeile daneben ist genauso hoch: so liegt nie Inhalt darunter */
+.xClose {
+  top: 0;
+  margin: 0 0 -36px var(--s2);
+}
+.settings.about .xClose {
+  margin: var(--s4) var(--s4) -52px var(--s2);
+}
+.settings.journal .xClose {
+  top: var(--s4);
+  right: var(--s4);
+}
+.settings:not(.about, .journal) > .xClose + * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 36px;
+  margin: 0 0 var(--s3);
+  padding-right: 48px;
+}
+.settings .foot {
+  gap: var(--s2);
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+}
+.modesBox .foot {
+  padding-top: var(--s3);
+  border-top: 1px solid rgba(243, 239, 226, 0.16);
+}
+.settings.journal .foot {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+}
+.settings.journal .jrHead {
+  padding: var(--s4) var(--s4) var(--s3);
+}
+.jrBack {
+  top: var(--s4);
+  right: calc(var(--s4) + 36px + var(--s2));
+  min-height: 36px;
+}
+.jrNext {
+  padding: var(--s3) var(--s4);
+}
+
+/* Umbrüche verteilen sich auf beide Zeilen, statt eine einzelne Ziffer stehen zu lassen */
+.settings h2,
+.sheetKicker,
+.findCard h2,
+.modesBox small,
+.quest,
+#doneName,
+.questList small {
+  text-wrap: balance;
+}
+.seg button {
+  border-radius: 999px;
+}
+
+/* Blöcke in Dialogen */
+.milesLead,
+.questStats,
+.bagNext,
+.bagGrid,
+.ptsRows {
+  margin: 0;
+}
+.miles,
+.modesBox .modes {
+  gap: var(--s2);
+}
+.settings > .milesLead,
+.settings > .questStats {
+  margin-bottom: var(--s3);
+}
+.settings > .questHead,
+.settings > .bestsHead,
+.questList > .questHead,
+.jrSub {
+  margin: var(--s4) 0 var(--s2);
+}
+.questList > .questHead {
+  margin: var(--s2) 0 0; /* die Liste setzt selbst 8 darüber und darunter */
+}
+.questList > .questHead:first-child {
+  margin-top: var(--s1);
+}
+.settings > .ptsBar {
+  margin: 0 0 var(--s2);
+}
+.settings > .sheetHero,
+.settings > .skyBand,
+.settings > #qiText,
+.settings > #qiProg {
+  margin: 0 0 var(--s3);
+}
+.settings > #qiReward {
+  margin: 0;
+}
+.settings > .sheetFoot {
+  margin: var(--s4) 0 0;
+}
+.settings.journal .jrDetail {
+  margin-top: var(--s2);
+  padding: var(--s3);
+}
+
+/* Über insularium */
+.aboutFacts,
+.aboutUpdate,
+.aboutMore,
+.about #statsText {
+  margin: var(--s4) var(--s4) 0;
+}
+.aboutFacts {
+  gap: var(--s2);
+}
+.aboutUpdate p:empty {
+  display: none;
+}
+.aboutUpdate .btn,
+.aboutMore .btn {
+  width: 100%;
+  padding-left: var(--s1);
+  padding-right: var(--s1);
+}
+.aboutMore .btn {
+  font-size: calc(13.5px * var(--ts));
+}
+.aboutMore {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.aboutBy {
+  margin: var(--s1) var(--s4) 0;
+}
+.settings.about .foot {
+  margin: var(--s4) var(--s4) 0;
+}
+
+/* Karten über dem Spiel */
+.share,
+.find {
+  padding: var(--edge);
+}
+
+.shareCard,
+.findCard {
+  padding: var(--s4);
+}
+
+/* Ablage und Abschlusskarte */
+.tray {
+  width: min(470px, calc(100% - 2 * var(--edge)));
+  padding: var(--s3);
+}
+.play {
+  gap: var(--s3);
+}
+#done {
+  padding: 0;
+}
+/* der Kopf der Insel und die Etappen gehören zusammen */
+.settings.journal #jrIsleView {
+  padding-top: var(--s1);
+}
+.acts {
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.done .doneStats {
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.done .act {
+  padding: var(--s2) var(--s3);
+}
+#done .row {
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+#done .calmRow {
+  margin-top: var(--s2);
+}
+#coach {
+  width: min(430px, calc(100% - 2 * var(--edge)));
+  padding: var(--s3);
+}
+
+/* steht das Ziel in der schmalen Spalte links (Tablet, Laptop, quer), bricht es um, statt abgeschnitten zu werden */
+@media (min-width: 561px) {
+  .quests button.tag.goal {
+    grid-template-columns: auto 1fr;
+    row-gap: var(--s1);
+  }
+  .goalBody b {
+    white-space: normal;
+  }
+  .goalNum {
+    grid-column: 2;
+  }
+  .goalIco {
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Hochformat: die ✦-Zeile läuft unter „Danach“ weiter, statt mitten im Wort abzubrechen */
+@media (orientation: portrait) and (max-width: 560px) {
+  .now #curReact {
+    margin-right: -118px;
+  }
+}
+
+/* Handy quer: dieselben Verhältnisse, eine Stufe enger */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --s3: 8px;
+    --s4: 12px;
+  }
+  .tray {
+    width: min(270px, 34%);
+  }
+  .menu .menuGroup + .menuGroup {
+    padding-top: 0;
+  }
+  .settings.modesBox {
+    width: min(660px, calc(100% - 2 * var(--edge)));
+  }
+  .acts {
+    gap: var(--s1);
+    margin-top: var(--s1);
+  }
+  .done .act {
+    padding: var(--s1) var(--s2);
+  }
+  #done .row {
+    margin-top: var(--s2);
+  }
 }
 </style>
 </head>
@@ -6444,6 +6749,6 @@ body.tut-early .quests {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=ed664652"></script>
+<script src="game.js?v=6f75b11f"></script>
 </body>
 </html>
