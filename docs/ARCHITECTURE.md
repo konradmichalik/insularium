@@ -281,7 +281,9 @@ come: those already drawn, the rest of the open bag, every full bag after it and
 
 `ui/tour.js` shows short spotlight tours, each once (`stats.tours`): `hud` during the arrival island once the quests appear, `goal` at the
 first journey stage, `map` when the journey map first opens. A step is `[selector, title, text]`; an empty selector shows the card without
-a spotlight. Tests switch tours off through `tourOff` in the browser hooks.
+a spotlight. A step shows only while its
+target is present, fully faded in, at rest and not covered by a dialog (`tourTick`); it hides and comes back with the target, and a
+tour whose occasion passes (`TOUR_WHILE`) is offered again next time. Tests switch tours off through `tourOff` in the browser hooks.
 
 ## Winter
 

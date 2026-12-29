@@ -2258,9 +2258,7 @@
 }
 .tourCard {
   position: fixed;
-  left: 50%;
   width: min(340px, calc(100% - 28px));
-  translate: -50% 0;
   display: grid;
   gap: 4px;
   padding: 14px 16px 14px;
@@ -2415,4 +2413,21 @@
 .pop.turn.why {
   text-align: center;
   animation-duration: 2.9s;
+}
+
+/* solange der Rundgang erklärt, schweigen Tipps und Meldungen dahinter */
+body.touring #coach,
+body.touring #cheers {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .tourCard {
+    width: 280px;
+    gap: 3px;
+    padding: 12px;
+  }
+  .tourCard p {
+    font-size: calc(13px * var(--ts));
+    line-height: 1.35;
+  }
 }

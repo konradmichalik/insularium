@@ -340,6 +340,7 @@ function openJournal() {
       bal.classList.add(was === cur ? 'hop' : 'fly');
     }
     if (was !== cur) setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 1100);
+    if (arrived() && !demo) setTimeout(() => tour('map'), 3200); // der Rundgang wartet, bis der Ballon angekommen ist
     sfxTrip();
   }, 40);
 }

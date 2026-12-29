@@ -5976,9 +5976,7 @@ body.tut-early .quests {
 }
 .tourCard {
   position: fixed;
-  left: 50%;
   width: min(340px, calc(100% - 28px));
-  translate: -50% 0;
   display: grid;
   gap: 4px;
   padding: 14px 16px 14px;
@@ -6133,6 +6131,23 @@ body.tut-early .quests {
 .pop.turn.why {
   text-align: center;
   animation-duration: 2.9s;
+}
+
+/* solange der Rundgang erklärt, schweigen Tipps und Meldungen dahinter */
+body.touring #coach,
+body.touring #cheers {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .tourCard {
+    width: 280px;
+    gap: 3px;
+    padding: 12px;
+  }
+  .tourCard p {
+    font-size: calc(13px * var(--ts));
+    line-height: 1.35;
+  }
 }
 /* ---------- Abstände der Hauptteile, alle aus der Skala in 00-base.css. Steht zuletzt, damit kein älterer Einzelwert gewinnt.
    Regel: Teile einer Gruppe 8, Überschrift zu Inhalt 12, Blöcke untereinander 16, Dialogrand 16, Bildschirmrand 12. ---------- */
@@ -6749,6 +6764,6 @@ body.tut-early .quests {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=6f75b11f"></script>
+<script src="game.js?v=e548d5f7"></script>
 </body>
 </html>

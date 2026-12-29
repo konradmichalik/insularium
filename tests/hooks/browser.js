@@ -406,7 +406,7 @@ window.__tours = on => {
   tourOff = !on;
   if (on) stats.tours = {};
 };
-window.__tourState = () => (tourNow ? [tourNow.id, tourNow.i] : null);
+window.__tourState = () => (tourNow ? [tourNow.id, tourNow.i, !document.getElementById('tour').hidden] : null);
 window.__goalHit = () => [campHit, goalHave(stageNow().goal), stageNow().goal[2]];
 /* Zwei einfache Spieler zum Ausbalancieren: 'num' nimmt immer die höchste Zahl, 'flag' zieht Fahne und Stern vor */
 window.__greedy = how => {
