@@ -304,3 +304,10 @@ All distances come from one scale in `css/00-base.css`: `--s1` 4, `--s2` 8, `--s
 margin and `--r-card` / `--r-tile` for corners. `css/26-spacing.css` loads last and applies it to the main parts: 8 within a group, 12 from
 a heading to its content, 16 between blocks and as dialog padding. In phone landscape `--s3` and `--s4` shrink by one step. New dialogs get
 the right header height, close mark and footer from the generic `.settings` rules there.
+
+## Unlocking transformations
+
+`R.at` (set in `tiles/build.js`) says when a reaction opens: `'start'`, `'isle'` (its island is reached) or the stage index 0–2 whose
+completion opens it; one rare reaction per island is kept for the last stage. `can()` in `journey/campaign.js` is the only gate, and what
+a player has already found always stays open. A finished stage collects what it opened in `campOpened`; `showOpened()` shows those tiles
+with picture and recipe before the result card lets the player move on, and the crossing to a new island introduces its `'isle'` ones.

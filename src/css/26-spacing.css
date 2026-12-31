@@ -293,3 +293,101 @@
     margin-top: var(--s2);
   }
 }
+
+/* ---------- Freigeschaltete Verwandlungen: Bild, Name, Rezept in einer Zeile; dieselbe Form auf der Karte und bei der Überfahrt ---------- */
+.findPics.turns,
+.voyageNew {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+}
+.findPics.turns {
+  margin: var(--s2) 0 var(--s3);
+}
+.findPics.turns figure,
+.voyageNew figure {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: var(--s3);
+  align-items: center;
+  margin: 0;
+  padding: var(--s2);
+  border-radius: var(--r-tile);
+  text-align: left;
+}
+.findPics.turns figure {
+  border: 1px solid rgba(243, 239, 226, 0.16);
+  background: rgba(243, 239, 226, 0.06);
+}
+.findPics.turns figure img,
+.voyageNew img {
+  width: 76px;
+  height: 66px;
+  object-fit: contain;
+  rotate: none;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  background: linear-gradient(#8fc6e2, #ddeef2);
+}
+.turns figcaption,
+.voyageNew figcaption {
+  display: grid;
+  gap: 2px;
+}
+.turns figcaption b,
+.voyageNew figcaption b {
+  font: 700 calc(16px * var(--ts)) / 1.2 var(--font-display);
+}
+.turns figcaption small,
+.voyageNew figcaption small {
+  font: 500 calc(13.5px * var(--ts)) / 1.3 var(--font-body);
+  opacity: 0.85;
+}
+.voyageNew {
+  max-width: 320px;
+  margin-top: var(--s2);
+  animation-delay: 0.7s;
+}
+.voyageNew > small {
+  font: 700 calc(11px * var(--ts)) / 1.2 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.voyageNew figure {
+  color: #14323b;
+  background: rgba(251, 248, 238, 0.72);
+}
+.findCard #findText {
+  text-wrap: balance;
+}
+.jrStage em {
+  font: 600 calc(11.5px * var(--ts)) / 1.25 var(--font-body);
+  color: #c9d8d6;
+}
+.jrFind:not(.found) img,
+#jrStopImg.pale {
+  filter: grayscale(0.85) brightness(0.8);
+  opacity: 0.6;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .voyageNew {
+    max-width: 640px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .voyageNew > small {
+    grid-column: 1 / -1;
+  }
+  .voyage:has(.voyageNew:not([hidden])) .voyageArt {
+    display: none;
+  }
+  .findPics.turns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .findPics.turns figure:only-child {
+    grid-column: 1 / -1;
+  }
+  .findCard:has(.turns) {
+    width: min(560px, 100%);
+  }
+}

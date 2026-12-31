@@ -10,9 +10,14 @@ function reached(t) {
   const i = DEST.findIndex(d => d.type === t);
   return i <= 0 || campDone(DEST[i - 1].type, 0);
 }
+// Welche Verwandlungen möglich sind: alles Weitere öffnet die Reise nach und nach (R.at); was schon entdeckt ist, bleibt offen
 function can(R) {
-  return R.lv === 1 || (reached(R.isle) && (!R.rare || campDone(R.isle, R.special ? 1 : 0)));
-} // die ersten sechs Verwandlungen gibt es immer, alles Weitere öffnet die Reise
+  return R.at === 'start' || isFound(R) || (R.at === 'isle' ? reached(R.isle) : campDone(R.isle, R.at));
+}
+// was eine Etappe öffnet, für die Vorschau auf der Reisekarte
+const stageOpens = (type, i) => REACTIONS.filter(R => R.isle === type && R.at === i);
+let campOpened = []; // Verwandlungen, die diese Etappe eben geöffnet hat, bis sie auf ihrer Karte gezeigt wurden
+const turnsText = n => (n === 1 ? '1 neue Verwandlung' : `${n} neue Verwandlungen`);
 const stageNow = () => (camp ? STAGES[camp.type][camp.i] : null);
 const destOf = t => DEST.find(d => d.type === t);
 // Zielarten einer Etappe: [Art, Landschaft oder Entdeckung, Menge]
@@ -102,7 +107,7 @@ on('placed', ({ q, r, before }) => {
         tipOnce(
           reached(R.isle) ? 'lock-rare' : 'lock',
           reached(R.isle)
-            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das geht erst, wenn du die erste Etappe der passenden Insel geschafft hast.'
+            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das lernst du mit einer späteren Etappe der passenden Insel. Die Reisekarte zeigt, mit welcher.'
             : 'Auf diesem Feld würde sich die Kachel verwandeln. Diese Verwandlung lernst du erst auf einer späteren Insel deiner Reise.'
         );
         break;
@@ -117,23 +122,26 @@ on('placed', ({ q, r, before }) => {
   const st = stageNow();
   if (!campHit && goalHave(st.goal) >= st.goal[2]) {
     campHit = true;
-    const first = !campDone(camp.type, camp.i);
+    const first = !campDone(camp.type, camp.i),
+      shutBefore = REACTIONS.filter(R => R.isle === camp.type && !can(R));
     if (!stats.camp) stats.camp = {};
     if (!stats.camp[camp.type]) stats.camp[camp.type] = [0, 0, 0];
     stats.camp[camp.type][camp.i] = 1;
     saveStats();
+    campOpened = shutBefore.filter(can);
     const nx = DEST[DEST.findIndex(d => d.type === camp.type) + 1];
     const won = !first
       ? 'Noch einmal geschafft'
       : camp.i === 0
         ? nx
-          ? `${nx.name} erreicht · seltene Entdeckungen offen`
-          : 'Seltene Entdeckungen offen'
+          ? `${nx.name} erreicht`
+          : 'Die letzte Insel öffnet sich weiter'
         : camp.i === 1
-          ? 'Besondere Entdeckungen offen'
+          ? 'Eine Etappe noch bis zum Abschluss'
           : `${destOf(camp.type).name} vollendet`;
     campNews = first ? won : '';
     celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★');
+    if (campOpened.length) celebrate(turnsText(campOpened.length), campOpened.map(R => R.name).join(' · '), 2000, 'Ab jetzt möglich', '✦');
     const newQuest = first && camp.i === 2 && QUEST_EXTRA.find(X => X.isle === camp.type);
     if (newQuest) {
       campNews += ` · neue Auftragsart: ${newQuest.name}`;
@@ -149,6 +157,7 @@ on('placed', ({ q, r, before }) => {
 on('newGame', () => {
   campMove = 0;
   campNews = '';
+  campOpened = [];
 });
 
 /* ---------- Überfahrt: ein kurzer Moment zwischen Karte und Insel, der auf das nächste Ziel einstimmt. Dahinter baut sich die Insel schon auf. ---------- */
@@ -167,6 +176,13 @@ function voyage(type, i) {
   $('voyagePips').textContent = [0, 1, 2].map(k => (campDone(type, k) ? '●' : k === i ? '◉' : '○')).join(' ');
   $('voyageSky').textContent = `Etappe ${i + 1} · ${sky[0]} ${sky[1]}` + (S ? ` · ${S.note}` : ' · im Licht der Laternen');
   $('voyageGoal').textContent = 'Ziel: ' + goalText(st.goal);
+  // eine neue Insel stellt vor, was auf ihr entstehen kann
+  const fresh = first ? REACTIONS.filter(R => R.isle === type && R.at === 'isle') : [];
+  $('voyageNew').hidden = !fresh.length;
+  $('voyageNew').replaceChildren(
+    Object.assign(document.createElement('small'), { textContent: 'Neu auf dieser Insel' }),
+    ...fresh.map(R => turnFig(R))
+  );
   $('voyageArt').replaceChildren(...(src ? [Object.assign(document.createElement('img'), { src, alt: '' })] : []));
   $('journal').hidden = true;
   menu.hidden = true;
@@ -190,7 +206,7 @@ function voyage(type, i) {
     () => {
       startStage(type, i);
       ready = true;
-      voyageT = setTimeout(leave, 2600);
+      voyageT = setTimeout(leave, fresh.length ? 6500 : 2600);
     },
     RM ? 0 : 420
   );

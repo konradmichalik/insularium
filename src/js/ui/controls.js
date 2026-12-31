@@ -28,9 +28,10 @@ $('zenDay').addEventListener('click', () => {
 });
 $('undo').addEventListener('click', undo);
 $('swap').addEventListener('click', swap);
-$('again').addEventListener('click', () =>
-  $('again').dataset.go === 'next' ? goNext() : $('again').dataset.go === 'finale' ? openFinale() : newGame(mode)
-);
+$('again').addEventListener('click', () => {
+  const go = () => ($('again').dataset.go === 'next' ? goNext() : $('again').dataset.go === 'finale' ? openFinale() : newGame(mode));
+  if (!showOpened(go)) go(); // was die Etappe freigeschaltet hat, wird gezeigt, bevor es weitergeht
+});
 $('introFree').addEventListener('click', () => {
   if (!welcomeStep()) goNext();
 });

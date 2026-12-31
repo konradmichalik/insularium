@@ -76,6 +76,8 @@ with sync_playwright() as pw:
     close_finds()
     step("Etappe endet", state()["over"])
     click("otherMode")
+    page.wait_for_timeout(1500)
+    close_finds()  # what the stage unlocked is shown before the map
     page.wait_for_timeout(6500)
     labels = page.evaluate("() => [...document.querySelectorAll('.rtStop')].map(b => b.textContent)")
     step("Reiseroute zeigt Ankunft und Waldinsel", not hidden("journal") and len(labels) >= 2)

@@ -4469,10 +4469,16 @@ for (const R of REACTIONS) {
   R.isle = R.type === 'fluss' ? 'wasser' : R.type; // auf welcher Insel der Reise die Entdeckung gesammelt wird
   RBY[R.id] = R;
 }
-/* Die ersten sechs Verwandlungen, eine je Landschaft, gibt es von Anfang an; alles Weitere öffnet die Reise (siehe can) */
+/* Wann sich eine Verwandlung öffnet (R.at): die ersten sechs von Anfang an ('start'), die einfachen beim Erreichen ihrer Insel ('isle'),
+   seltene mit Etappe 1 (0), besondere mit Etappe 2 (1). Je Insel bleibt eine seltene als Belohnung für die letzte Etappe (2). */
 {
   const first = new Set(['wald2', 'wiese1', 'feld4', 'dorf3', 'berg1', 'wasser2']);
-  for (const R of REACTIONS) R.lv = first.has(R.id) ? 1 : 2;
+  const last = new Set(['urwald', 'maibaum', 'wein', 'markt', 'fall', 'muehle', 'tempel']);
+  for (const R of REACTIONS) {
+    R.lv = first.has(R.id) ? 1 : 2;
+    // der Fluss selbst kommt erst mit Etappe 1 der Seeninsel, seine Verwandlungen also auch
+    R.at = R.lv === 1 ? 'start' : last.has(R.key) ? 2 : R.special ? 1 : R.rare || R.type === 'fluss' ? 0 : 'isle';
+  }
 }
 for (const type in VARIANTS)
   BUILD[type] = (g, P, cx, cz, rand, opt) => {
@@ -7878,18 +7884,11 @@ const findImg = (t, i) => thumb('var', t + '#' + i);
 const isFound = R => !!(stats.found && stats.found[R.id]);
 const JR = () => REACTIONS; // das Tagebuch zeigt immer alle Stationen: das sandfarbene Inselchen am Ende deutet die Landschaft an, die erst mit Level 4 kommt
 const foundCount = () => JR().filter(isFound).length;
-const recipe = R =>
-  R.rare
-    ? isFound(R)
-      ? R.how
-      : R.special
-        ? 'Besondere Entdeckung'
-        : 'Seltene Entdeckung'
-    : `${TYPES[R.type].name} neben ${TYPES[R.near].name}`;
+const recipe = R => (R.rare ? R.how : `${TYPES[R.type].name} neben ${TYPES[R.near].name}`);
 /* Die Abschlusskarte erzählt in ruhigen Zeilen nacheinander, was die Insel gebracht hat: Etappe, Entdeckungen, Meilensteine.
    Jede Zeile bekommt ihren Einsatz als --d; ohne Animation stehen alle sofort da. */
 function actRow(kind, glyph, title, note, at) {
-  const tap = kind === 'stage' || kind === 'finds', // nur diese beiden Zeilen führen irgendwohin
+  const tap = kind === 'stage' || kind === 'finds' || kind === 'open', // nur diese Zeilen führen irgendwohin
     row = document.createElement(tap ? 'button' : 'div'),
     ico = document.createElement('i'),
     main = document.createElement('span'),
@@ -7937,6 +7936,13 @@ function renderActs(start) {
     row.classList.toggle('miss', !ok);
     rows.push(row);
     at += STEP;
+    const fresh = campOpened.filter(R => !isFound(R));
+    if (fresh.length) {
+      const o = actRow('open', '✦', turnsText(fresh.length), 'Ab jetzt möglich: ' + fresh.map(R => R.name).join(', '), at);
+      o.opened = fresh;
+      rows.push(o);
+      at += STEP;
+    }
   }
   if (mode !== 'zen') {
     const n = foundCount(),
@@ -8013,7 +8019,10 @@ function renderActs(start) {
 $('acts').addEventListener('click', e => {
   const row = e.target.closest('.act');
   if (!row || row.tagName !== 'BUTTON') return;
-  if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);
+  if (row.dataset.act === 'open') {
+    campOpened = row.opened; // auch ein zweites Mal ansehbar
+    showOpened();
+  } else if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);
   else openJournal();
 });
 let jrArmed = 0;
@@ -8047,8 +8056,16 @@ function goNext() {
 }
 /* Die Reise als Route: ein gewundener Weg von Insel zu Insel, gezeichnet mit den flachen Miniaturen der Ladeanimation.
    Je Insel drei Etappensteine, die nächste Etappe mit ihrem Ziel, dazu die Wegpunkte, an denen etwas Neues dazukommt. */
+/* Entdeckungen in der Reihenfolge, in der sie sich öffnen */
+const byStage = list => {
+  const step = R => (R.at === 'start' ? -2 : R.at === 'isle' ? -1 : R.at);
+  return list.slice().sort((a, b) => step(a) - step(b));
+};
 function stageGifts(type, k) {
-  const out = [];
+  const out = [],
+    next = !campDone(type, k) && (k === 0 || campDone(type, k - 1)),
+    opens = next ? stageOpens(type, k).length : 0;
+  if (opens) out.push(['✦', `Etappe ${k + 1}: ${turnsText(opens)}`]); // nur die nächste Etappe; alle drei stehen in der Ansicht der Insel
   if (k === 0 && type === 'wasser') out.push(['≈', 'Neue Kachel: Fluss']);
   const X = k === 2 && QUEST_EXTRA.find(x => x.isle === type);
   if (X) out.push(['★', 'Auftragsart: ' + X.name]);
@@ -8263,6 +8280,12 @@ function openIsle(type) {
       txt.textContent = open ? goalText(st.goal) : '…';
       foot.textContent = done ? '✓ geschafft' : free ? 'Spielen' : !open ? 'verschlossen' : `nach Etappe ${k}`;
       b.append(top, txt, foot);
+      const opens = stageOpens(type, k).length;
+      if (opens && !done) {
+        // Vorschau: was diese Etappe bringt, ohne die Namen zu verraten
+        const gift = Object.assign(document.createElement('em'), { textContent: `✦ ${turnsText(opens)}` });
+        b.insertBefore(gift, foot);
+      }
       b.addEventListener('click', () => confirmGo(() => voyage(type, k)));
       return b;
     })
@@ -8270,13 +8293,14 @@ function openIsle(type) {
   $('jrGridWrap').hidden = !open;
   if (open) {
     $('jrGrid').replaceChildren(
-      ...all.map(R => {
+      ...byStage(all).map(R => {
         const b = document.createElement('button'),
           found = isFound(R),
           shut = !can(R);
         b.type = 'button';
         b.className = 'jrFind' + (found ? ' found' : shut ? ' shut' : '');
-        if (found) {
+        if (found || !shut) {
+          // was möglich, aber noch nicht gebaut ist, erscheint blass
           const img = document.createElement('img'),
             src = findImg(R.type, R.v);
           img.alt = '';
@@ -8284,13 +8308,16 @@ function openIsle(type) {
           b.append(img);
         } else {
           const q = document.createElement('i');
-          q.textContent = shut ? '·' : R.special ? '☾' : R.rare ? '✦' : '?';
+          q.textContent = '·';
           b.append(q);
         }
         const cap = document.createElement('span');
-        cap.textContent = found ? R.name : shut ? 'verschlossen' : R.special ? 'besonders' : R.rare ? 'selten' : 'unentdeckt';
+        cap.textContent = shut ? `Etappe ${R.at + 1}` : R.name;
         b.append(cap);
-        b.setAttribute('aria-label', (found ? R.name : 'Unentdeckt') + (R.special ? ', besonders' : R.rare ? ', selten' : ''));
+        b.setAttribute(
+          'aria-label',
+          (shut ? 'Verschlossen' : R.name + (found ? '' : ', noch nicht gebaut')) + (R.special ? ', besonders' : R.rare ? ', selten' : '')
+        );
         b.addEventListener('click', () => pickFind(R));
         b.dataset.id = R.id;
         return b;
@@ -8306,8 +8333,8 @@ function pickFind(R) {
     rc = $('jrRecipe');
   [...$('jrGrid').children].forEach(el => el.setAttribute('aria-current', String(el.dataset.id === R.id)));
   rc.replaceChildren();
-  if (shut) rc.append(`Öffnet sich mit Etappe ${R.special ? 2 : 1}`);
-  else if (R.rare) rc.append((R.special ? '☾ ' : '✦ ') + (found ? R.how : R.special ? 'Besondere Entdeckung' : 'Seltene Entdeckung'));
+  if (shut) rc.append(`Öffnet sich mit Etappe ${R.at + 1}`);
+  else if (R.rare) rc.append((R.special ? '☾ ' : '✦ ') + R.how);
   else
     for (const [t, sep] of [
       [R.type, ' neben '],
@@ -8317,16 +8344,17 @@ function pickFind(R) {
       d.style.background = TYPES[t].dot;
       rc.append(d, TYPES[t].name + sep);
     }
-  $('jrStopName').textContent = found ? R.name : shut ? 'Noch verschlossen' : 'Noch unentdeckt';
+  $('jrStopName').textContent = shut ? 'Noch verschlossen' : R.name;
   $('jrStopText').textContent = found
     ? R.text + (R.gift ? ' Schenkt einmal je Insel eine Kachel.' : '')
     : shut
-      ? `Schaffe Etappe ${R.special ? 2 : 1} dieser Insel, dann kann diese Entdeckung entstehen.`
+      ? `Schaffe Etappe ${R.at + 1} dieser Insel, dann kann diese Verwandlung entstehen.`
       : R.rare
         ? R.hint
-        : `Leg ${TYPES[R.type].name} und ${TYPES[R.near].name} nebeneinander und sieh, was daraus wird.`;
+        : `Leg ${TYPES[R.type].name} und ${TYPES[R.near].name} nebeneinander, dann entsteht sie.`;
   const img = $('jrStopImg'),
-    src = found ? findImg(R.type, R.v) : '';
+    src = shut ? '' : findImg(R.type, R.v);
+  img.classList.toggle('pale', !found);
   img.hidden = !src;
   if (src) img.src = src;
 }
@@ -8641,7 +8669,7 @@ function showFinds(list) {
   $('findText').textContent = one
     ? one.text + (one.gift ? ' Schenkt einmal je Insel eine Kachel.' : '')
     : 'Wie sie entstanden sind und was noch fehlt, steht auf der Reisekarte bei der jeweiligen Insel.';
-  $('findPics').classList.toggle('many', !one);
+  $('findPics').className = 'findPics' + (one ? '' : ' many');
   $('findPics').replaceChildren(
     ...list.map(R => {
       const fig = document.createElement('figure'),
@@ -8659,6 +8687,14 @@ function showFinds(list) {
       return fig;
     })
   );
+  $('findNote').textContent = 'Auf der Reisekarte festgehalten.';
+  $('findBook').hidden = false;
+  $('findNext').textContent = 'Weiter';
+  findThen = null;
+  showCard();
+}
+function showCard() {
+  const box = $('find');
   box.hidden = false;
   box.classList.remove('show');
   void box.offsetWidth;
@@ -8666,8 +8702,46 @@ function showFinds(list) {
   $('findNext').focus();
   sfxEnd();
 }
+/* eine Verwandlung als Bild mit Namen und Rezept: auf der Karte der Freischaltungen und bei der Überfahrt zu einer neuen Insel */
+function turnFig(R) {
+  const fig = document.createElement('figure'),
+    img = document.createElement('img'),
+    cap = document.createElement('figcaption'),
+    src = findImg(R.type, R.v);
+  img.alt = '';
+  if (src) img.src = src;
+  else img.hidden = true;
+  cap.append(
+    Object.assign(document.createElement('b'), { textContent: R.name }),
+    Object.assign(document.createElement('small'), { textContent: turnWhy(R) })
+  );
+  fig.append(img, cap);
+  return fig;
+}
+/* Neu freigeschaltet: kommt einmal nach einer geschafften Etappe, bevor es weitergeht; then ist der aufgeschobene Weg */
+let findThen = null;
+function showOpened(then) {
+  const list = campOpened.filter(R => !isFound(R)); // was schon in dieser Runde entstand, ist keine Ankündigung mehr
+  if (!list.length) return false;
+  campOpened = [];
+  $('findKicker').textContent = 'Ab jetzt möglich';
+  $('findTitle').textContent = turnsText(list.length);
+  $('findText').textContent =
+    list.length === 1 ? 'Lege die Kachel so, dann verwandelt sie sich.' : 'Lege die Kacheln so, dann verwandeln sie sich.';
+  $('findNote').textContent = 'Steht auch auf der Reisekarte bei dieser Insel.';
+  $('findPics').className = 'findPics turns';
+  $('findPics').replaceChildren(...list.map(turnFig));
+  $('findBook').hidden = true;
+  $('findNext').textContent = then ? 'Weiter' : 'Verstanden';
+  findThen = then || null;
+  showCard();
+  return true;
+}
 function nextFind() {
   $('find').hidden = true;
+  const then = findThen;
+  findThen = null;
+  if (then) then();
 }
 $('findBook').addEventListener('click', () => {
   $('find').hidden = true;
@@ -9012,7 +9086,9 @@ function startMode(m, lbl) {
   startMusic();
   return true;
 }
-$('otherMode').addEventListener('click', () => ($('otherMode').dataset.to === 'modes' ? openModes() : openJournal()));
+$('otherMode').addEventListener('click', () =>
+  $('otherMode').dataset.to === 'modes' ? openModes() : showOpened(openJournal) || openJournal()
+);
 /* ---------- Einführung: eine kurze geführte Insel beim ersten Start, später aus dem Menü ---------- */
 // Jeder Schritt erklärt genau eine Sache und endet mit dem nächsten gelegten Feld. `early` blendet die Aufträge noch aus.
 const TUT = [
@@ -9252,9 +9328,14 @@ function reached(t) {
   const i = DEST.findIndex(d => d.type === t);
   return i <= 0 || campDone(DEST[i - 1].type, 0);
 }
+// Welche Verwandlungen möglich sind: alles Weitere öffnet die Reise nach und nach (R.at); was schon entdeckt ist, bleibt offen
 function can(R) {
-  return R.lv === 1 || (reached(R.isle) && (!R.rare || campDone(R.isle, R.special ? 1 : 0)));
-} // die ersten sechs Verwandlungen gibt es immer, alles Weitere öffnet die Reise
+  return R.at === 'start' || isFound(R) || (R.at === 'isle' ? reached(R.isle) : campDone(R.isle, R.at));
+}
+// was eine Etappe öffnet, für die Vorschau auf der Reisekarte
+const stageOpens = (type, i) => REACTIONS.filter(R => R.isle === type && R.at === i);
+let campOpened = []; // Verwandlungen, die diese Etappe eben geöffnet hat, bis sie auf ihrer Karte gezeigt wurden
+const turnsText = n => (n === 1 ? '1 neue Verwandlung' : `${n} neue Verwandlungen`);
 const stageNow = () => (camp ? STAGES[camp.type][camp.i] : null);
 const destOf = t => DEST.find(d => d.type === t);
 // Zielarten einer Etappe: [Art, Landschaft oder Entdeckung, Menge]
@@ -9344,7 +9425,7 @@ on('placed', ({ q, r, before }) => {
         tipOnce(
           reached(R.isle) ? 'lock-rare' : 'lock',
           reached(R.isle)
-            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das geht erst, wenn du die erste Etappe der passenden Insel geschafft hast.'
+            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das lernst du mit einer späteren Etappe der passenden Insel. Die Reisekarte zeigt, mit welcher.'
             : 'Auf diesem Feld würde sich die Kachel verwandeln. Diese Verwandlung lernst du erst auf einer späteren Insel deiner Reise.'
         );
         break;
@@ -9359,23 +9440,26 @@ on('placed', ({ q, r, before }) => {
   const st = stageNow();
   if (!campHit && goalHave(st.goal) >= st.goal[2]) {
     campHit = true;
-    const first = !campDone(camp.type, camp.i);
+    const first = !campDone(camp.type, camp.i),
+      shutBefore = REACTIONS.filter(R => R.isle === camp.type && !can(R));
     if (!stats.camp) stats.camp = {};
     if (!stats.camp[camp.type]) stats.camp[camp.type] = [0, 0, 0];
     stats.camp[camp.type][camp.i] = 1;
     saveStats();
+    campOpened = shutBefore.filter(can);
     const nx = DEST[DEST.findIndex(d => d.type === camp.type) + 1];
     const won = !first
       ? 'Noch einmal geschafft'
       : camp.i === 0
         ? nx
-          ? `${nx.name} erreicht · seltene Entdeckungen offen`
-          : 'Seltene Entdeckungen offen'
+          ? `${nx.name} erreicht`
+          : 'Die letzte Insel öffnet sich weiter'
         : camp.i === 1
-          ? 'Besondere Entdeckungen offen'
+          ? 'Eine Etappe noch bis zum Abschluss'
           : `${destOf(camp.type).name} vollendet`;
     campNews = first ? won : '';
     celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★');
+    if (campOpened.length) celebrate(turnsText(campOpened.length), campOpened.map(R => R.name).join(' · '), 2000, 'Ab jetzt möglich', '✦');
     const newQuest = first && camp.i === 2 && QUEST_EXTRA.find(X => X.isle === camp.type);
     if (newQuest) {
       campNews += ` · neue Auftragsart: ${newQuest.name}`;
@@ -9391,6 +9475,7 @@ on('placed', ({ q, r, before }) => {
 on('newGame', () => {
   campMove = 0;
   campNews = '';
+  campOpened = [];
 });
 
 /* ---------- Überfahrt: ein kurzer Moment zwischen Karte und Insel, der auf das nächste Ziel einstimmt. Dahinter baut sich die Insel schon auf. ---------- */
@@ -9409,6 +9494,13 @@ function voyage(type, i) {
   $('voyagePips').textContent = [0, 1, 2].map(k => (campDone(type, k) ? '●' : k === i ? '◉' : '○')).join(' ');
   $('voyageSky').textContent = `Etappe ${i + 1} · ${sky[0]} ${sky[1]}` + (S ? ` · ${S.note}` : ' · im Licht der Laternen');
   $('voyageGoal').textContent = 'Ziel: ' + goalText(st.goal);
+  // eine neue Insel stellt vor, was auf ihr entstehen kann
+  const fresh = first ? REACTIONS.filter(R => R.isle === type && R.at === 'isle') : [];
+  $('voyageNew').hidden = !fresh.length;
+  $('voyageNew').replaceChildren(
+    Object.assign(document.createElement('small'), { textContent: 'Neu auf dieser Insel' }),
+    ...fresh.map(R => turnFig(R))
+  );
   $('voyageArt').replaceChildren(...(src ? [Object.assign(document.createElement('img'), { src, alt: '' })] : []));
   $('journal').hidden = true;
   menu.hidden = true;
@@ -9432,7 +9524,7 @@ function voyage(type, i) {
     () => {
       startStage(type, i);
       ready = true;
-      voyageT = setTimeout(leave, 2600);
+      voyageT = setTimeout(leave, fresh.length ? 6500 : 2600);
     },
     RM ? 0 : 420
   );
@@ -11260,9 +11352,10 @@ $('zenDay').addEventListener('click', () => {
 });
 $('undo').addEventListener('click', undo);
 $('swap').addEventListener('click', swap);
-$('again').addEventListener('click', () =>
-  $('again').dataset.go === 'next' ? goNext() : $('again').dataset.go === 'finale' ? openFinale() : newGame(mode)
-);
+$('again').addEventListener('click', () => {
+  const go = () => ($('again').dataset.go === 'next' ? goNext() : $('again').dataset.go === 'finale' ? openFinale() : newGame(mode));
+  if (!showOpened(go)) go(); // was die Etappe freigeschaltet hat, wird gezeigt, bevor es weitergeht
+});
 $('introFree').addEventListener('click', () => {
   if (!welcomeStep()) goNext();
 });
@@ -12750,7 +12843,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'e548d5f7';
+const VERSION = '4473ec2a';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

@@ -16,10 +16,16 @@ for (const R of REACTIONS) {
   R.isle = R.type === 'fluss' ? 'wasser' : R.type; // auf welcher Insel der Reise die Entdeckung gesammelt wird
   RBY[R.id] = R;
 }
-/* Die ersten sechs Verwandlungen, eine je Landschaft, gibt es von Anfang an; alles Weitere öffnet die Reise (siehe can) */
+/* Wann sich eine Verwandlung öffnet (R.at): die ersten sechs von Anfang an ('start'), die einfachen beim Erreichen ihrer Insel ('isle'),
+   seltene mit Etappe 1 (0), besondere mit Etappe 2 (1). Je Insel bleibt eine seltene als Belohnung für die letzte Etappe (2). */
 {
   const first = new Set(['wald2', 'wiese1', 'feld4', 'dorf3', 'berg1', 'wasser2']);
-  for (const R of REACTIONS) R.lv = first.has(R.id) ? 1 : 2;
+  const last = new Set(['urwald', 'maibaum', 'wein', 'markt', 'fall', 'muehle', 'tempel']);
+  for (const R of REACTIONS) {
+    R.lv = first.has(R.id) ? 1 : 2;
+    // der Fluss selbst kommt erst mit Etappe 1 der Seeninsel, seine Verwandlungen also auch
+    R.at = R.lv === 1 ? 'start' : last.has(R.key) ? 2 : R.special ? 1 : R.rare || R.type === 'fluss' ? 0 : 'isle';
+  }
 }
 for (const type in VARIANTS)
   BUILD[type] = (g, P, cx, cz, rand, opt) => {

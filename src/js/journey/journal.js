@@ -3,18 +3,11 @@ const findImg = (t, i) => thumb('var', t + '#' + i);
 const isFound = R => !!(stats.found && stats.found[R.id]);
 const JR = () => REACTIONS; // das Tagebuch zeigt immer alle Stationen: das sandfarbene Inselchen am Ende deutet die Landschaft an, die erst mit Level 4 kommt
 const foundCount = () => JR().filter(isFound).length;
-const recipe = R =>
-  R.rare
-    ? isFound(R)
-      ? R.how
-      : R.special
-        ? 'Besondere Entdeckung'
-        : 'Seltene Entdeckung'
-    : `${TYPES[R.type].name} neben ${TYPES[R.near].name}`;
+const recipe = R => (R.rare ? R.how : `${TYPES[R.type].name} neben ${TYPES[R.near].name}`);
 /* Die Abschlusskarte erzählt in ruhigen Zeilen nacheinander, was die Insel gebracht hat: Etappe, Entdeckungen, Meilensteine.
    Jede Zeile bekommt ihren Einsatz als --d; ohne Animation stehen alle sofort da. */
 function actRow(kind, glyph, title, note, at) {
-  const tap = kind === 'stage' || kind === 'finds', // nur diese beiden Zeilen führen irgendwohin
+  const tap = kind === 'stage' || kind === 'finds' || kind === 'open', // nur diese Zeilen führen irgendwohin
     row = document.createElement(tap ? 'button' : 'div'),
     ico = document.createElement('i'),
     main = document.createElement('span'),
@@ -62,6 +55,13 @@ function renderActs(start) {
     row.classList.toggle('miss', !ok);
     rows.push(row);
     at += STEP;
+    const fresh = campOpened.filter(R => !isFound(R));
+    if (fresh.length) {
+      const o = actRow('open', '✦', turnsText(fresh.length), 'Ab jetzt möglich: ' + fresh.map(R => R.name).join(', '), at);
+      o.opened = fresh;
+      rows.push(o);
+      at += STEP;
+    }
   }
   if (mode !== 'zen') {
     const n = foundCount(),
@@ -138,7 +138,10 @@ function renderActs(start) {
 $('acts').addEventListener('click', e => {
   const row = e.target.closest('.act');
   if (!row || row.tagName !== 'BUTTON') return;
-  if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);
+  if (row.dataset.act === 'open') {
+    campOpened = row.opened; // auch ein zweites Mal ansehbar
+    showOpened();
+  } else if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);
   else openJournal();
 });
 let jrArmed = 0;
@@ -172,8 +175,16 @@ function goNext() {
 }
 /* Die Reise als Route: ein gewundener Weg von Insel zu Insel, gezeichnet mit den flachen Miniaturen der Ladeanimation.
    Je Insel drei Etappensteine, die nächste Etappe mit ihrem Ziel, dazu die Wegpunkte, an denen etwas Neues dazukommt. */
+/* Entdeckungen in der Reihenfolge, in der sie sich öffnen */
+const byStage = list => {
+  const step = R => (R.at === 'start' ? -2 : R.at === 'isle' ? -1 : R.at);
+  return list.slice().sort((a, b) => step(a) - step(b));
+};
 function stageGifts(type, k) {
-  const out = [];
+  const out = [],
+    next = !campDone(type, k) && (k === 0 || campDone(type, k - 1)),
+    opens = next ? stageOpens(type, k).length : 0;
+  if (opens) out.push(['✦', `Etappe ${k + 1}: ${turnsText(opens)}`]); // nur die nächste Etappe; alle drei stehen in der Ansicht der Insel
   if (k === 0 && type === 'wasser') out.push(['≈', 'Neue Kachel: Fluss']);
   const X = k === 2 && QUEST_EXTRA.find(x => x.isle === type);
   if (X) out.push(['★', 'Auftragsart: ' + X.name]);
@@ -388,6 +399,12 @@ function openIsle(type) {
       txt.textContent = open ? goalText(st.goal) : '…';
       foot.textContent = done ? '✓ geschafft' : free ? 'Spielen' : !open ? 'verschlossen' : `nach Etappe ${k}`;
       b.append(top, txt, foot);
+      const opens = stageOpens(type, k).length;
+      if (opens && !done) {
+        // Vorschau: was diese Etappe bringt, ohne die Namen zu verraten
+        const gift = Object.assign(document.createElement('em'), { textContent: `✦ ${turnsText(opens)}` });
+        b.insertBefore(gift, foot);
+      }
       b.addEventListener('click', () => confirmGo(() => voyage(type, k)));
       return b;
     })
@@ -395,13 +412,14 @@ function openIsle(type) {
   $('jrGridWrap').hidden = !open;
   if (open) {
     $('jrGrid').replaceChildren(
-      ...all.map(R => {
+      ...byStage(all).map(R => {
         const b = document.createElement('button'),
           found = isFound(R),
           shut = !can(R);
         b.type = 'button';
         b.className = 'jrFind' + (found ? ' found' : shut ? ' shut' : '');
-        if (found) {
+        if (found || !shut) {
+          // was möglich, aber noch nicht gebaut ist, erscheint blass
           const img = document.createElement('img'),
             src = findImg(R.type, R.v);
           img.alt = '';
@@ -409,13 +427,16 @@ function openIsle(type) {
           b.append(img);
         } else {
           const q = document.createElement('i');
-          q.textContent = shut ? '·' : R.special ? '☾' : R.rare ? '✦' : '?';
+          q.textContent = '·';
           b.append(q);
         }
         const cap = document.createElement('span');
-        cap.textContent = found ? R.name : shut ? 'verschlossen' : R.special ? 'besonders' : R.rare ? 'selten' : 'unentdeckt';
+        cap.textContent = shut ? `Etappe ${R.at + 1}` : R.name;
         b.append(cap);
-        b.setAttribute('aria-label', (found ? R.name : 'Unentdeckt') + (R.special ? ', besonders' : R.rare ? ', selten' : ''));
+        b.setAttribute(
+          'aria-label',
+          (shut ? 'Verschlossen' : R.name + (found ? '' : ', noch nicht gebaut')) + (R.special ? ', besonders' : R.rare ? ', selten' : '')
+        );
         b.addEventListener('click', () => pickFind(R));
         b.dataset.id = R.id;
         return b;
@@ -431,8 +452,8 @@ function pickFind(R) {
     rc = $('jrRecipe');
   [...$('jrGrid').children].forEach(el => el.setAttribute('aria-current', String(el.dataset.id === R.id)));
   rc.replaceChildren();
-  if (shut) rc.append(`Öffnet sich mit Etappe ${R.special ? 2 : 1}`);
-  else if (R.rare) rc.append((R.special ? '☾ ' : '✦ ') + (found ? R.how : R.special ? 'Besondere Entdeckung' : 'Seltene Entdeckung'));
+  if (shut) rc.append(`Öffnet sich mit Etappe ${R.at + 1}`);
+  else if (R.rare) rc.append((R.special ? '☾ ' : '✦ ') + R.how);
   else
     for (const [t, sep] of [
       [R.type, ' neben '],
@@ -442,16 +463,17 @@ function pickFind(R) {
       d.style.background = TYPES[t].dot;
       rc.append(d, TYPES[t].name + sep);
     }
-  $('jrStopName').textContent = found ? R.name : shut ? 'Noch verschlossen' : 'Noch unentdeckt';
+  $('jrStopName').textContent = shut ? 'Noch verschlossen' : R.name;
   $('jrStopText').textContent = found
     ? R.text + (R.gift ? ' Schenkt einmal je Insel eine Kachel.' : '')
     : shut
-      ? `Schaffe Etappe ${R.special ? 2 : 1} dieser Insel, dann kann diese Entdeckung entstehen.`
+      ? `Schaffe Etappe ${R.at + 1} dieser Insel, dann kann diese Verwandlung entstehen.`
       : R.rare
         ? R.hint
-        : `Leg ${TYPES[R.type].name} und ${TYPES[R.near].name} nebeneinander und sieh, was daraus wird.`;
+        : `Leg ${TYPES[R.type].name} und ${TYPES[R.near].name} nebeneinander, dann entsteht sie.`;
   const img = $('jrStopImg'),
-    src = found ? findImg(R.type, R.v) : '';
+    src = shut ? '' : findImg(R.type, R.v);
+  img.classList.toggle('pale', !found);
   img.hidden = !src;
   if (src) img.src = src;
 }

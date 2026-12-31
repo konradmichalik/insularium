@@ -172,6 +172,16 @@ if (tiles.length !== 90 || over) throw new Error('Zen soll 90 Kacheln ohne Ende 
       if (parseInt(res.aim) + parseInt(res.greedy) < 8) hard.push(`${d.type} ${i + 1}`);
     }
   if (hard.length) throw new Error('Etappen kaum zu schaffen: ' + hard.join(', '));
+  // Was die allerletzte Etappe öffnet, entsteht erst danach im freien Spiel
+  for (let g = 0; g < 80 && foundCount() < REACTIONS.length; g++) {
+    newGame('free');
+    for (let n = 0; !over && n < 300; n++) {
+      const want = REACTIONS.filter(R => !isFound(R)).map(R => R.name),
+        worth = c => val(c) + (findsAt(c.q, c.r, queue[0]).some(name => want.includes(name)) ? 500 : 0),
+        cells = [...frontier.values()].sort((x, y) => worth(y) - worth(x));
+      place(cells[0].q, cells[0].r);
+    }
+  }
   console.log(
     'missing',
     REACTIONS.filter(R => !isFound(R))
