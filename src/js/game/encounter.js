@@ -243,7 +243,7 @@ function meetSpawn() {
   group.scale.setScalar(MEET_SIZE);
   scene.add(group);
   $('say').textContent = 'Auf der Insel ist jemand aufgetaucht.';
-  tipOnce('meet', 'Auf der Insel ist jemand aufgetaucht. Such die kleine Figur im goldenen Ring und tippe sie an.');
+  tipOnce('meet', 'Auf der Insel ist jemand aufgetaucht. Tippe die kleine Figur im goldenen Ring an.');
 }
 /* Neue Kacheln und Verwandlungen können ihr die Sicht nehmen: dann geht sie ein Stück zur Seite */
 function meetMakeRoom() {

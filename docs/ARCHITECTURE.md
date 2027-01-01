@@ -279,8 +279,10 @@ come: those already drawn, the rest of the open bag, every full bag after it and
 
 ## Guided tours
 
-`ui/tour.js` shows short spotlight tours, each once (`stats.tours`): `hud` during the arrival island once the quests appear, `goal` at the
-first journey stage, `map` when the journey map first opens. A step is `[selector, title, text]`; an empty selector shows the card without
+`ui/tour.js` shows short spotlight tours, each once (`stats.tours`): `hud` (three steps) during the arrival island, `goal` at the first
+journey stage, `areas` when area points first appear, `map` when the journey map first opens. Keep a step to one or two short sentences and
+explain only what is needed to play on. Everything else is a tip at the moment it helps: `swap` when the tile fits nowhere but the next one
+does, `undo` after a move that earned nothing. A step is `[selector, title, text]`; an empty selector shows the card without
 a spotlight. A step shows only while its
 target is present, fully faded in, at rest and not covered by a dialog (`tourTick`); it hides and comes back with the target, and a
 tour whose occasion passes (`TOUR_WHILE`) is offered again next time. Tests switch tours off through `tourOff` in the browser hooks.

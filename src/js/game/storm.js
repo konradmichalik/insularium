@@ -123,14 +123,7 @@ function storm() {
   galeFlash = 1;
   wx.hold = Math.min(wx.hold, 8); // der Regen zieht mit dem Sturm ab
   // nach dem ersten Sturm erklärt ein Tipp, was schützt
-  setTimeout(
-    () =>
-      tipOnce(
-        'storm',
-        'Schutz vor dem Sturm: Berge stehen immer fest, Wälder ab zwei nebeneinander. Was neben einem Berg oder zwei Wäldern liegt, bleibt ebenfalls liegen.'
-      ),
-    2600
-  );
+  setTimeout(() => tipOnce('storm', 'Berge und Waldpaare stehen fest und schützen, was neben ihnen liegt.'), 2600);
   if (!t) {
     score += STORM_SAFE;
     pts.storm += STORM_SAFE;

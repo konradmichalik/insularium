@@ -6525,10 +6525,7 @@ function refreshFrontier() {
     }
   }
   if ([...frontier.values()].some(c => c.turn === 2))
-    tipOnce(
-      'turnHint',
-      'Ein dunkles Feld mit ✦ heißt: Legst du die Kachel hierhin, verwandelt sie sich in etwas Seltenes, das du noch nicht kennst.'
-    );
+    tipOnce('turnHint', '✦ auf einem Feld: Hier entsteht etwas Seltenes, das du noch nicht kennst.');
   const nums = numsOn();
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
@@ -6979,7 +6976,7 @@ function gift(R, x, z, delay) {
     pts.find += 20;
   }
   popup(x, 0.45, z, cfg().bonus ? '+1 Kachel' : 'Geschenk +20', false, delay + 500, 'turn');
-  tipOnce('gift', 'Diese Entdeckung hat dir eine Kachel geschenkt. Das tut sie einmal je Insel.');
+  tipOnce('gift', 'Ein Geschenk: Diese Verwandlung bringt einmal je Insel eine Kachel.');
 }
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));
@@ -6987,14 +6984,10 @@ function placeTile(q, r) {
   // die höchste Zahl genommen, obwohl ein Feld mit Fahne dem Ziel gedient hätte: dazu gibt es einmal einen Hinweis
   const passedGoal = cell.best && !cell.goal && [...frontier.values()].some(c => c.goal);
   if (passedGoal)
-    setTimeout(
-      () =>
-        tipOnce(
-          'goalFlag',
-          'Die höchste Zahl ist nicht immer der beste Zug. Ein Feld mit Fahne bringt dich dem Ziel der Etappe näher, auch wenn dort weniger Punkte stehen.'
-        ),
-      900
-    );
+    setTimeout(() => tipOnce('goalFlag', 'Die höchste Zahl ist nicht immer der beste Zug. Eine Fahne bringt dich dem Ziel näher.'), 900);
+  // ein Zug, der nichts bringt, obwohl es viel besser ging: der Moment, in dem man den Pfeil brauchen kann
+  if (!cell.g && !cell.bonus && !cell.goal && !cell.turn && [...frontier.values()].some(c => c.g >= 15))
+    setTimeout(() => tipOnce('undo', 'Vertan? Der Pfeil oben nimmt den Zug zurück.'), 900);
   if (poolsTight()) rebuildAll(); // viele Verwandlungen lassen Lücken in den Instanzlisten: dann einmal neu packen
   const item = queue.shift(),
     T = TYPES[item.type],
@@ -7451,14 +7444,7 @@ function storm() {
   galeFlash = 1;
   wx.hold = Math.min(wx.hold, 8); // der Regen zieht mit dem Sturm ab
   // nach dem ersten Sturm erklärt ein Tipp, was schützt
-  setTimeout(
-    () =>
-      tipOnce(
-        'storm',
-        'Schutz vor dem Sturm: Berge stehen immer fest, Wälder ab zwei nebeneinander. Was neben einem Berg oder zwei Wäldern liegt, bleibt ebenfalls liegen.'
-      ),
-    2600
-  );
+  setTimeout(() => tipOnce('storm', 'Berge und Waldpaare stehen fest und schützen, was neben ihnen liegt.'), 2600);
   if (!t) {
     score += STORM_SAFE;
     pts.storm += STORM_SAFE;
@@ -7741,7 +7727,7 @@ function meetSpawn() {
   group.scale.setScalar(MEET_SIZE);
   scene.add(group);
   $('say').textContent = 'Auf der Insel ist jemand aufgetaucht.';
-  tipOnce('meet', 'Auf der Insel ist jemand aufgetaucht. Such die kleine Figur im goldenen Ring und tippe sie an.');
+  tipOnce('meet', 'Auf der Insel ist jemand aufgetaucht. Tippe die kleine Figur im goldenen Ring an.');
 }
 /* Neue Kacheln und Verwandlungen können ihr die Sicht nehmen: dann geht sie ein Stück zur Seite */
 function meetMakeRoom() {
@@ -9049,73 +9035,33 @@ if (typeof MutationObserver === 'function')
       open = !box.hidden && box.classList.contains('tip');
     document.body.style.setProperty('--tip-h', open ? box.offsetHeight + 10 + 'px' : '0px');
   }).observe($('coach'), { attributes: true, attributeFilter: ['hidden', 'class'] });
-/* ---------- Rundgang: zeigt Stück für Stück, was wo steht. Ein Lichtfleck hebt den Bereich hervor, eine Karte erklärt ihn.
-   Drei kurze Rundgänge, jeder nur einmal: die Anzeigen im Spiel (während der Ankunft), das Ziel der ersten Etappe, die Reisekarte. ---------- */
+/* ---------- Rundgang: ein Lichtfleck hebt einen Bereich hervor, eine Karte sagt dazu höchstens zwei kurze Sätze.
+   Gezeigt wird nur, was man zum Weiterspielen braucht, und erst, wenn es da ist. Alles andere kommt als Tipp in dem Moment, in dem es hilft
+   (tipOnce), oder steht hinter einem Tippen auf die Sache selbst. ---------- */
 const TOURS = {
   hud: [
-    [
-      () => tutSpot(),
-      'Deine erste Verwandlung',
-      'Dieser Wald liegt jetzt neben einem Dorf und ist zu einer Lichtung geworden. Manche Kacheln verändern sich, wenn die richtige Nachbarin dazukommt. Ein Lichtfaden zeigt jedes Mal, wer es ausgelöst hat, und darüber steht der Grund.'
-    ],
-    [
-      '#scoreBtn',
-      'Deine Punkte',
-      'Jede Kachel bringt Punkte für passende Nachbarn. Tippe auf die Zahl, um zu sehen, woher deine Punkte kommen.'
-    ],
-    [
-      '#bagBtn',
-      'Kacheln und Tageszeit',
-      'So viele Kacheln hast du noch. Die Sonne wandert mit: Erreicht sie den Mond, ist die Insel fertig.'
-    ],
-    [
-      '#quests',
-      'Aufträge',
-      'Kleine Aufgaben nebenbei. Jede erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
-    ],
-    [
-      '.tray',
-      'Deine Kachel',
-      'Hier liegt die Kachel, die du als Nächstes legst, und was sie neben welchen Nachbarn bringt. „Tauschen“ holt stattdessen die folgende.'
-    ],
-    [
-      '',
-      'Zahlen und Sterne auf der Insel',
-      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag. Die höchste Zahl ist nicht immer der beste Zug.'
-    ],
-    [
-      '.hud .right',
-      'Zurück und Menü',
-      'Der Pfeil nimmt den letzten Zug zurück. Im Menü findest du die Reisekarte, deine Sammlung und die Einstellungen.'
-    ]
+    [() => tutSpot(), 'Verwandelt!', 'Der Wald liegt neben einem Dorf und wurde zur Lichtung. Andere Nachbarn, andere Verwandlungen.'],
+    ['#quests', 'Aufträge', 'Jeder erfüllte bringt Punkte und eine Kachel. Ein ★ zeigt, wo er gelingt.'],
+    ['#bagBtn', 'Deine Kacheln', 'Sind sie aufgebraucht, ist die Insel fertig.']
   ],
   areas: [
     [
       '#scoreBtn',
       'Gebiete zählen am Ende',
-      AREA_RULE + ' Der Betrag hier zeigt, wie viel das gerade wäre. Ein Tipp darauf zeigt jedes Gebiet.'
+      'Viele gleiche Kacheln mit verschiedenen Verwandlungen bringen am meisten. So viel wäre es jetzt.'
     ]
   ],
   goal: [
     [
       '.tag.goal',
-      'Das Ziel der Etappe',
-      'Erst wenn es erreicht ist, geht die Reise weiter. Ein Gebiet sind gleiche Kacheln, die aneinander liegen. Felder mit einer Fahne bringen dich dem Ziel näher.'
+      'Dein Ziel',
+      () =>
+        camp && stageNow().goal[0] === 'area'
+          ? 'Ein Gebiet sind gleiche Kacheln aneinander. Fahnen zeigen, wo es wächst.'
+          : 'Ist es erreicht, geht die Reise weiter.'
     ]
   ],
-  map: [
-    [
-      '.jrHead',
-      'Die Reisekarte',
-      'Deine Reise führt über sieben Inseln, jede mit drei Etappen. Hier siehst du, wie weit du gekommen bist.'
-    ],
-    [
-      '.rtStop.here',
-      'Wo du gerade bist',
-      'Der Ballon zeigt deine Insel. Die drei Steine daneben sind ihre Etappen, ein goldener ist geschafft. Tippe eine Insel an, um ihre Etappen und Entdeckungen zu sehen.'
-    ],
-    ['.jrNext', 'Weiterreisen', 'Hier steht die nächste Etappe mit Jahreszeit und Ziel. „Weiterreisen“ bringt dich hin.']
-  ]
+  map: [['.rtStop.here', 'Deine Reise', 'Der Ballon zeigt, wo du bist. Tippe eine Insel an, um ihre Etappen zu sehen.']]
 };
 let tourOff = false, // Tests schalten die Rundgänge ab
   tourNow = null;
@@ -9159,7 +9105,7 @@ function tourFill() {
     card = $('tourCard');
   $('tourStep').textContent = T.steps.length > 1 ? `${T.i + 1} von ${T.steps.length}` : 'Gut zu wissen';
   $('tourTitle').textContent = title;
-  $('tourText').textContent = text;
+  $('tourText').textContent = typeof text === 'function' ? text() : text;
   $('tourNext').textContent = T.i === T.steps.length - 1 ? 'Verstanden' : 'Weiter';
   $('tourSkip').hidden = T.steps.length < 2 || T.i === T.steps.length - 1;
   card.classList.remove('in');
@@ -9362,12 +9308,10 @@ $('otherMode').addEventListener('click', () =>
 // Jeder Schritt erklärt genau eine Sache und endet mit dem nächsten gelegten Feld. `early` blendet die Aufträge noch aus.
 const TUT = [
   { early: true, text: () => 'Tippe auf ein helles Feld am Inselrand, um den Wald zu legen.' },
-  { early: true, text: () => 'Die Zahl am Feld zeigt die Punkte. Wald neben Wald bringt +10: leg den zweiten Wald an den ersten.' },
-  { early: true, text: () => 'Jetzt ein Dorf. Leg es neben einen Wald und schau, was mit dem Wald passiert.' },
+  { early: true, text: () => 'Die Zahl zeigt die Punkte. Leg den zweiten Wald an den ersten.' },
+  { early: true, text: () => 'Leg das Dorf neben einen Wald und schau, was passiert.' },
   {
-    text: c =>
-      (c.turned || 'Neben einem Dorf wird ein Wald zur Lichtung. ') +
-      'Solche Verwandlungen heißen Entdeckungen und werden gesammelt. Bau die Insel jetzt in Ruhe zu Ende.'
+    text: () => 'Bau die Insel jetzt in Ruhe zu Ende.'
   }
 ];
 /* Damit jeder Schritt zeigt, was er ankündigt: die ersten Wälder liegen nicht am Dorf (sonst gäbe es die Verwandlung zu früh),
@@ -9382,7 +9326,7 @@ function tutAllow(q, r) {
 let tut = 0,
   tutArmed = 0,
   tutGame = false;
-const tutSeen = { gain: 0, turned: '', at: null };
+const tutSeen = { at: null };
 // der Fleck auf dem Bildschirm, an dem die erste Verwandlung der Ankunft liegt; ohne Verwandlung gibt es keinen
 function tutSpot() {
   if (!tutSeen.at) return null;
@@ -9403,7 +9347,7 @@ function showCoach() {
     box.hidden = true;
     return;
   }
-  $('coachText').textContent = TUT[tut - 1].text(tutSeen);
+  $('coachText').textContent = TUT[tut - 1].text();
   $('coachStep').textContent = `Ankunft ${tut} von ${TUT.length}`;
   $('coachSkip').textContent = tut === TUT.length ? 'Fertig' : 'Überspringen';
   box.hidden = false;
@@ -9447,8 +9391,6 @@ function startTut() {
   $('hint').hidden = true;
   tutGame = true;
   arrivalIsle = true;
-  tutSeen.gain = 0;
-  tutSeen.turned = '';
   tutSeen.at = null;
   tut = 1;
   showCoach();
@@ -9461,20 +9403,11 @@ on('newGame', () => {
   document.body.classList.remove('tut-early');
 });
 // nach jedem Zug der Einführung den nächsten Hinweis zeigen
-on('placed', ({ q, r, before }) => {
+on('placed', ({ q, r }) => {
   if (!tut) return;
-  tutSeen.gain = score - before.score;
   if (tut === 3) {
-    // am liebsten den Wald neben dem neuen Dorf zeigen, sonst irgendeine Verwandlung auf der Insel
-    const by = t => t && RBY[t.type + t.v],
-      near = neighbours(q, r).find(t => t && t.type === 'wald' && by(t)),
-      any = tiles.find(t => by(t) && by(t).near);
-    tutSeen.at = near || any || null;
-    tutSeen.turned = near
-      ? `Der Wald ist zur ${by(near).name} geworden. `
-      : any
-        ? `${TYPES[any.type].name} neben ${TYPES[by(any).near].name} ist zu „${by(any).name}“ geworden. `
-        : '';
+    // der Rundgang spricht vom Wald neben dem neuen Dorf; gibt es ihn nicht, entfällt dieser Schritt
+    tutSeen.at = neighbours(q, r).find(t => t && t.type === 'wald' && RBY[t.type + t.v]) || null;
   }
   if (tut < TUT.length && !over) {
     tut++;
@@ -9649,14 +9582,12 @@ function goalHow(g) {
   return {
     area: 'Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren.',
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
-    score:
-      'Passende Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte. Der Betrag unter deinen Punkten zeigt, was die Gebiete gerade wert sind.',
-    kinds:
-      'Gesucht ist ein Gebiet gleicher Kacheln, die sich auf verschiedene Weise verwandelt haben. Dafür braucht es am Rand verschiedene Nachbarn.',
+    score: 'Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte.',
+    kinds: 'Gleiche Kacheln aneinander, am Rand verschiedene Nachbarn.',
     quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
-    move: 'Es zählt alles, was ein einzelner Zug bringt: Nachbarn, Entdeckungen und Aufträge zusammen.',
-    lands: 'Gebraucht werden mehrere Landschaften, von denen jeweils mindestens drei gleiche Kacheln aneinander liegen.'
+    move: 'Nachbarn, Verwandlungen und Aufträge eines Zugs zählen zusammen.',
+    lands: 'Je Landschaft müssen mindestens drei gleiche Kacheln aneinander liegen.'
   }[g[0]];
 }
 // Erklärung zum Ziel der Etappe: was zählt, wie weit man ist und wie es gelingt
@@ -9681,8 +9612,7 @@ function startStage(type, i) {
     setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
   else if (['score', 'kinds', 'find', 'move', 'lands'].includes(goal[0])) {
     // das Ziel selbst steht schon auf der Überfahrt und auf der Karte oben; der Tipp sagt nur, wie es gelingt, und wartet auf die Ankunft
-    const say = () =>
-      $('voyage').hidden ? mode === 'camp' && tipOnce('goal-' + goal[0], `So gelingt das Ziel: ${goalHow(goal)}`) : setTimeout(say, 400);
+    const say = () => ($('voyage').hidden ? mode === 'camp' && tipOnce('goal-' + goal[0], goalHow(goal)) : setTimeout(say, 400));
     setTimeout(say, 600);
   }
 }
@@ -9727,16 +9657,18 @@ function checkGoal() {
 on('placed', ({ before }) => {
   if (!demo && !tut) {
     if (questsDone > before.questsDone)
-      tipOnce(
-        'quest',
-        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
-      );
+      tipOnce('quest', 'Auftrag erfüllt: Das bringt 30 Punkte und eine Kachel. Tippe eine Karte an, um mehr zu sehen.');
   }
-  if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
-    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
+  if (!demo && !tut && queue[0] && queue[0].type === 'fluss') tipOnce('river', 'Neu: der Fluss. Er mag Wasser und andere Flüsse.');
+  // „Tauschen“ wird erklärt, sobald es wirklich hilft: die Kachel passt nirgends, die nächste deutlich besser
+  if (!demo && !tut && placed > 2 && queue.length > 1 && !(stats.tips && stats.tips.swap)) {
+    const cells = [...frontier.values()],
+      now = Math.max(0, ...cells.map(c => c.g)),
+      next = Math.max(0, ...cells.map(c => gain(c.q, c.r, queue[1].type)));
+    if (now <= 5 && next >= now + 10) tipOnce('swap', 'Passt gerade nicht? „Tauschen“ holt die nächste Kachel.');
+  }
   if (mode !== 'camp' || !camp) return;
   campMove = Math.max(campMove, score - before.score);
-  if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');
   checkGoal();
   hud();
 });
@@ -13168,7 +13100,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'f3d6bc89';
+const VERSION = '7c4075de';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

@@ -1,70 +1,30 @@
-/* ---------- Rundgang: zeigt Stück für Stück, was wo steht. Ein Lichtfleck hebt den Bereich hervor, eine Karte erklärt ihn.
-   Drei kurze Rundgänge, jeder nur einmal: die Anzeigen im Spiel (während der Ankunft), das Ziel der ersten Etappe, die Reisekarte. ---------- */
+/* ---------- Rundgang: ein Lichtfleck hebt einen Bereich hervor, eine Karte sagt dazu höchstens zwei kurze Sätze.
+   Gezeigt wird nur, was man zum Weiterspielen braucht, und erst, wenn es da ist. Alles andere kommt als Tipp in dem Moment, in dem es hilft
+   (tipOnce), oder steht hinter einem Tippen auf die Sache selbst. ---------- */
 const TOURS = {
   hud: [
-    [
-      () => tutSpot(),
-      'Deine erste Verwandlung',
-      'Dieser Wald liegt jetzt neben einem Dorf und ist zu einer Lichtung geworden. Manche Kacheln verändern sich, wenn die richtige Nachbarin dazukommt. Ein Lichtfaden zeigt jedes Mal, wer es ausgelöst hat, und darüber steht der Grund.'
-    ],
-    [
-      '#scoreBtn',
-      'Deine Punkte',
-      'Jede Kachel bringt Punkte für passende Nachbarn. Tippe auf die Zahl, um zu sehen, woher deine Punkte kommen.'
-    ],
-    [
-      '#bagBtn',
-      'Kacheln und Tageszeit',
-      'So viele Kacheln hast du noch. Die Sonne wandert mit: Erreicht sie den Mond, ist die Insel fertig.'
-    ],
-    [
-      '#quests',
-      'Aufträge',
-      'Kleine Aufgaben nebenbei. Jede erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
-    ],
-    [
-      '.tray',
-      'Deine Kachel',
-      'Hier liegt die Kachel, die du als Nächstes legst, und was sie neben welchen Nachbarn bringt. „Tauschen“ holt stattdessen die folgende.'
-    ],
-    [
-      '',
-      'Zahlen und Sterne auf der Insel',
-      'Die Zahl auf einem freien Feld zeigt, wie viele Punkte deine Kachel dort bringt. Ein ★ heißt: Hier erfüllst du einen Auftrag. Die höchste Zahl ist nicht immer der beste Zug.'
-    ],
-    [
-      '.hud .right',
-      'Zurück und Menü',
-      'Der Pfeil nimmt den letzten Zug zurück. Im Menü findest du die Reisekarte, deine Sammlung und die Einstellungen.'
-    ]
+    [() => tutSpot(), 'Verwandelt!', 'Der Wald liegt neben einem Dorf und wurde zur Lichtung. Andere Nachbarn, andere Verwandlungen.'],
+    ['#quests', 'Aufträge', 'Jeder erfüllte bringt Punkte und eine Kachel. Ein ★ zeigt, wo er gelingt.'],
+    ['#bagBtn', 'Deine Kacheln', 'Sind sie aufgebraucht, ist die Insel fertig.']
   ],
   areas: [
     [
       '#scoreBtn',
       'Gebiete zählen am Ende',
-      AREA_RULE + ' Der Betrag hier zeigt, wie viel das gerade wäre. Ein Tipp darauf zeigt jedes Gebiet.'
+      'Viele gleiche Kacheln mit verschiedenen Verwandlungen bringen am meisten. So viel wäre es jetzt.'
     ]
   ],
   goal: [
     [
       '.tag.goal',
-      'Das Ziel der Etappe',
-      'Erst wenn es erreicht ist, geht die Reise weiter. Ein Gebiet sind gleiche Kacheln, die aneinander liegen. Felder mit einer Fahne bringen dich dem Ziel näher.'
+      'Dein Ziel',
+      () =>
+        camp && stageNow().goal[0] === 'area'
+          ? 'Ein Gebiet sind gleiche Kacheln aneinander. Fahnen zeigen, wo es wächst.'
+          : 'Ist es erreicht, geht die Reise weiter.'
     ]
   ],
-  map: [
-    [
-      '.jrHead',
-      'Die Reisekarte',
-      'Deine Reise führt über sieben Inseln, jede mit drei Etappen. Hier siehst du, wie weit du gekommen bist.'
-    ],
-    [
-      '.rtStop.here',
-      'Wo du gerade bist',
-      'Der Ballon zeigt deine Insel. Die drei Steine daneben sind ihre Etappen, ein goldener ist geschafft. Tippe eine Insel an, um ihre Etappen und Entdeckungen zu sehen.'
-    ],
-    ['.jrNext', 'Weiterreisen', 'Hier steht die nächste Etappe mit Jahreszeit und Ziel. „Weiterreisen“ bringt dich hin.']
-  ]
+  map: [['.rtStop.here', 'Deine Reise', 'Der Ballon zeigt, wo du bist. Tippe eine Insel an, um ihre Etappen zu sehen.']]
 };
 let tourOff = false, // Tests schalten die Rundgänge ab
   tourNow = null;
@@ -108,7 +68,7 @@ function tourFill() {
     card = $('tourCard');
   $('tourStep').textContent = T.steps.length > 1 ? `${T.i + 1} von ${T.steps.length}` : 'Gut zu wissen';
   $('tourTitle').textContent = title;
-  $('tourText').textContent = text;
+  $('tourText').textContent = typeof text === 'function' ? text() : text;
   $('tourNext').textContent = T.i === T.steps.length - 1 ? 'Verstanden' : 'Weiter';
   $('tourSkip').hidden = T.steps.length < 2 || T.i === T.steps.length - 1;
   card.classList.remove('in');

@@ -62,14 +62,12 @@ function goalHow(g) {
   return {
     area: 'Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren.',
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
-    score:
-      'Passende Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte. Der Betrag unter deinen Punkten zeigt, was die Gebiete gerade wert sind.',
-    kinds:
-      'Gesucht ist ein Gebiet gleicher Kacheln, die sich auf verschiedene Weise verwandelt haben. Dafür braucht es am Rand verschiedene Nachbarn.',
+    score: 'Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte.',
+    kinds: 'Gleiche Kacheln aneinander, am Rand verschiedene Nachbarn.',
     quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
-    move: 'Es zählt alles, was ein einzelner Zug bringt: Nachbarn, Entdeckungen und Aufträge zusammen.',
-    lands: 'Gebraucht werden mehrere Landschaften, von denen jeweils mindestens drei gleiche Kacheln aneinander liegen.'
+    move: 'Nachbarn, Verwandlungen und Aufträge eines Zugs zählen zusammen.',
+    lands: 'Je Landschaft müssen mindestens drei gleiche Kacheln aneinander liegen.'
   }[g[0]];
 }
 // Erklärung zum Ziel der Etappe: was zählt, wie weit man ist und wie es gelingt
@@ -94,8 +92,7 @@ function startStage(type, i) {
     setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
   else if (['score', 'kinds', 'find', 'move', 'lands'].includes(goal[0])) {
     // das Ziel selbst steht schon auf der Überfahrt und auf der Karte oben; der Tipp sagt nur, wie es gelingt, und wartet auf die Ankunft
-    const say = () =>
-      $('voyage').hidden ? mode === 'camp' && tipOnce('goal-' + goal[0], `So gelingt das Ziel: ${goalHow(goal)}`) : setTimeout(say, 400);
+    const say = () => ($('voyage').hidden ? mode === 'camp' && tipOnce('goal-' + goal[0], goalHow(goal)) : setTimeout(say, 400));
     setTimeout(say, 600);
   }
 }
@@ -140,16 +137,18 @@ function checkGoal() {
 on('placed', ({ before }) => {
   if (!demo && !tut) {
     if (questsDone > before.questsDone)
-      tipOnce(
-        'quest',
-        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
-      );
+      tipOnce('quest', 'Auftrag erfüllt: Das bringt 30 Punkte und eine Kachel. Tippe eine Karte an, um mehr zu sehen.');
   }
-  if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
-    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
+  if (!demo && !tut && queue[0] && queue[0].type === 'fluss') tipOnce('river', 'Neu: der Fluss. Er mag Wasser und andere Flüsse.');
+  // „Tauschen“ wird erklärt, sobald es wirklich hilft: die Kachel passt nirgends, die nächste deutlich besser
+  if (!demo && !tut && placed > 2 && queue.length > 1 && !(stats.tips && stats.tips.swap)) {
+    const cells = [...frontier.values()],
+      now = Math.max(0, ...cells.map(c => c.g)),
+      next = Math.max(0, ...cells.map(c => gain(c.q, c.r, queue[1].type)));
+    if (now <= 5 && next >= now + 10) tipOnce('swap', 'Passt gerade nicht? „Tauschen“ holt die nächste Kachel.');
+  }
   if (mode !== 'camp' || !camp) return;
   campMove = Math.max(campMove, score - before.score);
-  if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');
   checkGoal();
   hud();
 });

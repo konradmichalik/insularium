@@ -97,7 +97,7 @@ function gift(R, x, z, delay) {
     pts.find += 20;
   }
   popup(x, 0.45, z, cfg().bonus ? '+1 Kachel' : 'Geschenk +20', false, delay + 500, 'turn');
-  tipOnce('gift', 'Diese Entdeckung hat dir eine Kachel geschenkt. Das tut sie einmal je Insel.');
+  tipOnce('gift', 'Ein Geschenk: Diese Verwandlung bringt einmal je Insel eine Kachel.');
 }
 function placeTile(q, r) {
   const cell = frontier.get(key(q, r));
@@ -105,14 +105,10 @@ function placeTile(q, r) {
   // die höchste Zahl genommen, obwohl ein Feld mit Fahne dem Ziel gedient hätte: dazu gibt es einmal einen Hinweis
   const passedGoal = cell.best && !cell.goal && [...frontier.values()].some(c => c.goal);
   if (passedGoal)
-    setTimeout(
-      () =>
-        tipOnce(
-          'goalFlag',
-          'Die höchste Zahl ist nicht immer der beste Zug. Ein Feld mit Fahne bringt dich dem Ziel der Etappe näher, auch wenn dort weniger Punkte stehen.'
-        ),
-      900
-    );
+    setTimeout(() => tipOnce('goalFlag', 'Die höchste Zahl ist nicht immer der beste Zug. Eine Fahne bringt dich dem Ziel näher.'), 900);
+  // ein Zug, der nichts bringt, obwohl es viel besser ging: der Moment, in dem man den Pfeil brauchen kann
+  if (!cell.g && !cell.bonus && !cell.goal && !cell.turn && [...frontier.values()].some(c => c.g >= 15))
+    setTimeout(() => tipOnce('undo', 'Vertan? Der Pfeil oben nimmt den Zug zurück.'), 900);
   if (poolsTight()) rebuildAll(); // viele Verwandlungen lassen Lücken in den Instanzlisten: dann einmal neu packen
   const item = queue.shift(),
     T = TYPES[item.type],

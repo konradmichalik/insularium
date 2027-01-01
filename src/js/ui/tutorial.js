@@ -2,12 +2,10 @@
 // Jeder Schritt erklärt genau eine Sache und endet mit dem nächsten gelegten Feld. `early` blendet die Aufträge noch aus.
 const TUT = [
   { early: true, text: () => 'Tippe auf ein helles Feld am Inselrand, um den Wald zu legen.' },
-  { early: true, text: () => 'Die Zahl am Feld zeigt die Punkte. Wald neben Wald bringt +10: leg den zweiten Wald an den ersten.' },
-  { early: true, text: () => 'Jetzt ein Dorf. Leg es neben einen Wald und schau, was mit dem Wald passiert.' },
+  { early: true, text: () => 'Die Zahl zeigt die Punkte. Leg den zweiten Wald an den ersten.' },
+  { early: true, text: () => 'Leg das Dorf neben einen Wald und schau, was passiert.' },
   {
-    text: c =>
-      (c.turned || 'Neben einem Dorf wird ein Wald zur Lichtung. ') +
-      'Solche Verwandlungen heißen Entdeckungen und werden gesammelt. Bau die Insel jetzt in Ruhe zu Ende.'
+    text: () => 'Bau die Insel jetzt in Ruhe zu Ende.'
   }
 ];
 /* Damit jeder Schritt zeigt, was er ankündigt: die ersten Wälder liegen nicht am Dorf (sonst gäbe es die Verwandlung zu früh),
@@ -22,7 +20,7 @@ function tutAllow(q, r) {
 let tut = 0,
   tutArmed = 0,
   tutGame = false;
-const tutSeen = { gain: 0, turned: '', at: null };
+const tutSeen = { at: null };
 // der Fleck auf dem Bildschirm, an dem die erste Verwandlung der Ankunft liegt; ohne Verwandlung gibt es keinen
 function tutSpot() {
   if (!tutSeen.at) return null;
@@ -43,7 +41,7 @@ function showCoach() {
     box.hidden = true;
     return;
   }
-  $('coachText').textContent = TUT[tut - 1].text(tutSeen);
+  $('coachText').textContent = TUT[tut - 1].text();
   $('coachStep').textContent = `Ankunft ${tut} von ${TUT.length}`;
   $('coachSkip').textContent = tut === TUT.length ? 'Fertig' : 'Überspringen';
   box.hidden = false;
@@ -87,8 +85,6 @@ function startTut() {
   $('hint').hidden = true;
   tutGame = true;
   arrivalIsle = true;
-  tutSeen.gain = 0;
-  tutSeen.turned = '';
   tutSeen.at = null;
   tut = 1;
   showCoach();
@@ -101,20 +97,11 @@ on('newGame', () => {
   document.body.classList.remove('tut-early');
 });
 // nach jedem Zug der Einführung den nächsten Hinweis zeigen
-on('placed', ({ q, r, before }) => {
+on('placed', ({ q, r }) => {
   if (!tut) return;
-  tutSeen.gain = score - before.score;
   if (tut === 3) {
-    // am liebsten den Wald neben dem neuen Dorf zeigen, sonst irgendeine Verwandlung auf der Insel
-    const by = t => t && RBY[t.type + t.v],
-      near = neighbours(q, r).find(t => t && t.type === 'wald' && by(t)),
-      any = tiles.find(t => by(t) && by(t).near);
-    tutSeen.at = near || any || null;
-    tutSeen.turned = near
-      ? `Der Wald ist zur ${by(near).name} geworden. `
-      : any
-        ? `${TYPES[any.type].name} neben ${TYPES[by(any).near].name} ist zu „${by(any).name}“ geworden. `
-        : '';
+    // der Rundgang spricht vom Wald neben dem neuen Dorf; gibt es ihn nicht, entfällt dieser Schritt
+    tutSeen.at = neighbours(q, r).find(t => t && t.type === 'wald' && RBY[t.type + t.v]) || null;
   }
   if (tut < TUT.length && !over) {
     tut++;
