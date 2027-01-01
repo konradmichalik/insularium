@@ -338,3 +338,10 @@ areas by size. `isleRule()` is the only gate. Check a new rule with simulated ga
 
 Rule changes are announced by the crossing (`ISLE_RULE`), new transformations by the unlock card, everything on screen by a tour step.
 Tips (`tipOnce`) only say how something works that is visible right now, at most two per island. Do not repeat the same news in two places.
+
+## Dialog heads
+
+Every dialog starts with the same strip of sky (`.dlgSky`: title left, small picture right, `css/27-heads.css`); the tile bag and the journey
+map bring their own sky. Pictures come from `HEAD_ART` or the dialog itself, game modes are small scenes (`modeScene()`), all built from the
+islands of the journey map (`miniIsle()`). A dialog closes only through the round cross at the top right: a static `.xClose` button as its
+first child. Gold buttons are reserved for the main action.

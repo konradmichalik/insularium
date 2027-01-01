@@ -6,7 +6,7 @@ const MILESTONES = [
   { id: 'quests', name: 'Auftragsbuch', unit: 'Aufträge erfüllt', steps: [20, 100, 400], have: () => stats.quests || 0 },
   { id: 'finds', name: 'Entdecker', unit: 'verschiedene Entdeckungen gefunden', steps: [10, 25, 46], have: () => foundCount() },
   { id: 'stages', name: 'Weltreisender', unit: 'Etappen der Reise geschafft', steps: [3, 12, 21], have: () => stagesDone() },
-  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer einzigen Insel', steps: [600, 900, 1200], have: () => stats.best || 0 },
+  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer einzigen Insel', steps: [800, 1400, 2000], have: () => stats.best || 0 },
   {
     id: 'move',
     name: 'Großer Wurf',

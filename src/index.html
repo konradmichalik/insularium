@@ -100,6 +100,7 @@
   </div>
 </div>
 <div class="settings journal" id="journal" role="dialog" aria-labelledby="jrTitle" hidden>
+  <button type="button" class="xClose" id="jrClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <header class="jrHead">
     <button type="button" class="jrBack" id="jrBack" hidden>‹ Karte</button>
     <p class="jrKicker" id="jrKicker">insularium</p>
@@ -122,13 +123,12 @@
     </section>
     <p id="jrMsg" aria-live="polite"></p>
   </div>
-  <div class="foot"><button class="btn" id="jrClose">Schließen</button></div>
 </div>
 <div class="settings" id="milesBox" role="dialog" aria-labelledby="milesTitle" hidden>
-  <h2 id="milesTitle">Errungenschaften</h2>
+  <button type="button" class="xClose" id="milesClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="milesTitle">Errungenschaften</h2></div><span class="dlgArt" id="milesArt" aria-hidden="true"></span></header>
   <p class="milesLead" id="milesLead"></p>
   <div class="miles" id="milesList"></div>
-  <div class="foot"><button class="btn" id="milesClose">Schließen</button></div>
 </div>
 <div class="voyage" id="voyage" role="status" hidden>
   <div class="voyageIn">
@@ -155,8 +155,9 @@
   </div>
 </div>
 <div class="settings sheet" id="scoreBox" role="dialog" aria-labelledby="scoreTitle" hidden>
-  <p class="sheetKicker" id="scoreKicker"></p>
-  <div class="sheetHero"><span class="sheetSeal" id="scoreSeal" aria-hidden="true"></span><div><h2 id="scoreTitle"></h2><p id="scoreNote"></p></div></div>
+  <button type="button" class="xClose" id="scoreClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><p class="sheetKicker" id="scoreKicker"></p><h2 id="scoreTitle"></h2></div><span class="dlgArt" id="scoreArt" aria-hidden="true"></span></header>
+  <p class="sheetNote"><span class="sheetSeal small" id="scoreSeal" aria-hidden="true"></span><span id="scoreNote"></span></p>
   <p class="questHead">Woher die Punkte kommen</p>
   <div class="ptsBar" id="ptsBar" role="img"></div>
   <div class="ptsRows" id="ptsRows"></div>
@@ -166,33 +167,32 @@
   <p class="questHead" id="medalHead">Auszeichnungen</p>
   <div class="medalRow" id="medalRow"></div>
   <p class="sheetFoot" id="scoreFoot"></p>
-  <div class="foot"><button class="btn" id="scoreClose">Schließen</button></div>
 </div>
 <div class="settings sheet" id="bagBox" role="dialog" aria-labelledby="bagTitle" hidden>
-  <p class="sheetKicker" id="bagKicker"></p>
+  <button type="button" class="xClose" id="bagClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <div class="skyBand" id="bagSky" role="img"></div>
+  <p class="sheetKicker" id="bagKicker"></p>
   <div class="sheetHero"><div><h2 id="bagTitle"></h2><p id="bagNote"></p></div></div>
   <p class="questHead">Als Nächstes</p>
   <div class="bagNext" id="bagNext"></div>
   <p class="questHead" id="bagHead">Noch im Beutel</p>
   <div class="bagGrid" id="bagGrid"></div>
   <p class="sheetFoot" id="bagFoot"></p>
-  <div class="foot"><button class="btn" id="bagClose">Schließen</button></div>
 </div>
 <div class="settings" id="bestsBox" role="dialog" aria-labelledby="bestsTitle" hidden>
-  <h2 id="bestsTitle">Bestwerte</h2>
+  <button type="button" class="xClose" id="bestsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="bestsTitle">Bestwerte</h2></div><span class="dlgArt" id="bestsArt" aria-hidden="true"></span></header>
   <div class="questStats" id="bestsLead"></div>
   <p class="bestsHead">Spielarten</p>
   <div class="bestsModes" id="bestsModes"></div>
   <p class="bestsHead">Reise</p>
   <div class="bestsTrip" id="bestsTrip"></div>
-  <div class="foot"><button class="btn" id="bestsClose">Schließen</button></div>
 </div>
 <div class="settings" id="questsBox" role="dialog" aria-labelledby="questsTitle" hidden>
-  <h2 id="questsTitle">Aufträge</h2>
+  <button type="button" class="xClose" id="questsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="questsTitle">Aufträge</h2></div><span class="dlgArt" id="questsArt" aria-hidden="true"></span></header>
   <div class="questStats" id="questsLead"></div>
   <div class="questList" id="questsList"></div>
-  <div class="foot"><button class="btn" id="questsClose">Schließen</button></div>
 </div>
 <div id="photoBar" role="toolbar" aria-label="Fotomodus" hidden><button type="button" id="photoBack">Zurück</button><button type="button" id="photoDay">Licht: wie jetzt</button><button type="button" id="photoTake">Aufnehmen</button></div>
 <div class="card" id="card" role="dialog" aria-label="Postkarte" hidden>
@@ -201,18 +201,19 @@
   <p id="cardNote" aria-live="polite"></p>
 </div>
 <div class="settings modesBox" id="modesBox" role="dialog" aria-labelledby="mbTitle" hidden>
-  <h2 id="mbTitle">Spielart wählen</h2>
+  <button type="button" class="xClose" id="mbClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="mbTitle">Spielart wählen</h2></div><span class="dlgArt" id="modesArt" aria-hidden="true"></span></header>
   <div class="modes" id="modeCards"></div>
-  <div class="foot"><button class="btn quiet" id="mbClose">Zurück</button></div>
 </div>
 <div class="share" id="shareBox" role="dialog" aria-labelledby="shareTitle" hidden>
   <div class="shareCard">
+    <button type="button" class="xClose" id="shareClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <img id="shareImg" alt="Einladungsbild: insularium, eine schwebende Insel aus Kacheln">
     <div class="shareBody">
       <div class="shareQr" id="shareQr"></div>
       <div class="shareText"><h2 id="shareTitle">Zu insularium einladen</h2><p>Schick das Spiel weiter: per Nachricht, Link oder QR-Code. Gespielt wird direkt im Browser.</p><p id="shareUrl"></p></div>
     </div>
-    <div class="shareRow"><button class="btn" id="shareGo">Teilen</button><button class="btn quiet" id="shareCopy">Link kopieren</button><button class="btn quiet" id="shareClose">Schließen</button></div>
+    <div class="shareRow"><button class="btn" id="shareGo">Teilen</button><button class="btn quiet" id="shareCopy">Link kopieren</button></div>
     <p id="shareMsg" aria-live="polite"></p>
   </div>
 </div>
@@ -229,14 +230,14 @@
   </div>
 </div>
 <div class="settings" id="questInfo" role="dialog" aria-labelledby="qiTitle" hidden>
-  <img id="qiImg" alt="" hidden>
-  <h2 id="qiTitle"></h2>
+  <button type="button" class="xClose" id="qiClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="qiTitle"></h2></div><span class="dlgArt" id="qiArt" aria-hidden="true"></span><img class="dlgArt" id="qiImg" alt="" hidden></header>
   <p id="qiText"></p>
   <p id="qiProg"></p>
   <p id="qiReward"></p>
-  <div class="foot"><button class="btn" id="qiClose">Schließen</button></div>
 </div>
 <div class="settings about" id="aboutBox" role="dialog" aria-labelledby="aboutTitle" hidden>
+  <button type="button" class="xClose" id="aboutClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <div class="aboutSky">
     <div class="aboutIsles" id="aboutIsles" aria-hidden="true"></div>
     <div class="wordmark" id="aboutTitle" role="img" aria-label="insularium"><span class="wmI">ı<i></i></span>nsular<span class="wmI">ı<i></i></span>um</div>
@@ -256,30 +257,33 @@
   </div>
   <p id="statsText"></p>
   <p class="aboutBy">Ein Spiel von Konrad Michalik · <a href="https://github.com/konradmichalik/insularium" target="_blank" rel="noopener">Quelltext auf GitHub</a></p>
-  <div class="foot"><button class="btn" id="aboutClose">Schließen</button></div>
 </div>
 <div class="settings" id="settings" role="dialog" aria-label="Einstellungen" hidden>
-  <h2>Einstellungen</h2>
+  <button type="button" class="xClose" id="settingsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2>Einstellungen</h2></div><span class="dlgArt" id="settingsArt" aria-hidden="true"></span></header>
+  <p class="questHead">Klang</p>
   <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
   <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
+  <p class="questHead">Spiel</p>
   <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Auf der Waldinsel an, danach aus. Ohne Zahlen ist es kniffliger</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
   <div class="opt"><span id="lBig">Große Schrift<small>Alle Texte und Knöpfe etwas größer</small></span><button class="sw" id="setBig" role="switch" aria-checked="false" aria-labelledby="lBig"></button></div>
   <div class="opt"><span id="lSpin">Insel dreht sich<small>Langsame Drehung während der Partie</small></span><button class="sw" id="setSpin" role="switch" aria-checked="false" aria-labelledby="lSpin"></button></div>
   <div class="opt"><span id="lWeather">Wetter<small>Ab und zu Regen, Schnee oder Sonnenstrahlen</small></span><button class="sw" id="setWeather" role="switch" aria-checked="false" aria-labelledby="lWeather"></button></div>
-  <div class="opt"><span id="lBlur">Miniatur-Unschärfe<small>Weiche Ränder, kostet spürbar Leistung</small></span><button class="sw" id="setBlur" role="switch" aria-checked="false" aria-labelledby="lBlur"></button></div>
+  <p class="questHead">Grafik</p>
   <div class="opt col"><span>Grafikstufe</span>
     <div class="seg" role="group" aria-label="Grafikstufe"><button id="q-auto" aria-pressed="true">Auto</button><button id="q-ultra" aria-pressed="false">Ultra</button><button id="q-high" aria-pressed="false">Hoch</button><button id="q-mid" aria-pressed="false">Mittel</button><button id="q-low" aria-pressed="false">Niedrig</button><button id="q-min" aria-pressed="false">Minimal</button></div>
     <small id="tierInfo" aria-live="polite">Auto wählt die höchste Stufe, die flüssig läuft.</small>
   </div>
+  <div class="opt"><span id="lBlur">Miniatur-Unschärfe<small>Weiche Ränder, kostet spürbar Leistung</small></span><button class="sw" id="setBlur" role="switch" aria-checked="false" aria-labelledby="lBlur"></button></div>
   <div class="opt"><span id="lCap">Auf 30 Bilder begrenzen<small>Gleichmäßiger und sparsamer, wenn 60 nicht gehalten werden</small></span><button class="sw" id="setCap" role="switch" aria-checked="false" aria-labelledby="lCap"></button></div>
   <div class="opt"><span id="lFps">Debug-Panel<small>Bildrate, Bildzeiten, Zeichenaufrufe und ein Protokoll zum Kopieren (Umschalt + D)</small></span><button class="sw" id="setFps" role="switch" aria-checked="false" aria-labelledby="lFps"></button></div>
+  <p class="questHead">Spielstand</p>
   <div class="opt col"><span>Spielstand<small id="saveNote" aria-live="polite">Reise, Entdeckungen und Inseln liegen nur in diesem Browser.</small></span>
     <div class="row2"><button class="btn quiet sm" id="saveOut">Als Datei sichern</button><button class="btn quiet sm" id="saveIn">Wiederherstellen</button><input type="file" id="saveFile" accept=".json,application/json" hidden></div>
     <textarea id="saveText" rows="3" spellcheck="false" aria-label="Spielstand als Text" placeholder="Gesicherten Text hier einfügen" hidden></textarea>
   </div>
   <div class="opt"><span>Rekorde<small>Bestwerte und Zähler zurücksetzen. Reise und Entdeckungen bleiben.</small></span><button class="btn quiet sm" id="resetStats">Löschen</button></div>
   <div class="opt"><span>Alles zurücksetzen<small>Löscht Reise, Entdeckungen, Medaillen und Rekorde und beginnt wieder bei der Ankunft. Die Einstellungen bleiben.</small></span><button class="btn quiet sm" id="resetAll">Löschen</button></div>
-  <div class="foot"><button class="btn" id="settingsClose">Schließen</button></div>
 </div>
 
 <section class="tray" aria-label="Kachel-Ablage">

@@ -31,11 +31,9 @@ function openBests() {
       .filter(m => MODES[m])
       .map(m => {
         const row = mk('div', 'bestRow'),
-          ic = mk('span', 'mIcon'),
           v = stats.bestBy[m];
-        ic.innerHTML = MODEICON[m] || miniBalloon().replace(' class="rtBalloon"', ''); // die Reise hat kein Spielart-Zeichen: der Ballon steht für sie
         row.append(
-          ic,
+          modeScene(m),
           mk('span', 'bestName', m === 'camp' ? 'Reise' : MODES[m].name),
           mk('b', v ? '' : 'none', v ? String(v) : 'noch offen')
         );
@@ -54,7 +52,9 @@ function openBests() {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
           cell = mk('span', 'bestStep' + (done ? ' done' : ''));
-        cell.append(mk('small', '', 'Etappe ' + (i + 1)), mk('b', '', v ? String(v) : done ? '✓' : '–'));
+        cell.append(mk('i', '', stageSky(STAGES[d.type][i])[0]), mk('small', '', v ? String(v) : '')); // dieselben Sechsecke wie auf der Reisekarte
+        cell.setAttribute('role', 'img');
+        cell.setAttribute('aria-label', `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}`);
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }

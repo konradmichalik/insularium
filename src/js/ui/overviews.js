@@ -27,10 +27,11 @@ function openScore() {
     have = medals.filter(m => total >= m[1]).pop(),
     next = medals.find(m => total < m[1]),
     best = stats.bestBy[mode] || 0;
-  $('scoreKicker').textContent = `Insel ${islandName()} · ${C.name}`;
+  $('scoreKicker').textContent = C.name;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
   $('scoreSeal').hidden = !have;
+  $('scoreArt').innerHTML = miniIsle(land.length ? land[0].type : camp && mode === 'camp' ? camp.type : 'wiese'); // das wertvollste Gebiet gibt das Bild
   $('scoreTitle').textContent = landSum ? `${score} + ${landSum} Punkte` : `${score} Punkte`;
   $('areaHead').textContent = over ? 'Deine Gebiete' : 'Gebiete am Ende';
   $('areaRule').textContent = AREA_RULE;

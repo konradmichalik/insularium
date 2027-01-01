@@ -1,13 +1,17 @@
 /* ---------- Meilensteine: zählen über alle Inseln mit und melden jede neu erreichte Stufe ---------- */
-const mileTier = M => M.steps.filter(n => M.have() >= n).length;
+// eine einmal errungene Medaille bleibt, auch wenn eine Stufe später höher gelegt wurde (stats.ms.kept)
+const mileTier = M => Math.max(M.steps.filter(n => M.have() >= n).length, (stats.ms && stats.ms.kept && stats.ms.kept[M.id]) || 0);
 const mileTiers = () => Object.fromEntries(MILESTONES.map(M => [M.id, mileTier(M)]));
 const TIER_NAMES = ['', 'Bronze', 'Silber', 'Gold'];
 function mileStats() {
   if (!stats.ms || typeof stats.ms !== 'object') stats.ms = {};
+  // seit die Gebiete zählen, liegt der Punktejäger höher; wer die alten Stufen hatte, behält sie
+  if (!stats.ms.kept) stats.ms.kept = { best: [600, 900, 1200].filter(n => (stats.best || 0) >= n).length };
   return stats.ms;
 }
 // merkt sich die zuletzt gesehenen Stufen und feiert, was seither dazugekommen ist
 let mileSeen = null;
+mileStats();
 on('newGame', () => {
   mileSeen = mileTiers();
   gameMiles = [];
@@ -83,7 +87,7 @@ function openMiles() {
       return row;
     })
   );
-  // die Sammlung der Begegnungen: wen man schon getroffen hat, die anderen bleiben ein Fragezeichen
+  // die Sammlung der Begegnungen: wen man schon getroffen hat, von den anderen sieht man nur den Schattenriss und wo sie leben
   const meets = document.createElement('div'),
     mh = document.createElement('b'),
     ml = document.createElement('div');
@@ -91,17 +95,21 @@ function openMiles() {
   mh.textContent = `Begegnungen · ${meetCount()} von ${Object.keys(ENCOUNTERS).length}`;
   ml.className = 'meetList';
   for (const t of Object.keys(ENCOUNTERS)) {
-    const chip = document.createElement('span'),
-      n = (stats.meet && stats.meet[t]) || 0;
+    const chip = el('figure'),
+      n = (stats.meet && stats.meet[t]) || 0,
+      pic = el('span', 'meetPic'),
+      src = meetThumb(t);
     chip.className = n ? 'met' : '';
-    chip.textContent = n ? `${ENCOUNTERS[t].name}${n > 1 ? ' ×' + n : ''}` : '?';
-    chip.title = n ? TYPES[t].name : 'Noch nicht begegnet';
+    if (src) pic.append(Object.assign(document.createElement('img'), { src, alt: '' }));
+    chip.append(pic, el('figcaption', '', n ? ENCOUNTERS[t].name : TYPES[t].name));
+    chip.title = n ? `${n}× begegnet` : 'Noch nicht begegnet';
     ml.append(chip);
   }
   meets.append(mh, ml);
   $('milesList').append(meets);
   $('milesBox').hidden = false;
-  $('milesClose').focus();
+  $('milesBox').scrollTop = 0;
+  $('milesClose').focus({ preventScroll: true });
 }
 $('openMiles').addEventListener('click', openMiles);
 $('milesClose').addEventListener('click', () => {

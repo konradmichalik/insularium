@@ -33,10 +33,11 @@ function meetInFront(material) {
   return material;
 }
 // eine kleine Figur aus einfachen Körpern: Beine, Rock, Arme, Kopf, Hut und das, was sie bei sich trägt
-function meetBuild(E, type) {
+function meetBuild(E, type, plain) {
+  const skin = plain ? m => m : meetInFront; // für das Sammelbild ohne den Tiefentrick
   const g = new THREE.Group(),
     part = (geo, color, x, y, z, rz, rx) => {
-      const m = new THREE.Mesh(geo, meetInFront(mat(color)));
+      const m = new THREE.Mesh(geo, skin(mat(color)));
       m.position.set(x, y, z);
       if (rz) m.rotation.z = rz;
       if (rx) m.rotation.x = rx;
@@ -129,6 +130,34 @@ function meetBuild(E, type) {
   ring.position.y = onWater ? 0.012 : 0.006;
   g.add(ring);
   return [g, ring];
+}
+/* Bild der Figur für die Sammlung, einmal gezeichnet und dann behalten */
+const meetPics = {};
+function meetThumb(type) {
+  if (meetPics[type] !== undefined || !pv) return meetPics[type] || '';
+  meetPics[type] = '';
+  const [g, ring] = meetBuild(ENCOUNTERS[type], type, true),
+    keep = pv.cam.position.clone();
+  ring.visible = false;
+  g.rotation.y = 0.35;
+  try {
+    pv.w.root.visible = false;
+    pv.s.add(g);
+    pv.cam.position.set(0.32, 0.3, 0.86);
+    pv.cam.lookAt(type === 'wasser' ? 0.05 : 0, 0.115, 0);
+    pv.r.render(pv.s, pv.cam);
+    meetPics[type] = pv.r.domElement.toDataURL('image/png');
+  } catch (e) {}
+  pv.s.remove(g);
+  g.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+  pv.w.root.visible = true;
+  pv.cam.position.copy(keep);
+  pv.cam.lookAt(0, 0.12, 0);
+  pv.r.render(pv.s, pv.cam);
+  return meetPics[type];
 }
 function meetClear() {
   if (!meetFig) return;

@@ -53,6 +53,8 @@ function showInfo(title, text, prog, foot, img) {
   $('qiReward').hidden = !foot;
   $('qiImg').hidden = !img;
   if (img) $('qiImg').src = img;
+  $('qiArt').hidden = !!img;
+  if (!img) $('qiArt').innerHTML = miniIsle(camp && mode === 'camp' ? camp.type : 'wiese');
   menu.hidden = true;
   $('settings').hidden = true;
   $('questInfo').hidden = false;

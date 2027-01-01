@@ -5876,6 +5876,8 @@ function showInfo(title, text, prog, foot, img) {
   $('qiReward').hidden = !foot;
   $('qiImg').hidden = !img;
   if (img) $('qiImg').src = img;
+  $('qiArt').hidden = !!img;
+  if (!img) $('qiArt').innerHTML = miniIsle(camp && mode === 'camp' ? camp.type : 'wiese');
   menu.hidden = true;
   $('settings').hidden = true;
   $('questInfo').hidden = false;
@@ -7548,10 +7550,11 @@ function meetInFront(material) {
   return material;
 }
 // eine kleine Figur aus einfachen Körpern: Beine, Rock, Arme, Kopf, Hut und das, was sie bei sich trägt
-function meetBuild(E, type) {
+function meetBuild(E, type, plain) {
+  const skin = plain ? m => m : meetInFront; // für das Sammelbild ohne den Tiefentrick
   const g = new THREE.Group(),
     part = (geo, color, x, y, z, rz, rx) => {
-      const m = new THREE.Mesh(geo, meetInFront(mat(color)));
+      const m = new THREE.Mesh(geo, skin(mat(color)));
       m.position.set(x, y, z);
       if (rz) m.rotation.z = rz;
       if (rx) m.rotation.x = rx;
@@ -7644,6 +7647,34 @@ function meetBuild(E, type) {
   ring.position.y = onWater ? 0.012 : 0.006;
   g.add(ring);
   return [g, ring];
+}
+/* Bild der Figur für die Sammlung, einmal gezeichnet und dann behalten */
+const meetPics = {};
+function meetThumb(type) {
+  if (meetPics[type] !== undefined || !pv) return meetPics[type] || '';
+  meetPics[type] = '';
+  const [g, ring] = meetBuild(ENCOUNTERS[type], type, true),
+    keep = pv.cam.position.clone();
+  ring.visible = false;
+  g.rotation.y = 0.35;
+  try {
+    pv.w.root.visible = false;
+    pv.s.add(g);
+    pv.cam.position.set(0.32, 0.3, 0.86);
+    pv.cam.lookAt(type === 'wasser' ? 0.05 : 0, 0.115, 0);
+    pv.r.render(pv.s, pv.cam);
+    meetPics[type] = pv.r.domElement.toDataURL('image/png');
+  } catch (e) {}
+  pv.s.remove(g);
+  g.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+  pv.w.root.visible = true;
+  pv.cam.position.copy(keep);
+  pv.cam.lookAt(0, 0.12, 0);
+  pv.r.render(pv.s, pv.cam);
+  return meetPics[type];
 }
 function meetClear() {
   if (!meetFig) return;
@@ -8741,11 +8772,9 @@ function openBests() {
       .filter(m => MODES[m])
       .map(m => {
         const row = mk('div', 'bestRow'),
-          ic = mk('span', 'mIcon'),
           v = stats.bestBy[m];
-        ic.innerHTML = MODEICON[m] || miniBalloon().replace(' class="rtBalloon"', ''); // die Reise hat kein Spielart-Zeichen: der Ballon steht für sie
         row.append(
-          ic,
+          modeScene(m),
           mk('span', 'bestName', m === 'camp' ? 'Reise' : MODES[m].name),
           mk('b', v ? '' : 'none', v ? String(v) : 'noch offen')
         );
@@ -8764,7 +8793,9 @@ function openBests() {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
           cell = mk('span', 'bestStep' + (done ? ' done' : ''));
-        cell.append(mk('small', '', 'Etappe ' + (i + 1)), mk('b', '', v ? String(v) : done ? '✓' : '–'));
+        cell.append(mk('i', '', stageSky(STAGES[d.type][i])[0]), mk('small', '', v ? String(v) : '')); // dieselben Sechsecke wie auf der Reisekarte
+        cell.setAttribute('role', 'img');
+        cell.setAttribute('aria-label', `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}`);
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }
@@ -9272,21 +9303,6 @@ $('menuModes').addEventListener('click', () =>
   Object.keys(MODES).filter(modeOpen).length > 1 ? openModes() : startMode('free', $('menuModes').querySelector('span'))
 );
 $('menuAgain').addEventListener('click', () => startMode(mode, $('menuAgainInfo')));
-/* Symbole der Spielarten: eine feine Linie in einer Farbe, die Farbe kommt aus dem Umfeld */
-const MODEICON = {
-  free: '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><path d="M16 10l6 10.500H10z" fill="currentColor"/><path d="M16 20.500v5" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
-  daily:
-    '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><circle cx="16" cy="18" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><path d="M16 9.500v2M16 24.500v2M7.500 18h2M22.500 18h2M10 12l1.400 1.400M20.600 22.600L22 24M22 12l-1.400 1.400M11.400 22.600L10 24"/></g></svg>',
-  seasons:
-    '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><g fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><path d="M16 9.500v17M8.600 13.800l14.800 8.400M23.400 13.800L8.600 22.200"/><path d="M13.500 11.500L16 13.500l2.500-2M13.500 24.500l2.500-2 2.500 2"/></g></svg>',
-  short:
-    '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><path d="M18 9l-6.500 10h4.500l-1.500 8 7-10.500h-4.500z" fill="currentColor"/></svg>',
-  tight:
-    '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><polygon points="16,11 22,14.500 22,21.500 16,25 10,21.500 10,14.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><circle cx="16" cy="18" r="1.800" fill="currentColor"/></svg>',
-  storm:
-    '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><g fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><path d="M8.5 14.5c2-1.6 4-1.600 6 0s4 1.600 6 0 3-1.300 4-.6"/><path d="M8.5 19c2-1.600 4-1.600 6 0s4 1.600 6 0"/><path d="M11 23.500c1.700-1.300 3.400-1.300 5 0s3.300 1.300 5 0"/></g></svg>',
-  zen: '<svg viewBox="0 0 32 36" aria-hidden="true"><polygon points="16,2 29.5,9.5 29.5,26.5 16,34 2.500,26.500 2.500,9.500" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round" opacity=".55"/><g fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><path d="M11 21.500a5 5 0 0 1 10 0"/><path d="M8 21.500a8 8 0 0 1 16 0" opacity=".6"/><path d="M8 25h16"/></g><circle cx="16" cy="21.500" r="1.600" fill="currentColor"/></svg>'
-};
 function modeOpen(m) {
   return !MODES[m].hidden && stagesDone() >= (MODES[m].need || 0);
 } // Insel des Tages und Zen kommen mit den ersten Etappen dazu
@@ -9296,21 +9312,18 @@ function modeButtons(box, onPick, skip) {
       .filter(m => m !== skip && modeOpen(m))
       .map(m => {
         const b = document.createElement('button'),
-          ic = document.createElement('span'),
           l = document.createElement('span'),
           i = document.createElement('small'),
           bst = stats.bestBy[m];
         b.className = 'modeBtn';
         l.textContent = MODES[m].name;
         l.className = 'mName';
-        ic.className = 'mIcon';
-        ic.innerHTML = MODEICON[m] || '';
         i.textContent =
           m === 'daily'
             ? `Heute: ${dailyRule(todayNumber()).label}` + (stats.dailyDate === today() ? ` · gespielt mit ${stats.dailyBest} Punkten` : '')
             : MODES[m].info + (bst ? ` · Bestwert ${bst}` : '');
         b.title = MODES[m].info;
-        b.append(ic, l, i);
+        b.append(modeScene(m), l, i);
         b.addEventListener('click', () => onPick(m, l));
         return b;
       })
@@ -9335,6 +9348,30 @@ function startMode(m, lbl) {
 $('otherMode').addEventListener('click', () =>
   $('otherMode').dataset.to === 'modes' ? openModes() : showOpened(openJournal) || openJournal()
 );
+/* ---------- Kopf der Dialoge: ein Streifen Himmel mit Überschrift und kleinem Motiv, auf jedem Bildschirm gleich ---------- */
+const HEAD_ART = {
+  milesArt: () => `<i class="trio">${medalSvg('finds', 1)}${medalSvg('stages', 3)}${medalSvg('tiles', 2)}</i>`,
+  bestsArt: () => miniIsle('berg') + miniBalloon().replace('rtBalloon', 'headBalloon'),
+  questsArt: () => miniIsle('wald'),
+  modesArt: () => miniIsle('wueste'),
+  settingsArt: () => miniIsle('dorf')
+};
+for (const id in HEAD_ART) $(id).innerHTML = HEAD_ART[id]();
+/* Die Spielarten als kleine Szene: dieselben Inseln wie auf der Reisekarte, jede unter ihrem eigenen Himmel */
+function modeScene(m) {
+  const isle = {
+      camp: () => miniIsle('wald') + miniBalloon().replace('rtBalloon', 'headBalloon'),
+      free: () => miniIsle('wiese'),
+      daily: () => miniIsle(dailyRule(todayNumber()).more || 'feld'),
+      storm: () => miniIsle('berg'),
+      zen: () => miniIsle('wasser')
+    }[m],
+    s = document.createElement('span');
+  s.className = 'mScene ' + m;
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = isle ? isle() : '';
+  return s;
+}
 /* ---------- Einführung: eine kurze geführte Insel beim ersten Start, später aus dem Menü ---------- */
 // Jeder Schritt erklärt genau eine Sache und endet mit dem nächsten gelegten Feld. `early` blendet die Aufträge noch aus.
 const TUT = [
@@ -9530,7 +9567,7 @@ const MILESTONES = [
   { id: 'quests', name: 'Auftragsbuch', unit: 'Aufträge erfüllt', steps: [20, 100, 400], have: () => stats.quests || 0 },
   { id: 'finds', name: 'Entdecker', unit: 'verschiedene Entdeckungen gefunden', steps: [10, 25, 46], have: () => foundCount() },
   { id: 'stages', name: 'Weltreisender', unit: 'Etappen der Reise geschafft', steps: [3, 12, 21], have: () => stagesDone() },
-  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer einzigen Insel', steps: [600, 900, 1200], have: () => stats.best || 0 },
+  { id: 'best', name: 'Punktejäger', unit: 'Punkte auf einer einzigen Insel', steps: [800, 1400, 2000], have: () => stats.best || 0 },
   {
     id: 'move',
     name: 'Großer Wurf',
@@ -10017,15 +10054,19 @@ $('shareClose').addEventListener('click', () => {
 $('openShare').addEventListener('click', openShare);
 $('introShare').addEventListener('click', openShare);
 /* ---------- Meilensteine: zählen über alle Inseln mit und melden jede neu erreichte Stufe ---------- */
-const mileTier = M => M.steps.filter(n => M.have() >= n).length;
+// eine einmal errungene Medaille bleibt, auch wenn eine Stufe später höher gelegt wurde (stats.ms.kept)
+const mileTier = M => Math.max(M.steps.filter(n => M.have() >= n).length, (stats.ms && stats.ms.kept && stats.ms.kept[M.id]) || 0);
 const mileTiers = () => Object.fromEntries(MILESTONES.map(M => [M.id, mileTier(M)]));
 const TIER_NAMES = ['', 'Bronze', 'Silber', 'Gold'];
 function mileStats() {
   if (!stats.ms || typeof stats.ms !== 'object') stats.ms = {};
+  // seit die Gebiete zählen, liegt der Punktejäger höher; wer die alten Stufen hatte, behält sie
+  if (!stats.ms.kept) stats.ms.kept = { best: [600, 900, 1200].filter(n => (stats.best || 0) >= n).length };
   return stats.ms;
 }
 // merkt sich die zuletzt gesehenen Stufen und feiert, was seither dazugekommen ist
 let mileSeen = null;
+mileStats();
 on('newGame', () => {
   mileSeen = mileTiers();
   gameMiles = [];
@@ -10101,7 +10142,7 @@ function openMiles() {
       return row;
     })
   );
-  // die Sammlung der Begegnungen: wen man schon getroffen hat, die anderen bleiben ein Fragezeichen
+  // die Sammlung der Begegnungen: wen man schon getroffen hat, von den anderen sieht man nur den Schattenriss und wo sie leben
   const meets = document.createElement('div'),
     mh = document.createElement('b'),
     ml = document.createElement('div');
@@ -10109,17 +10150,21 @@ function openMiles() {
   mh.textContent = `Begegnungen · ${meetCount()} von ${Object.keys(ENCOUNTERS).length}`;
   ml.className = 'meetList';
   for (const t of Object.keys(ENCOUNTERS)) {
-    const chip = document.createElement('span'),
-      n = (stats.meet && stats.meet[t]) || 0;
+    const chip = el('figure'),
+      n = (stats.meet && stats.meet[t]) || 0,
+      pic = el('span', 'meetPic'),
+      src = meetThumb(t);
     chip.className = n ? 'met' : '';
-    chip.textContent = n ? `${ENCOUNTERS[t].name}${n > 1 ? ' ×' + n : ''}` : '?';
-    chip.title = n ? TYPES[t].name : 'Noch nicht begegnet';
+    if (src) pic.append(Object.assign(document.createElement('img'), { src, alt: '' }));
+    chip.append(pic, el('figcaption', '', n ? ENCOUNTERS[t].name : TYPES[t].name));
+    chip.title = n ? `${n}× begegnet` : 'Noch nicht begegnet';
     ml.append(chip);
   }
   meets.append(mh, ml);
   $('milesList').append(meets);
   $('milesBox').hidden = false;
-  $('milesClose').focus();
+  $('milesBox').scrollTop = 0;
+  $('milesClose').focus({ preventScroll: true });
 }
 $('openMiles').addEventListener('click', openMiles);
 $('milesClose').addEventListener('click', () => {
@@ -10482,10 +10527,11 @@ function openScore() {
     have = medals.filter(m => total >= m[1]).pop(),
     next = medals.find(m => total < m[1]),
     best = stats.bestBy[mode] || 0;
-  $('scoreKicker').textContent = `Insel ${islandName()} · ${C.name}`;
+  $('scoreKicker').textContent = C.name;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
   $('scoreSeal').hidden = !have;
+  $('scoreArt').innerHTML = miniIsle(land.length ? land[0].type : camp && mode === 'camp' ? camp.type : 'wiese'); // das wertvollste Gebiet gibt das Bild
   $('scoreTitle').textContent = landSum ? `${score} + ${landSum} Punkte` : `${score} Punkte`;
   $('areaHead').textContent = over ? 'Deine Gebiete' : 'Gebiete am Ende';
   $('areaRule').textContent = AREA_RULE;
@@ -11648,6 +11694,8 @@ const openSettings = () => {
   menu.hidden = true;
   applySettings(); // der Schalter für die Zahlen hängt auch von der Insel ab
   $('settings').hidden = false;
+  $('settings').scrollTop = 0;
+  $('settingsClose').focus({ preventScroll: true });
 };
 $('introSettings').addEventListener('click', openSettings);
 $('openSettings').addEventListener('click', openSettings);
@@ -11718,29 +11766,6 @@ $('resetAll').addEventListener('click', ev => {
   noSave = true; // beim Verlassen der Seite nichts mehr zurückschreiben
   location.reload();
 });
-
-/* Jeder Dialog bekommt oben rechts dasselbe Schließen-Zeichen; es löst den Knopf in der Fußzeile aus, damit beide Wege dasselbe tun */
-for (const [box, btn] of [
-  ['journal', 'jrClose'],
-  ['milesBox', 'milesClose'],
-  ['scoreBox', 'scoreClose'],
-  ['bagBox', 'bagClose'],
-  ['questsBox', 'questsClose'],
-  ['modesBox', 'mbClose'],
-  ['questInfo', 'qiClose'],
-  ['settings', 'settingsClose'],
-  ['aboutBox', 'aboutClose'],
-  ['bestsBox', 'bestsClose']
-]) {
-  const x = document.createElement('button');
-  x.type = 'button';
-  x.className = 'xClose';
-  x.setAttribute('aria-label', 'Schließen');
-  x.innerHTML =
-    '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  x.addEventListener('click', () => $(btn).click());
-  $(box).prepend(x);
-}
 /* ---------- Spielstand sichern: der Fortschritt liegt nur im Browser, also lässt er sich als Datei mitnehmen ---------- */
 const BACKUP_KEYS = ['diorama-stats', 'diorama-settings'];
 const saveNote = text => {
@@ -13155,7 +13180,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'a70bf5b1';
+const VERSION = 'f509fc91';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

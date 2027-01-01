@@ -6617,6 +6617,320 @@ body.touring #cheers {
 .quests button.tag.goal.rule {
   padding-bottom: var(--s2);
 }
+/* ---------- Kopf der Dialoge: überall derselbe Himmel, links die Überschrift, rechts ein Motiv ---------- */
+.settings.settings.settings > .dlgSky {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 112px;
+  margin: 0 calc(-1 * var(--s4)) var(--s4);
+  padding: var(--s4) 52px var(--s3) var(--s4); /* rechts endet das Motiv dort, wo das Schließen-Zeichen beginnt */
+  background:
+    radial-gradient(46% 42% at 22% 112%, rgba(255, 255, 255, 0.85), transparent 72%),
+    radial-gradient(52% 46% at 82% 114%, rgba(255, 255, 255, 0.9), transparent 72%), linear-gradient(#74b4dd, #cfe6ee);
+}
+.settings.settings .dlgSky h2 {
+  margin: 0;
+  color: #14323b;
+  font: 800 calc(24px * var(--ts)) / 1.1 var(--font-display);
+}
+.settings.settings .dlgSky .sheetKicker {
+  margin: 0 0 var(--s1);
+  color: #14323b;
+}
+/* das Zeichen schwebt über dem Himmel: es nimmt keinen Platz ein und bleibt beim Scrollen oben */
+.settings:not(.about, .journal) > .xClose {
+  float: none;
+  margin: 0 0 calc(-36px - var(--s4)) auto;
+}
+#questInfo.settings.settings .dlgSky h2 {
+  font-size: calc(20px * var(--ts));
+  line-height: 1.2;
+}
+.sheetNote:not(:has(#scoreNote:not(:empty))) {
+  display: none;
+}
+.dlgSky > div {
+  flex: 1;
+  min-width: 0;
+}
+.dlgArt {
+  flex: none;
+  position: relative;
+  width: 82px;
+}
+.dlgArt[hidden],
+.sheetSeal[hidden] {
+  display: none;
+}
+.dlgArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dlgArt .headBalloon {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 30px;
+}
+.dlgArt .trio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.dlgArt .trio svg {
+  width: 30px;
+}
+.dlgArt .trio svg:nth-child(2) {
+  position: relative;
+  z-index: 1;
+  width: 42px;
+  margin: 0 -7px 6px;
+}
+.settings.settings .dlgSky #qiImg {
+  width: 112px;
+  height: 92px;
+  margin: 0;
+  object-fit: contain;
+}
+.sheetNote {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s3);
+  font-size: calc(14px * var(--ts));
+  color: #c9d8d6;
+}
+/* Der Beutel bringt mit dem Tageslauf seinen eigenen Himmel mit */
+.settings.settings.settings > .skyBand {
+  display: block;
+  margin: 0 calc(-1 * var(--s4)) var(--s3);
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.settings .questHead {
+  margin-top: var(--s4);
+  margin-bottom: var(--s2);
+}
+.settings > .dlgSky + .questHead {
+  margin-top: 0;
+}
+#settings .questHead + .opt {
+  border-top: 0;
+}
+.share .shareCard {
+  position: relative;
+}
+.share .xClose {
+  position: absolute;
+  top: var(--s5);
+  right: var(--s5);
+  margin: 0;
+}
+
+/* Die Reisekarte hat einen eigenen Aufbau, aber denselben Himmel im Kopf */
+.settings.settings.journal .jrHead {
+  background: linear-gradient(#74b4dd, #a9d0e6);
+  color: #14323b;
+}
+.settings.settings.journal .jrHead h2,
+.settings.settings.journal .jrHead p {
+  color: #14323b;
+}
+.settings.settings.journal .jrHead .jrBack {
+  border-color: transparent;
+  background: rgba(60, 84, 92, 0.92);
+  color: #f3efe2;
+}
+
+/* Menü: der Titel führt, die Erklärung bleibt leise */
+.menu.menu small {
+  font-weight: 400;
+  color: #a9bdbb;
+}
+
+/* ---------- Spielarten als Szene ---------- */
+.mScene {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 66px;
+  overflow: hidden;
+  border-radius: var(--r-tile);
+  background: linear-gradient(#74b4dd, #d6eaf0);
+}
+.mScene svg {
+  width: 72px;
+  height: auto;
+}
+.mScene .headBalloon {
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  width: 17px;
+}
+.mScene.daily {
+  background:
+    radial-gradient(circle at 80% 22%, #fff3c4 0 8px, rgba(255, 226, 140, 0.55) 9px, transparent 26px), linear-gradient(#f0b873, #fbe6c0);
+}
+.mScene.storm {
+  background: linear-gradient(#4c5f6c, #93a3aa);
+}
+.mScene.storm svg {
+  rotate: -6deg;
+  filter: saturate(0.7) brightness(0.9);
+}
+.mScene.storm::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  rotate: 18deg;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(235, 244, 248, 0.5) 9px 10px);
+  -webkit-mask-image: repeating-linear-gradient(#000 0 9px, transparent 9px 17px);
+  mask-image: repeating-linear-gradient(#000 0 9px, transparent 9px 17px);
+}
+.mScene.zen {
+  background: radial-gradient(circle at 78% 24%, #f6efd6 0 6px, transparent 7px), linear-gradient(#3b4677, #c58fa6);
+}
+.modesBox .modeBtn {
+  padding: var(--s2) var(--s3) var(--s2) var(--s2);
+  text-align: left;
+}
+.modesBox .modeBtn .mScene {
+  grid-row: 1 / span 2;
+}
+.modesBox .modeBtn .mName {
+  align-self: end;
+}
+.modesBox .modeBtn small {
+  align-self: start;
+}
+.bestRow {
+  padding: var(--s1) var(--s3) var(--s1) var(--s1);
+}
+.bestRow .mScene {
+  width: 58px;
+  height: 46px;
+  border-radius: 9px;
+}
+.bestRow .mScene svg {
+  width: 50px;
+}
+.bestRow .mScene .headBalloon {
+  left: 3px;
+  top: 3px;
+  width: 13px;
+}
+
+/* ---------- Bestwerte der Reise: Sechsecke wie auf der Karte ---------- */
+.bestSteps {
+  gap: var(--s2);
+}
+.bestStep.bestStep {
+  min-width: 34px;
+  padding: 0;
+  gap: 3px;
+  background: none;
+}
+.bestStep i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 27px;
+  clip-path: var(--hex);
+  background: rgba(243, 239, 226, 0.14);
+  color: rgba(243, 239, 226, 0.5);
+  font: 700 12px/1 var(--font-body);
+}
+.bestStep.done i {
+  background: #e9c46a;
+  color: #14323b;
+}
+.bestStep small {
+  font: 600 calc(11px * var(--ts)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.bestStep small:empty {
+  display: none;
+}
+
+/* ---------- Begegnungen: Figuren, unbekannte als Schattenriss ---------- */
+.miles .meetList.meetList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.meetList figure {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  margin: 0;
+  text-align: center;
+}
+.miles .meetList .meetPic {
+  display: block;
+  padding: var(--s1) 0 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(243, 239, 226, 0.12);
+}
+.miles .meetList .met .meetPic {
+  background: linear-gradient(#8fc6e2, #ddeef2);
+}
+.meetPic img {
+  display: block;
+  width: 100%;
+  height: 62px;
+  object-fit: contain;
+}
+.meetList figure:not(.met) img {
+  filter: brightness(0);
+  opacity: 0.5;
+}
+.meetList figcaption {
+  font-size: calc(11.5px * var(--ts));
+  line-height: 1.2;
+  color: #c9d8d6;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.meetList .met figcaption {
+  color: #fbf8ee;
+  font-weight: 600;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .settings.settings.settings > .dlgSky {
+    min-height: 84px;
+  }
+  .share .shareText h2 {
+    padding-right: 40px;
+  }
+  .dlgArt {
+    width: 70px;
+  }
+  .settings.settings .dlgSky #qiImg {
+    width: 96px;
+    height: 78px;
+  }
+}
+#journal.settings .jrHead #jrCount {
+  color: #14323b;
+}
+.settings.settings.journal #jrIsleView {
+  padding-top: var(--s3);
+}
+#milesBox.settings.settings .dlgSky h2 {
+  font-size: 22px; /* langes Wort: wächst mit „Große Schrift“ nicht mit, sonst stößt es an die Medaillen */
+}
 </style>
 </head>
 <body>
@@ -6694,6 +7008,7 @@ body.touring #cheers {
   </div>
 </div>
 <div class="settings journal" id="journal" role="dialog" aria-labelledby="jrTitle" hidden>
+  <button type="button" class="xClose" id="jrClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <header class="jrHead">
     <button type="button" class="jrBack" id="jrBack" hidden>‹ Karte</button>
     <p class="jrKicker" id="jrKicker">insularium</p>
@@ -6716,13 +7031,12 @@ body.touring #cheers {
     </section>
     <p id="jrMsg" aria-live="polite"></p>
   </div>
-  <div class="foot"><button class="btn" id="jrClose">Schließen</button></div>
 </div>
 <div class="settings" id="milesBox" role="dialog" aria-labelledby="milesTitle" hidden>
-  <h2 id="milesTitle">Errungenschaften</h2>
+  <button type="button" class="xClose" id="milesClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="milesTitle">Errungenschaften</h2></div><span class="dlgArt" id="milesArt" aria-hidden="true"></span></header>
   <p class="milesLead" id="milesLead"></p>
   <div class="miles" id="milesList"></div>
-  <div class="foot"><button class="btn" id="milesClose">Schließen</button></div>
 </div>
 <div class="voyage" id="voyage" role="status" hidden>
   <div class="voyageIn">
@@ -6749,8 +7063,9 @@ body.touring #cheers {
   </div>
 </div>
 <div class="settings sheet" id="scoreBox" role="dialog" aria-labelledby="scoreTitle" hidden>
-  <p class="sheetKicker" id="scoreKicker"></p>
-  <div class="sheetHero"><span class="sheetSeal" id="scoreSeal" aria-hidden="true"></span><div><h2 id="scoreTitle"></h2><p id="scoreNote"></p></div></div>
+  <button type="button" class="xClose" id="scoreClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><p class="sheetKicker" id="scoreKicker"></p><h2 id="scoreTitle"></h2></div><span class="dlgArt" id="scoreArt" aria-hidden="true"></span></header>
+  <p class="sheetNote"><span class="sheetSeal small" id="scoreSeal" aria-hidden="true"></span><span id="scoreNote"></span></p>
   <p class="questHead">Woher die Punkte kommen</p>
   <div class="ptsBar" id="ptsBar" role="img"></div>
   <div class="ptsRows" id="ptsRows"></div>
@@ -6760,33 +7075,32 @@ body.touring #cheers {
   <p class="questHead" id="medalHead">Auszeichnungen</p>
   <div class="medalRow" id="medalRow"></div>
   <p class="sheetFoot" id="scoreFoot"></p>
-  <div class="foot"><button class="btn" id="scoreClose">Schließen</button></div>
 </div>
 <div class="settings sheet" id="bagBox" role="dialog" aria-labelledby="bagTitle" hidden>
-  <p class="sheetKicker" id="bagKicker"></p>
+  <button type="button" class="xClose" id="bagClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <div class="skyBand" id="bagSky" role="img"></div>
+  <p class="sheetKicker" id="bagKicker"></p>
   <div class="sheetHero"><div><h2 id="bagTitle"></h2><p id="bagNote"></p></div></div>
   <p class="questHead">Als Nächstes</p>
   <div class="bagNext" id="bagNext"></div>
   <p class="questHead" id="bagHead">Noch im Beutel</p>
   <div class="bagGrid" id="bagGrid"></div>
   <p class="sheetFoot" id="bagFoot"></p>
-  <div class="foot"><button class="btn" id="bagClose">Schließen</button></div>
 </div>
 <div class="settings" id="bestsBox" role="dialog" aria-labelledby="bestsTitle" hidden>
-  <h2 id="bestsTitle">Bestwerte</h2>
+  <button type="button" class="xClose" id="bestsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="bestsTitle">Bestwerte</h2></div><span class="dlgArt" id="bestsArt" aria-hidden="true"></span></header>
   <div class="questStats" id="bestsLead"></div>
   <p class="bestsHead">Spielarten</p>
   <div class="bestsModes" id="bestsModes"></div>
   <p class="bestsHead">Reise</p>
   <div class="bestsTrip" id="bestsTrip"></div>
-  <div class="foot"><button class="btn" id="bestsClose">Schließen</button></div>
 </div>
 <div class="settings" id="questsBox" role="dialog" aria-labelledby="questsTitle" hidden>
-  <h2 id="questsTitle">Aufträge</h2>
+  <button type="button" class="xClose" id="questsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="questsTitle">Aufträge</h2></div><span class="dlgArt" id="questsArt" aria-hidden="true"></span></header>
   <div class="questStats" id="questsLead"></div>
   <div class="questList" id="questsList"></div>
-  <div class="foot"><button class="btn" id="questsClose">Schließen</button></div>
 </div>
 <div id="photoBar" role="toolbar" aria-label="Fotomodus" hidden><button type="button" id="photoBack">Zurück</button><button type="button" id="photoDay">Licht: wie jetzt</button><button type="button" id="photoTake">Aufnehmen</button></div>
 <div class="card" id="card" role="dialog" aria-label="Postkarte" hidden>
@@ -6795,18 +7109,19 @@ body.touring #cheers {
   <p id="cardNote" aria-live="polite"></p>
 </div>
 <div class="settings modesBox" id="modesBox" role="dialog" aria-labelledby="mbTitle" hidden>
-  <h2 id="mbTitle">Spielart wählen</h2>
+  <button type="button" class="xClose" id="mbClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="mbTitle">Spielart wählen</h2></div><span class="dlgArt" id="modesArt" aria-hidden="true"></span></header>
   <div class="modes" id="modeCards"></div>
-  <div class="foot"><button class="btn quiet" id="mbClose">Zurück</button></div>
 </div>
 <div class="share" id="shareBox" role="dialog" aria-labelledby="shareTitle" hidden>
   <div class="shareCard">
+    <button type="button" class="xClose" id="shareClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <img id="shareImg" alt="Einladungsbild: insularium, eine schwebende Insel aus Kacheln">
     <div class="shareBody">
       <div class="shareQr" id="shareQr"></div>
       <div class="shareText"><h2 id="shareTitle">Zu insularium einladen</h2><p>Schick das Spiel weiter: per Nachricht, Link oder QR-Code. Gespielt wird direkt im Browser.</p><p id="shareUrl"></p></div>
     </div>
-    <div class="shareRow"><button class="btn" id="shareGo">Teilen</button><button class="btn quiet" id="shareCopy">Link kopieren</button><button class="btn quiet" id="shareClose">Schließen</button></div>
+    <div class="shareRow"><button class="btn" id="shareGo">Teilen</button><button class="btn quiet" id="shareCopy">Link kopieren</button></div>
     <p id="shareMsg" aria-live="polite"></p>
   </div>
 </div>
@@ -6823,14 +7138,14 @@ body.touring #cheers {
   </div>
 </div>
 <div class="settings" id="questInfo" role="dialog" aria-labelledby="qiTitle" hidden>
-  <img id="qiImg" alt="" hidden>
-  <h2 id="qiTitle"></h2>
+  <button type="button" class="xClose" id="qiClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2 id="qiTitle"></h2></div><span class="dlgArt" id="qiArt" aria-hidden="true"></span><img class="dlgArt" id="qiImg" alt="" hidden></header>
   <p id="qiText"></p>
   <p id="qiProg"></p>
   <p id="qiReward"></p>
-  <div class="foot"><button class="btn" id="qiClose">Schließen</button></div>
 </div>
 <div class="settings about" id="aboutBox" role="dialog" aria-labelledby="aboutTitle" hidden>
+  <button type="button" class="xClose" id="aboutClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <div class="aboutSky">
     <div class="aboutIsles" id="aboutIsles" aria-hidden="true"></div>
     <div class="wordmark" id="aboutTitle" role="img" aria-label="insularium"><span class="wmI">ı<i></i></span>nsular<span class="wmI">ı<i></i></span>um</div>
@@ -6850,30 +7165,33 @@ body.touring #cheers {
   </div>
   <p id="statsText"></p>
   <p class="aboutBy">Ein Spiel von Konrad Michalik · <a href="https://github.com/konradmichalik/insularium" target="_blank" rel="noopener">Quelltext auf GitHub</a></p>
-  <div class="foot"><button class="btn" id="aboutClose">Schließen</button></div>
 </div>
 <div class="settings" id="settings" role="dialog" aria-label="Einstellungen" hidden>
-  <h2>Einstellungen</h2>
+  <button type="button" class="xClose" id="settingsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <header class="dlgSky"><div><h2>Einstellungen</h2></div><span class="dlgArt" id="settingsArt" aria-hidden="true"></span></header>
+  <p class="questHead">Klang</p>
   <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
   <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
+  <p class="questHead">Spiel</p>
   <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Auf der Waldinsel an, danach aus. Ohne Zahlen ist es kniffliger</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
   <div class="opt"><span id="lBig">Große Schrift<small>Alle Texte und Knöpfe etwas größer</small></span><button class="sw" id="setBig" role="switch" aria-checked="false" aria-labelledby="lBig"></button></div>
   <div class="opt"><span id="lSpin">Insel dreht sich<small>Langsame Drehung während der Partie</small></span><button class="sw" id="setSpin" role="switch" aria-checked="false" aria-labelledby="lSpin"></button></div>
   <div class="opt"><span id="lWeather">Wetter<small>Ab und zu Regen, Schnee oder Sonnenstrahlen</small></span><button class="sw" id="setWeather" role="switch" aria-checked="false" aria-labelledby="lWeather"></button></div>
-  <div class="opt"><span id="lBlur">Miniatur-Unschärfe<small>Weiche Ränder, kostet spürbar Leistung</small></span><button class="sw" id="setBlur" role="switch" aria-checked="false" aria-labelledby="lBlur"></button></div>
+  <p class="questHead">Grafik</p>
   <div class="opt col"><span>Grafikstufe</span>
     <div class="seg" role="group" aria-label="Grafikstufe"><button id="q-auto" aria-pressed="true">Auto</button><button id="q-ultra" aria-pressed="false">Ultra</button><button id="q-high" aria-pressed="false">Hoch</button><button id="q-mid" aria-pressed="false">Mittel</button><button id="q-low" aria-pressed="false">Niedrig</button><button id="q-min" aria-pressed="false">Minimal</button></div>
     <small id="tierInfo" aria-live="polite">Auto wählt die höchste Stufe, die flüssig läuft.</small>
   </div>
+  <div class="opt"><span id="lBlur">Miniatur-Unschärfe<small>Weiche Ränder, kostet spürbar Leistung</small></span><button class="sw" id="setBlur" role="switch" aria-checked="false" aria-labelledby="lBlur"></button></div>
   <div class="opt"><span id="lCap">Auf 30 Bilder begrenzen<small>Gleichmäßiger und sparsamer, wenn 60 nicht gehalten werden</small></span><button class="sw" id="setCap" role="switch" aria-checked="false" aria-labelledby="lCap"></button></div>
   <div class="opt"><span id="lFps">Debug-Panel<small>Bildrate, Bildzeiten, Zeichenaufrufe und ein Protokoll zum Kopieren (Umschalt + D)</small></span><button class="sw" id="setFps" role="switch" aria-checked="false" aria-labelledby="lFps"></button></div>
+  <p class="questHead">Spielstand</p>
   <div class="opt col"><span>Spielstand<small id="saveNote" aria-live="polite">Reise, Entdeckungen und Inseln liegen nur in diesem Browser.</small></span>
     <div class="row2"><button class="btn quiet sm" id="saveOut">Als Datei sichern</button><button class="btn quiet sm" id="saveIn">Wiederherstellen</button><input type="file" id="saveFile" accept=".json,application/json" hidden></div>
     <textarea id="saveText" rows="3" spellcheck="false" aria-label="Spielstand als Text" placeholder="Gesicherten Text hier einfügen" hidden></textarea>
   </div>
   <div class="opt"><span>Rekorde<small>Bestwerte und Zähler zurücksetzen. Reise und Entdeckungen bleiben.</small></span><button class="btn quiet sm" id="resetStats">Löschen</button></div>
   <div class="opt"><span>Alles zurücksetzen<small>Löscht Reise, Entdeckungen, Medaillen und Rekorde und beginnt wieder bei der Ankunft. Die Einstellungen bleiben.</small></span><button class="btn quiet sm" id="resetAll">Löschen</button></div>
-  <div class="foot"><button class="btn" id="settingsClose">Schließen</button></div>
 </div>
 
 <section class="tray" aria-label="Kachel-Ablage">
@@ -6942,6 +7260,6 @@ body.touring #cheers {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=a70bf5b1"></script>
+<script src="game.js?v=f509fc91"></script>
 </body>
 </html>

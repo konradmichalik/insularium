@@ -26,7 +26,8 @@
     "css/23-landscape-phone.css",
     "css/24-tutorial.css",
     "css/25-additions.css",
-    "css/26-spacing.css"
+    "css/26-spacing.css",
+    "css/27-heads.css"
   ],
   "js": [
     "js/core/setup.js",
@@ -88,6 +89,7 @@
     "js/ui/tips.js",
     "js/ui/tour.js",
     "js/ui/modes.js",
+    "js/ui/heads.js",
     "js/ui/tutorial.js",
     "js/data/journey.js",
     "js/data/milestones.js",
