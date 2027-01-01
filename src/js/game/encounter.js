@@ -14,13 +14,29 @@ const MEET_BONUS = 20,
 let meetAt = Infinity, // ab diesem Zug darf die Figur erscheinen
   meetDone = false, // auf dieser Insel schon begegnet
   meetFig = null, // { group, ring, q, r, type, x, y, z, ph, gone }
+  meetT = 0,
   gameMeet = null; // für die Abschlusskarte: { name, bonus, fresh }
 const meetCount = () => Object.keys(ENCOUNTERS).filter(t => stats.meet && stats.meet[t]).length;
+/* Im dichten Fichtenwald gibt es keinen Platz mit freier Sicht. Die Figur behält darum ihren Ort im Bild, gilt für die Tiefe aber als ein Stück
+   näher an der Kamera: Bäume und Häuser gleich um sie herum verdecken sie nicht, ein ganzer Berg davor schon. */
+const MEET_PULL = 1.5;
+function meetInFront(material) {
+  material.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 nearer = projectionMatrix * vec4(mvPosition.xyz * (1.0 - ${MEET_PULL.toFixed(2)} / length(mvPosition.xyz)), 1.0);
+      gl_Position.z = nearer.z / nearer.w * gl_Position.w;`
+    );
+  };
+  material.customProgramCacheKey = () => 'meet';
+  return material;
+}
 // eine kleine Figur aus einfachen Körpern: Beine, Rock, Arme, Kopf, Hut und das, was sie bei sich trägt
 function meetBuild(E, type) {
   const g = new THREE.Group(),
     part = (geo, color, x, y, z, rz, rx) => {
-      const m = new THREE.Mesh(geo, mat(color));
+      const m = new THREE.Mesh(geo, meetInFront(mat(color)));
       m.position.set(x, y, z);
       if (rz) m.rotation.z = rz;
       if (rx) m.rotation.x = rx;
@@ -105,9 +121,10 @@ function meetBuild(E, type) {
   }
   // ein flacher, pulsierender Ring am Boden zeigt: hier lässt sich jemand antippen
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.085, 0.105, 28),
+    new THREE.RingGeometry(0.115, 0.155, 32),
     new THREE.MeshBasicMaterial({ color: '#F6CF57', transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide })
   );
+  meetInFront(ring.material);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = onWater ? 0.012 : 0.006;
   g.add(ring);
@@ -122,16 +139,93 @@ function meetClear() {
   });
   meetFig = null;
 }
+/* ---------- Ein Platz, an dem man sie sieht ----------
+   Fichten, Häuser und Berge dürfen die Figur nicht verdecken. Für mögliche Plätze wird deshalb geprüft, aus wie vielen Richtungen die Sicht frei ist;
+   die jetzige Blickrichtung zählt am meisten, die übrigen, weil man die Insel dreht. */
+const MEET_DIRS = 8,
+  MEET_NOW = 4,
+  MEET_BEST = MEET_DIRS + MEET_NOW,
+  meetRay = new THREE.Raycaster();
+function meetBlockers(t) {
+  const balls = [],
+    solids = [],
+    m = new THREE.Matrix4(),
+    s = new THREE.Sphere();
+  for (const n of [t, ...neighbours(t.q, t.r)]) {
+    if (!n.built) continue;
+    solids.push(n.built.g);
+    for (const rg of n.built.ranges || []) {
+      const geo = rg.p.im.geometry;
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
+      for (let i = rg.s, e = rg.s + rg.base.length / 16; i < e; i++) {
+        rg.p.im.getMatrixAt(i, m);
+        s.copy(geo.boundingSphere).applyMatrix4(m);
+        if (s.radius > 0.05) balls.push([s.center.x, s.center.y, s.center.z, s.radius * 0.8]); // Gras und Blumen stören nicht
+      }
+    }
+  }
+  return { balls, solids };
+}
+function meetClearView(x, y, z, { balls, solids }, dir) {
+  for (const h of [0.08, 0.17]) {
+    const oy = y + h * MEET_SIZE;
+    for (const [bx, by, bz, br] of balls) {
+      const dx = bx - x,
+        dy = by - oy,
+        dz = bz - z,
+        along = dx * dir.x + dy * dir.y + dz * dir.z,
+        d2 = dx * dx + dy * dy + dz * dz,
+        off2 = along > 0 ? d2 - along * along : d2;
+      if (off2 < (br + 0.02) * (br + 0.02)) return false;
+    }
+    meetRay.set(new THREE.Vector3(x, oy, z), dir);
+    if (meetRay.intersectObjects(solids, true).length) return false;
+  }
+  return true;
+}
+function meetView(x, y, z, block) {
+  const to = new THREE.Vector3(camera.position.x - x, camera.position.y - y, camera.position.z - z).normalize(),
+    flat = Math.hypot(to.x, to.z),
+    a0 = Math.atan2(to.z, to.x);
+  let n = meetClearView(x, y, z, block, to) ? MEET_NOW : 0;
+  for (let i = 0; i < MEET_DIRS; i++) {
+    const a = a0 + ((i + 0.5) * TAU) / MEET_DIRS;
+    if (meetClearView(x, y, z, block, new THREE.Vector3(Math.cos(a) * flat, to.y, Math.sin(a) * flat))) n++;
+  }
+  return n;
+}
+const meetGround = t => (t.type === 'wasser' || t.type === 'fluss' ? -0.1 : 0); // auf dem Boden der Kachel, auf Wasser auf einem Floß
+// der beste Platz auf einer Kachel: { t, x, z, view }
+function meetSpot(t) {
+  const [cx, cz] = pos(t.q, t.r),
+    y = meetGround(t),
+    block = meetBlockers(t),
+    a0 = Math.random() * TAU;
+  let best = null;
+  for (let i = 0; i < 24; i++) {
+    const a = a0 + i * 2.4,
+      off = t.type === 'berg' ? 0.74 : 0.4 + (i % 5) * 0.1, // am Fuß des Bergs, sonst zwischen Mitte und Rand
+      x = cx + Math.cos(a) * off,
+      z = cz + Math.sin(a) * off,
+      view = meetView(x, y, z, block);
+    if (!best || view > best.view) best = { t, x, z, view };
+    if (view === MEET_BEST) break;
+  }
+  return best;
+}
 // eine Kachel mitten auf der Insel, am liebsten mit einer Figur, die noch in der Sammlung fehlt
 function meetSpawn() {
   const cands = tiles.filter(t => ENCOUNTERS[t.type] && neighbours(t.q, t.r).length >= 4);
   if (!cands.length) return;
   const fresh = cands.filter(t => !(stats.meet && stats.meet[t.type])),
     pool = fresh.length ? fresh : cands,
-    t = pool[Math.floor(Math.random() * pool.length)],
-    [cx, cz] = pos(t.q, t.r),
-    a = Math.random() * TAU,
-    off = t.type === 'berg' ? 0.74 : 0.6, // am Fuß des Bergs, sonst zwischen Mitte und Rand
+    spots = [];
+  // ein paar Kacheln ansehen, bis eine guten Blick bietet; sonst die beste davon
+  for (const t of pool.sort(() => Math.random() - 0.5).slice(0, 5)) {
+    spots.push(meetSpot(t));
+    if (spots[spots.length - 1].view >= MEET_BEST - 3) break;
+  }
+  const { t, x, z } = spots.reduce((a, b) => (b.view > a.view ? b : a)),
     [group, ring] = meetBuild(ENCOUNTERS[t.type], t.type);
   meetFig = {
     group,
@@ -139,9 +233,9 @@ function meetSpawn() {
     q: t.q,
     r: t.r,
     type: t.type,
-    x: cx + Math.cos(a) * off,
-    y: t.type === 'wasser' || t.type === 'fluss' ? -0.1 : 0, // auf dem Boden der Kachel, auf Wasser auf einem Floß
-    z: cz + Math.sin(a) * off,
+    x,
+    y: meetGround(t),
+    z,
     ph: Math.random() * TAU,
     gone: 0
   };
@@ -150,6 +244,19 @@ function meetSpawn() {
   scene.add(group);
   $('say').textContent = 'Auf der Insel ist jemand aufgetaucht.';
   tipOnce('meet', 'Auf der Insel ist jemand aufgetaucht. Such die kleine Figur im goldenen Ring und tippe sie an.');
+}
+/* Neue Kacheln und Verwandlungen können ihr die Sicht nehmen: dann geht sie ein Stück zur Seite */
+function meetMakeRoom() {
+  const f = meetFig,
+    t = f && !f.gone && map.get(key(f.q, f.r));
+  if (!t) return;
+  const view = meetView(f.x, f.y, f.z, meetBlockers(t));
+  if (view >= MEET_NOW) return;
+  const s = meetSpot(t);
+  if (s.view <= view) return;
+  f.x = s.x;
+  f.z = s.z;
+  f.group.position.set(f.x, f.y, f.z);
 }
 function meetGreet() {
   const f = meetFig;
@@ -205,10 +312,11 @@ function stepMeet(t) {
   f.group.position.y = f.y + (f.y < 0 ? Math.sin(t * 1.6 + f.ph) * 0.006 : 0); // an Land steht sie fest, das Floß schaukelt leicht
   f.group.rotation.y = Math.sin(t * 0.7 + f.ph) * 0.5;
   const p = 0.5 + 0.5 * Math.sin(t * 3 + f.ph);
-  f.ring.material.opacity = 0.3 + 0.6 * p;
+  f.ring.material.opacity = 0.55 + 0.4 * p;
   f.ring.scale.setScalar(1 + 0.25 * p);
 }
 on('newGame', () => {
+  clearTimeout(meetT);
   meetClear();
   meetDone = false;
   gameMeet = null;
@@ -216,8 +324,14 @@ on('newGame', () => {
   meetAt = demo || tutGame || mode === 'zen' || !isFinite(deck) ? Infinity : Math.floor(deck * (0.4 + Math.random() * 0.3));
 });
 on('placed', () => {
-  if (over || demo || meetDone || meetFig || placed < meetAt) return;
-  meetSpawn();
+  if (demo) return;
+  // erst wenn die Kacheln gelandet und verwandelt sind, steht fest, was die Sicht verdeckt
+  clearTimeout(meetT);
+  meetT = setTimeout(() => {
+    if (over) return;
+    if (meetFig) meetMakeRoom();
+    else if (!meetDone && placed >= meetAt) meetSpawn();
+  }, 1300);
 });
 on('finished', () => {
   if (meetFig && !meetFig.gone) meetClear(); // unbemerkt geblieben: sie zieht weiter
