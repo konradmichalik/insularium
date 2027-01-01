@@ -331,6 +331,10 @@ Help is taken away and features are added one at a time:
 | Forest 2 | pending area points below the score (`areasShown()`), explained once by the `areas` tour |
 | Meadow   | no more numbers (`numsOn()`; the setting overrides it everywhere)                        |
 | Field    | no more flags                                                                            |
+| Village  | halfway choice: one of two cards (`game/halfway.js`)                                     |
+
+The halfway choice opens in the tray after half the deck, so the island stays visible and can be turned; cells are closed until a card is
+taken. The offer depends on `runBase`, so everyone gets the same one on the daily island. Tests set `halfAuto` to choose at once.
 
 Rule changes are announced by the crossing (`ISLE_RULE`), new transformations by the unlock card, everything on screen by a tour step.
 Tips (`tipOnce`) only say how something works that is visible right now, at most two per island. Do not repeat the same news in two places.

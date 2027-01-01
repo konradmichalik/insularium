@@ -23,6 +23,7 @@ const snap = () => ({
   runBase,
   camp,
   campHit,
+  half: halfDone,
   meet: meetDone
 });
 // Service Worker nur in der veröffentlichten Fassung: er hält Spiel, Bibliothek und Schriften für den Start ohne Netz vor

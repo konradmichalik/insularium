@@ -146,7 +146,8 @@ function hud() {
       'transform',
       `translate(${(60 - 50 * Math.cos(Math.PI * sp)).toFixed(1)} ${(58 - 50 * Math.sin(Math.PI * sp)).toFixed(1)})`
     );
-  $('play').hidden = over;
+  $('play').hidden = over || !!half;
+  $('half').hidden = over || !half;
   $('done').hidden = !over;
   if (over) $('hint').hidden = true;
   if (queue[0]) {

@@ -1,5 +1,6 @@
 demo = false;
 clearInterval(demoTimer);
+halfAuto = cards => Math.floor(Math.random() * cards.length);
 const val = c => c.g + (c.bonus ? 28 : 0),
   qt = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
 for (const m of ['short', 'tight', 'free', 'seasons', 'storm'])

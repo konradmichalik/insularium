@@ -46,7 +46,7 @@ function refreshFrontier() {
   frontier = new Map();
   const rad = cfg().radius,
     full = mode === 'zen' && tiles.length >= ZEN_MAX;
-  if (!over && !full && queue.length)
+  if (!over && !half && !full && queue.length)
     for (const t of tiles)
       for (const [a, b] of DIRS) {
         const q = t.q + a,

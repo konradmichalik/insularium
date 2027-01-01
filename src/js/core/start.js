@@ -73,6 +73,7 @@ function start(data) {
       runTime = data.time || 0;
       if (data.pts) pts = data.pts;
       else pts = { tile: data.score | 0, find: 0, quest: 0, gap: 0, meet: 0, storm: 0, best: 0 };
+      halfDone = !!data.half;
       meetDone = !!data.meet;
       gameMeet = null;
       meetAt = meetDone || data.mode === 'zen' ? Infinity : (data.placed | 0) + 2;
@@ -95,6 +96,7 @@ function start(data) {
       refreshFrontier();
       hud();
       showPreview(over ? null : queue[0]);
+      if (halfDue()) halfOpen(); // die Wahl war beim Verlassen noch offen
       if (over) {
         renderEnd(false);
         controls.autoRotate = !RM;

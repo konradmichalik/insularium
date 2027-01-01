@@ -6609,6 +6609,96 @@ body.touring #cheers {
 .ptsRow.area {
   grid-template-columns: 16px 1fr auto;
 }
+
+/* ---------- Halbzeit: zwei Karten in der Ablage ---------- */
+.half small {
+  font: 600 calc(11px * var(--ts)) / 1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-soft);
+}
+.half h2 {
+  margin: var(--s1) 0 var(--s2);
+  font: 800 calc(22px * var(--ts)) / 1.1 var(--font-display);
+  color: var(--sun);
+}
+.half:not([hidden]) {
+  animation: fadeUp 0.45s ease-out both;
+}
+.halfCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+.halfCards button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  padding: var(--s2);
+  border: 1px solid rgba(243, 239, 226, 0.24);
+  border-radius: var(--r-tile);
+  background: rgba(243, 239, 226, 0.08);
+  color: var(--paper);
+  cursor: pointer;
+}
+.halfCards button:hover,
+.halfCards button:focus-visible {
+  border-color: var(--sun);
+}
+.halfCards img,
+.halfCards i {
+  width: 64px;
+  height: 52px;
+  object-fit: contain;
+}
+.halfCards i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--sun);
+  color: var(--ink);
+  font: 800 24px/1 var(--font-display);
+}
+.halfCards b {
+  font: 700 calc(16px * var(--ts)) / 1.15 var(--font-display);
+}
+.half .halfCards small {
+  font: 500 calc(12.5px * var(--ts)) / 1.3 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.halfCards.wish {
+  grid-template-columns: repeat(4, 1fr);
+}
+.halfCards.wish img {
+  width: 44px;
+  height: 38px;
+}
+.halfCards.wish button {
+  padding: var(--s1);
+}
+.halfCards.wish b {
+  font-size: calc(13px * var(--ts));
+}
+.half {
+  position: relative;
+}
+.halfBack {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 36px;
+  padding: 0 var(--s3);
+  border: 1px solid rgba(243, 239, 226, 0.24);
+  border-radius: 999px;
+  background: none;
+  color: var(--paper);
+  font: 600 calc(13px * var(--ts)) / 1 var(--font-body);
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -6882,6 +6972,12 @@ body.touring #cheers {
       <span class="next" id="next">Danach <span id="afterList"><span class="chip"><i style="background:#3FA0CE"></i>Wasser</span></span></span>
     </div>
   </div>
+  <div class="half" id="half" role="group" aria-labelledby="halfTitle" hidden>
+    <small>Halbzeit</small>
+    <h2 id="halfTitle"></h2>
+    <button type="button" class="halfBack" id="halfBack" hidden>Zurück</button>
+    <div class="halfCards" id="halfCards"></div>
+  </div>
   <div class="zenBar" id="zenBar" hidden>
     <div class="zenTypes" id="zenTypes" role="group" aria-label="Landschaft wählen"></div>
     <button class="zt" id="zenDay">Tageszeit: Morgen</button>
@@ -6934,6 +7030,6 @@ body.touring #cheers {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=7c4075de"></script>
+<script src="game.js?v=152087e1"></script>
 </body>
 </html>

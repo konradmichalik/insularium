@@ -8,7 +8,7 @@ on('newGame', () => {
   tipCount = 0;
 });
 function tipOnce(id, text) {
-  if (demo || tut || tutGame || over || !text) return;
+  if (demo || tut || tutGame || over || half || !text) return;
   // zwischen zwei Tipps liegen mindestens drei Züge; was jetzt nicht passt, kommt beim nächsten Anlass
   if (placed < tipAt + 5 || tipCount >= 2) return; // höchstens zwei je Insel, mit Abstand
   if (!stats.tips) stats.tips = {};

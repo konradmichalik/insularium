@@ -383,7 +383,7 @@ function undo() {
   $('say').textContent = 'Letzte Kachel zurückgenommen.';
 }
 function swap() {
-  if (over || queue.length < 2) return;
+  if (over || half || queue.length < 2) return;
   [queue[0], queue[1]] = [queue[1], queue[0]];
   hover = null;
   kb = -1;

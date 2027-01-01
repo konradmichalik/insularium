@@ -76,6 +76,7 @@
     "js/game/flow.js",
     "js/game/storm.js",
     "js/game/encounter.js",
+    "js/game/halfway.js",
     "js/game/fish.js",
     "js/game/winter.js",
     "js/ui/minis.js",

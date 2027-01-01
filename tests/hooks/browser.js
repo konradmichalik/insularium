@@ -428,3 +428,8 @@ window.__turnMove = () => {
   return true;
 };
 window.__dbgMove = () => [mode, !!camp, camp && camp.type, camp && camp.i, score, placed];
+halfAuto = cards => cards.length - 1; // die übrigen Tests wählen sofort
+window.__half = on => {
+  halfAuto = on ? null : cards => cards.length - 1;
+  return half;
+};

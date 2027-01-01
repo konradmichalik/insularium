@@ -163,7 +163,8 @@ let voyageT = 0;
 /* Der Lernpfad: Ankunft (legen, Zahlen, Verwandlung), Waldinsel (Ziel, Fahnen, Gebiete), danach nimmt jede Insel eine Hilfe weg oder gibt etwas dazu */
 const ISLE_RULE = {
   wiese: 'Ab hier ohne Zahlen auf den Feldern. Was deine Kachel mag, steht unten bei ihr.',
-  feld: 'Ab hier ohne Fahnen. Den Weg zum Ziel findest du selbst.'
+  feld: 'Ab hier ohne Fahnen. Den Weg zum Ziel findest du selbst.',
+  dorf: 'Neu zur Halbzeit: Von zwei Karten darfst du eine nehmen.'
 };
 function voyage(type, i) {
   const box = $('voyage'),
