@@ -5,6 +5,7 @@ on('placed', ({ before }) => {
 const PTS_KINDS = [
   { key: 'tile', name: 'Kacheln legen', color: '#6BA849' },
   { key: 'find', name: 'Verwandlungen', color: '#E9C46A' },
+  { key: 'area', name: 'Gebiete', color: '#8FC764' },
   { key: 'quest', name: 'Aufträge', color: '#F28C4B' },
   { key: 'gap', name: 'Lücken gefüllt', color: '#3FA0CE' },
   { key: 'meet', name: 'Begegnung', color: '#C2513E' },
@@ -19,17 +20,31 @@ const sheetEl = (tag, cls, text) => {
 function openScore() {
   if (demo || mode === 'zen') return;
   const C = cfg(),
+    land = areas().reverse(),
+    landSum = over ? 0 : land.reduce((n, a) => n + a.value, 0),
+    total = score + landSum,
     medals = (C.medals || []).map((v, i) => [MEDAL_NAMES[i], v]).reverse(), // Bronze zuerst
-    have = medals.filter(m => score >= m[1]).pop(),
-    next = medals.find(m => score < m[1]),
+    have = medals.filter(m => total >= m[1]).pop(),
+    next = medals.find(m => total < m[1]),
     best = stats.bestBy[mode] || 0;
   $('scoreKicker').textContent = `Insel ${islandName()} · ${C.name}`;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
   $('scoreSeal').hidden = !have;
-  $('scoreTitle').textContent = `${score} Punkte`;
+  $('scoreTitle').textContent = landSum ? `${score} + ${landSum} Punkte` : `${score} Punkte`;
+  $('areaHead').textContent = over ? 'Deine Gebiete' : 'Gebiete am Ende';
+  $('areaRule').textContent = AREA_RULE;
+  $('areaRows').replaceChildren(
+    ...land.slice(0, 5).map(a => {
+      const row = sheetEl('div', 'ptsRow area'),
+        dot = sheetEl('i', 'hexDot');
+      dot.style.background = TYPES[a.type].dot;
+      row.append(dot, sheetEl('span', '', `${TYPES[a.type].name}: ${areaCalc(a)}`), sheetEl('b', '', '+' + a.value));
+      return row;
+    })
+  );
   $('scoreNote').textContent = next
-    ? `Noch ${next[1] - score} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
+    ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
     : medals.length
       ? 'Die höchste Auszeichnung ist erreicht.'
       : '';
@@ -46,7 +61,7 @@ function openScore() {
   );
   $('ptsBar').setAttribute('aria-label', plus.map(K => `${K.name} ${pts[K.key]}`).join(', ') || 'Noch keine Punkte');
   $('ptsRows').replaceChildren(
-    ...PTS_KINDS.filter(K => pts[K.key] !== 0 || K.key === 'tile' || K.key === 'quest').map(K => {
+    ...PTS_KINDS.filter(K => (pts[K.key] || 0) !== 0 || K.key === 'tile' || K.key === 'quest').map(K => {
       const row = sheetEl('div', 'ptsRow'),
         dot = sheetEl('i', 'hexDot');
       dot.style.background = K.color;
@@ -62,7 +77,7 @@ function openScore() {
   $('medalHead').hidden = $('medalRow').hidden = !medals.length;
   $('medalRow').replaceChildren(
     ...medals.map(m => {
-      const box = sheetEl('div', 'medalBox' + (score >= m[1] ? ' on' : '')),
+      const box = sheetEl('div', 'medalBox' + (total >= m[1] ? ' on' : '')),
         seal = sheetEl('span', 'sheetSeal small ' + m[0].toLowerCase(), m[0][0]);
       box.append(seal, sheetEl('b', '', m[0]), sheetEl('small', '', 'ab ' + m[1]));
       return box;

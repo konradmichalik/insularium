@@ -35,7 +35,7 @@ const MODES = {
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [750, 550, 350]
+    medals: [1400, 1000, 650]
   },
   daily: {
     need: 1,
@@ -45,7 +45,7 @@ const MODES = {
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [750, 550, 350]
+    medals: [1400, 1000, 650]
   },
   storm: {
     need: 6,
@@ -54,7 +54,7 @@ const MODES = {
     deck: 28,
     quests: 3,
     bonus: true,
-    medals: [700, 500, 300],
+    medals: [1300, 950, 600],
     hint: 'Alle 6 Kacheln zieht ein Sturm auf. Er reißt die Kachel fort, die am weitesten ins Freie ragt. Berge stehen immer fest, Wälder ab zwei nebeneinander. Beide brechen auch den Wind: Eine Kachel neben einem Berg oder neben zwei Wäldern bleibt liegen, ebenso der Ankerplatz. Jede verlorene Kachel kostet 25 Punkte. Findet der Sturm nichts, gibt es 30 Punkte dazu.'
   },
   seasons: {
@@ -64,7 +64,7 @@ const MODES = {
     deck: 28,
     quests: 3,
     bonus: true,
-    medals: [1050, 850, 650],
+    medals: [1700, 1300, 950],
     hint: 'Alle 7 Kacheln wechselt die Jahreszeit. Jede verdoppelt eine Landschaft: Frühling Wiese, Sommer Feld, Herbst Wald, Winter Berg. Im Winter ist das Wasser gefroren und bringt jeder Kachel nebenan +5.'
   },
   short: {
@@ -74,7 +74,7 @@ const MODES = {
     deck: 12,
     quests: 2,
     bonus: true,
-    medals: [220, 170, 120]
+    medals: [400, 300, 200]
   },
   tight: {
     hidden: true,
@@ -84,7 +84,7 @@ const MODES = {
     quests: 3,
     bonus: false,
     radius: 3,
-    medals: [900, 750, 600],
+    medals: [1300, 1050, 800],
     hint: 'Fülle das ganze Sechseck. Es gibt keine Bonuskacheln: Aufträge und geschlossene Lücken bringen stattdessen Punkte.'
   },
   zen: {

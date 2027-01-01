@@ -27,7 +27,7 @@ let demo = false,
 const settings = {
   sound: true,
   music: true,
-  numbers: true,
+  numbers: null, // Punkte auf den Feldern: null folgt der Reise (siehe numsOn), sonst selbst gewählt
   spin: false,
   weather: true,
   tilt: false,
@@ -35,10 +35,13 @@ const settings = {
   cap30: false,
   big: false,
   fps: false,
-  autoLevel: -1
+  autoLevel: -1,
+  v2: true
 };
 try {
-  Object.assign(settings, JSON.parse(localStorage.getItem('diorama-settings') || '{}'));
+  const kept = JSON.parse(localStorage.getItem('diorama-settings') || '{}');
+  if (!kept.v2 && kept.numbers === true) kept.numbers = null; // war früher nur die Voreinstellung, keine Wahl
+  Object.assign(settings, kept, { v2: true });
 } catch (e) {}
 let runBase = 0;
 let anims = [],

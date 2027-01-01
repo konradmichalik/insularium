@@ -182,7 +182,6 @@ body.big {
   background: var(--ink);
   color: var(--sun);
 }
-.no-numbers .gain,
 .intro-on #labels {
   display: none;
 }
@@ -6542,6 +6541,74 @@ body.touring #cheers {
     width: min(560px, 100%);
   }
 }
+
+/* ---------- Gebiete: der Betrag hängt als kleine Marke unten am Punkte-Sechseck, am Ende zählen sie herein ---------- */
+.scoreAdd {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  padding: 2px var(--s2);
+  border-radius: 999px;
+  background: #8fc764;
+  color: #14323b;
+  font: 800 calc(13px * var(--ts)) / 1.3 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scoreAdd.bump {
+  animation: addBump 0.45s ease-out;
+}
+@keyframes addBump {
+  30% {
+    transform: translateX(-50%) scale(1.22);
+  }
+}
+.pop.area {
+  color: #c8ec9f;
+  font-size: calc(21px * var(--ts));
+}
+.pop.area.big {
+  font-size: calc(30px * var(--ts));
+}
+.areaRule {
+  margin: 0 0 var(--s2);
+  font-size: calc(13.5px * var(--ts));
+  line-height: 1.4;
+  color: #c9d8d6;
+}
+.voyageRule {
+  max-width: 34ch;
+  font: 600 calc(15px * var(--ts)) / 1.35 var(--font-body);
+  text-wrap: balance;
+  animation-delay: 0.6s;
+}
+.gain.bare {
+  min-width: 20px;
+  text-align: center;
+}
+.gain.bare.goal:not(.bonus, .fresh)::after {
+  margin-left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scoreAdd.bump {
+    animation: none;
+  }
+}
+.pop.area small {
+  display: block;
+  margin-top: 3px;
+  font: 600 calc(13.5px * var(--ts)) / 1.2 var(--font-body);
+  color: #fff;
+}
+.pop.area.why {
+  text-align: center;
+  animation-duration: 1.9s;
+}
+.ptsRow.area {
+  grid-template-columns: 16px 1fr auto;
+}
 </style>
 </head>
 <body>
@@ -6578,7 +6645,7 @@ body.touring #cheers {
 <div class="hud">
   <div>
     <div class="left">
-      <div class="marke" id="scoreBtn" role="button" tabindex="0" aria-haspopup="dialog" title="Punkte dieser Insel"><div><small id="scoreLbl">Punkte</small><output id="score" aria-label="Punkte">0</output></div></div>
+      <div class="marke" id="scoreBtn" role="button" tabindex="0" aria-haspopup="dialog" title="Punkte dieser Insel"><div><small id="scoreLbl">Punkte</small><output id="score" aria-label="Punkte">0</output></div><span class="scoreAdd" id="scoreAdd" hidden></span></div>
       <div class="bogen" id="bagBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Kachelstapel und Tageszeit" title="Kacheln im Beutel">
         <svg viewBox="0 0 120 66" aria-hidden="true">
           <path d="M10 58 A50 50 0 0 1 110 58" fill="none" stroke="rgba(20,50,59,.3)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
@@ -6657,6 +6724,7 @@ body.touring #cheers {
     <p class="voyagePips" id="voyagePips" aria-hidden="true"></p>
     <p class="voyageSky" id="voyageSky"></p>
     <p class="voyageGoal" id="voyageGoal"></p>
+    <p class="voyageRule" id="voyageRule" hidden></p>
     <div class="voyageNew" id="voyageNew" hidden></div>
     <p class="voyageHint">Tippen zum Anlegen</p>
   </div>
@@ -6678,6 +6746,9 @@ body.touring #cheers {
   <p class="questHead">Woher die Punkte kommen</p>
   <div class="ptsBar" id="ptsBar" role="img"></div>
   <div class="ptsRows" id="ptsRows"></div>
+  <p class="questHead" id="areaHead">Gebiete</p>
+  <p class="areaRule" id="areaRule"></p>
+  <div class="ptsRows" id="areaRows"></div>
   <p class="questHead" id="medalHead">Auszeichnungen</p>
   <div class="medalRow" id="medalRow"></div>
   <p class="sheetFoot" id="scoreFoot"></p>
@@ -6777,7 +6848,7 @@ body.touring #cheers {
   <h2>Einstellungen</h2>
   <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
   <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
-  <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Aus ist kniffliger: du rechnest selbst</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
+  <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Auf der Waldinsel an, danach aus. Ohne Zahlen ist es kniffliger</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
   <div class="opt"><span id="lBig">Große Schrift<small>Alle Texte und Knöpfe etwas größer</small></span><button class="sw" id="setBig" role="switch" aria-checked="false" aria-labelledby="lBig"></button></div>
   <div class="opt"><span id="lSpin">Insel dreht sich<small>Langsame Drehung während der Partie</small></span><button class="sw" id="setSpin" role="switch" aria-checked="false" aria-labelledby="lSpin"></button></div>
   <div class="opt"><span id="lWeather">Wetter<small>Ab und zu Regen, Schnee oder Sonnenstrahlen</small></span><button class="sw" id="setWeather" role="switch" aria-checked="false" aria-labelledby="lWeather"></button></div>
@@ -6863,6 +6934,6 @@ body.touring #cheers {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=4473ec2a"></script>
+<script src="game.js?v=64b61cfa"></script>
 </body>
 </html>

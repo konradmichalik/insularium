@@ -66,6 +66,10 @@ scroll or pinch zooms. Arrow keys select a cell, Enter places.
 
 A star on a cell marks a move that fulfils a quest or closes a gap.
 
+Equal tiles side by side form an area. When the island is finished, every tile of an area of three or more scores 10 points for each
+different transformation inside it, so a large area with varied neighbours beats a row of quick points. Cells show their points on the
+first journey island only; a setting brings the numbers back.
+
 | Tile | Score |
 | --- | --- |
 | Wüste (desert, unlocked on the journey) | +10 per adjacent water or village, +5 per desert, −5 per forest or field |

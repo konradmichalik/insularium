@@ -188,7 +188,6 @@ function applySettings() {
   if (settings.music) {
     if (ac) startMusic();
   } else stopMusic();
-  document.body.classList.toggle('no-numbers', !settings.numbers);
   document.body.classList.toggle('tilt', !!settings.tilt);
   document.body.classList.toggle('big', !!settings.big);
   if (!demo && !over) controls.autoRotate = settings.spin && !RM;
@@ -214,7 +213,7 @@ function applySettings() {
     ['setCap', 'cap30'],
     ['setFps', 'fps']
   ])
-    $(id).setAttribute('aria-checked', String(!!settings[k]));
+    $(id).setAttribute('aria-checked', String(k === 'numbers' ? numsOn() : !!settings[k]));
   for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min']) $('q-' + q).setAttribute('aria-pressed', String(settings.quality === q));
   try {
     localStorage.setItem('diorama-settings', JSON.stringify(settings));

@@ -7,7 +7,7 @@ const recipe = R => (R.rare ? R.how : `${TYPES[R.type].name} neben ${TYPES[R.nea
 /* Die Abschlusskarte erzählt in ruhigen Zeilen nacheinander, was die Insel gebracht hat: Etappe, Entdeckungen, Meilensteine.
    Jede Zeile bekommt ihren Einsatz als --d; ohne Animation stehen alle sofort da. */
 function actRow(kind, glyph, title, note, at) {
-  const tap = kind === 'stage' || kind === 'finds' || kind === 'open', // nur diese Zeilen führen irgendwohin
+  const tap = kind === 'stage' || kind === 'finds' || kind === 'open' || kind === 'area', // nur diese Zeilen führen irgendwohin
     row = document.createElement(tap ? 'button' : 'div'),
     ico = document.createElement('i'),
     main = document.createElement('span'),
@@ -62,6 +62,11 @@ function renderActs(start) {
       rows.push(o);
       at += STEP;
     }
+  }
+  if (pts.area > 0) {
+    const top = areas().pop();
+    rows.push(actRow('area', '⬢', `Gebiete +${pts.area}`, `Bestes: ${TYPES[top.type].name}, ${areaCalc(top)}`, at));
+    at += STEP;
   }
   if (mode !== 'zen') {
     const n = foundCount(),
@@ -138,7 +143,8 @@ function renderActs(start) {
 $('acts').addEventListener('click', e => {
   const row = e.target.closest('.act');
   if (!row || row.tagName !== 'BUTTON') return;
-  if (row.dataset.act === 'open') {
+  if (row.dataset.act === 'area') openScore();
+  else if (row.dataset.act === 'open') {
     campOpened = row.opened; // auch ein zweites Mal ansehbar
     showOpened();
   } else if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);

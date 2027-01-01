@@ -38,11 +38,18 @@ const TOURS = {
       'Der Pfeil nimmt den letzten Zug zurück. Im Menü findest du die Reisekarte, deine Sammlung und die Einstellungen.'
     ]
   ],
+  areas: [
+    [
+      '#scoreBtn',
+      'Gebiete zählen am Ende',
+      AREA_RULE + ' Der Betrag hier zeigt, wie viel das gerade wäre. Ein Tipp darauf zeigt jedes Gebiet.'
+    ]
+  ],
   goal: [
     [
       '.tag.goal',
       'Das Ziel der Etappe',
-      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Felder mit einer Fahne bringen dich ihm näher. Die Aufträge darunter helfen, sind aber nicht das Ziel.'
+      'Erst wenn es erreicht ist, geht die Reise weiter. Ein Gebiet sind gleiche Kacheln, die aneinander liegen. Felder mit einer Fahne bringen dich dem Ziel näher.'
     ]
   ],
   map: [
@@ -68,6 +75,7 @@ const TOUR_COVERS = '.settings, .menu, .share, .find, .voyage, .intro, .finale, 
   TOUR_WHILE = {
     hud: () => tutGame && !over,
     goal: () => mode === 'camp' && !over,
+    areas: () => !over && !$('scoreAdd').hidden,
     map: () => !$('journal').hidden && $('jrIsleView').hidden
   };
 const tourCover = el =>

@@ -36,6 +36,12 @@ function drawOutlines() {
   outlines.geometry.setDrawRange(0, need / 3);
   outlines.visible = shown.length > 0;
 }
+/* Zahlen auf den Feldern gehören zum Lernen: in der Ankunft und auf der Waldinsel stehen sie da, danach entscheidet man selbst.
+   Wer sie in den Einstellungen wählt oder abwählt, behält seine Wahl überall. */
+function numsOn() {
+  if (typeof settings.numbers === 'boolean') return settings.numbers;
+  return tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !campDone('wald', 2));
+}
 function refreshFrontier() {
   frontier = new Map();
   const rad = cfg().radius,
@@ -106,6 +112,7 @@ function refreshFrontier() {
       'turnHint',
       'Ein dunkles Feld mit ✦ heißt: Legst du die Kachel hierhin, verwandelt sie sich in etwas Seltenes, das du noch nicht kennst.'
     );
+  const nums = numsOn();
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
   const cells = [...frontier.values()],
@@ -132,7 +139,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && !c.goal && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !c.bonus && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -142,13 +149,16 @@ function refreshFrontier() {
     if (!c) return;
     const [x, z] = pos(c.q, c.r);
     m.position.set(x, -0.02, z);
-    c.best = settings.numbers && mode !== 'zen' && c.g > 0 && c.g === bestG;
+    c.best = nums && mode !== 'zen' && c.g > 0 && c.g === bestG;
     c.mark = m;
     m.material = c.best ? MARK.b : MARK.n;
     labels[i].op = undefined; // ein neues Feld: Verdeckung sofort neu prüfen
     labels[i].x = x;
     labels[i].z = z;
-    labels[i].el.textContent = (c.g > 0 || c.turn < 2 ? '+' + c.g : '') + (c.bonus ? ' ★' : '') + (c.turn === 2 ? ' ✦' : '');
+    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.bonus ? '★' : '', c.turn === 2 ? '✦' : '']
+      .filter(Boolean)
+      .join(' ');
+    labels[i].el.classList.toggle('bare', !nums);
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
     labels[i].el.classList.toggle('bonus', !!c.bonus);

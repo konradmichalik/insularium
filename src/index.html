@@ -59,7 +59,7 @@
 <div class="hud">
   <div>
     <div class="left">
-      <div class="marke" id="scoreBtn" role="button" tabindex="0" aria-haspopup="dialog" title="Punkte dieser Insel"><div><small id="scoreLbl">Punkte</small><output id="score" aria-label="Punkte">0</output></div></div>
+      <div class="marke" id="scoreBtn" role="button" tabindex="0" aria-haspopup="dialog" title="Punkte dieser Insel"><div><small id="scoreLbl">Punkte</small><output id="score" aria-label="Punkte">0</output></div><span class="scoreAdd" id="scoreAdd" hidden></span></div>
       <div class="bogen" id="bagBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Kachelstapel und Tageszeit" title="Kacheln im Beutel">
         <svg viewBox="0 0 120 66" aria-hidden="true">
           <path d="M10 58 A50 50 0 0 1 110 58" fill="none" stroke="rgba(20,50,59,.3)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
@@ -138,6 +138,7 @@
     <p class="voyagePips" id="voyagePips" aria-hidden="true"></p>
     <p class="voyageSky" id="voyageSky"></p>
     <p class="voyageGoal" id="voyageGoal"></p>
+    <p class="voyageRule" id="voyageRule" hidden></p>
     <div class="voyageNew" id="voyageNew" hidden></div>
     <p class="voyageHint">Tippen zum Anlegen</p>
   </div>
@@ -159,6 +160,9 @@
   <p class="questHead">Woher die Punkte kommen</p>
   <div class="ptsBar" id="ptsBar" role="img"></div>
   <div class="ptsRows" id="ptsRows"></div>
+  <p class="questHead" id="areaHead">Gebiete</p>
+  <p class="areaRule" id="areaRule"></p>
+  <div class="ptsRows" id="areaRows"></div>
   <p class="questHead" id="medalHead">Auszeichnungen</p>
   <div class="medalRow" id="medalRow"></div>
   <p class="sheetFoot" id="scoreFoot"></p>
@@ -258,7 +262,7 @@
   <h2>Einstellungen</h2>
   <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
   <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
-  <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Aus ist kniffliger: du rechnest selbst</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
+  <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Auf der Waldinsel an, danach aus. Ohne Zahlen ist es kniffliger</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
   <div class="opt"><span id="lBig">Große Schrift<small>Alle Texte und Knöpfe etwas größer</small></span><button class="sw" id="setBig" role="switch" aria-checked="false" aria-labelledby="lBig"></button></div>
   <div class="opt"><span id="lSpin">Insel dreht sich<small>Langsame Drehung während der Partie</small></span><button class="sw" id="setSpin" role="switch" aria-checked="false" aria-labelledby="lSpin"></button></div>
   <div class="opt"><span id="lWeather">Wetter<small>Ab und zu Regen, Schnee oder Sonnenstrahlen</small></span><button class="sw" id="setWeather" role="switch" aria-checked="false" aria-labelledby="lWeather"></button></div>

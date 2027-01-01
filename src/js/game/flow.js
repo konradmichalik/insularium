@@ -84,6 +84,7 @@ function place(q, r) {
   const before = { placed, score, questsDone };
   placeTile(q, r);
   if (placed > before.placed) emit('placed', { q, r, before });
+  if (over && remaining <= 0 && placed > before.placed) finish(); // erst wenn alle den letzten Zug gesehen haben, auch das Ziel der Etappe
 }
 /* Werkstätten schenken einmal je Insel eine Kachel */
 function gift(R, x, z, delay) {
@@ -305,7 +306,7 @@ function placeTile(q, r) {
   hover = null;
   kb = -1;
   $('hint').hidden = true;
-  if (remaining <= 0) finish();
+  if (remaining <= 0) over = true; // abgerechnet wird in place()
   refreshFrontier();
   hud();
   showPreview(over ? null : queue[0]);
@@ -326,6 +327,7 @@ function settle() {
 function undo() {
   const m = lastMove;
   if (!m) return;
+  stopTally();
   settle();
   clearFeasts();
   for (const g of m.grown || []) g.big = false;
@@ -396,7 +398,11 @@ function swap() {
   $('say').textContent = `${TYPES[queue[0].type].name} gewählt.`;
 }
 function finish() {
-  over = true;
+  const land = areas(),
+    landSum = land.reduce((n, a) => n + a.value, 0);
+  score += landSum;
+  pts.area = landSum;
+  checkGoal();
   const old = stats.bestBy[mode] || 0,
     record = score > old,
     tripFrom = stats.journey || 0;
@@ -430,9 +436,11 @@ function finish() {
   }
   emit('finished', { record });
   saveStats();
-  renderEnd(record, true, tripFrom);
+  const count = runTally(land);
+  renderEnd(record, true, tripFrom, count);
+  hud();
   $('say').textContent = `Insel vollendet mit ${score} Punkten.`;
   controls.autoRotate = !RM;
-  sfxEnd(1.3, $('done').classList.contains('missed'));
+  sfxEnd(Math.max(1.3, count + 0.3), $('done').classList.contains('missed'));
 }
 let countTimer = 0;

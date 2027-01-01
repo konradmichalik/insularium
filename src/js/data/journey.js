@@ -11,12 +11,12 @@ const DEST = [
 const STAGES = {
   wald: [
     { season: 'spring', goal: ['area', 'wald', 8] },
-    { season: 'autumn', goal: ['score', '', 860] },
+    { season: 'autumn', goal: ['score', '', 1250] },
     { night: true, goal: ['find', 'Glühwürmchenhain', 12] }
   ],
   wiese: [
     { season: 'summer', goal: ['area', 'wiese', 8] },
-    { season: 'winter', goal: ['quests', '', 2] },
+    { season: 'winter', goal: ['kinds', '', 4] },
     { season: 'spring', goal: ['lands', '', 3] }
   ],
   feld: [
@@ -26,18 +26,18 @@ const STAGES = {
   ],
   dorf: [
     { season: 'spring', goal: ['area', 'dorf', 10] },
-    { season: 'summer', goal: ['score', '', 650] },
+    { season: 'summer', goal: ['score', '', 1250] },
     { night: true, goal: ['find', 'Laternenfest', 7] }
   ],
   berg: [
     { season: 'winter', goal: ['area', 'berg', 10] },
-    { season: 'summer', goal: ['score', '', 760] },
+    { season: 'summer', goal: ['score', '', 1400] },
     { night: true, goal: ['quests', '', 5] }
   ],
   wasser: [
     { season: 'summer', goal: ['area', 'wasser', 11] },
     { season: 'autumn', goal: ['find', 'Regatta', 5] },
-    { season: 'winter', goal: ['score', '', 700] }
+    { season: 'winter', goal: ['score', '', 1150] }
   ],
   wueste: [
     { season: 'summer', goal: ['area', 'wueste', 8] },

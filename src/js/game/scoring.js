@@ -36,3 +36,24 @@ function groupSize(q, r, seenAll) {
   if (seenAll) for (const k of seen) seenAll.add(k);
   return seen.size;
 }
+/* ---------- Gebiete: am Ende der Insel bringt jede Kachel eines Gebiets Punkte für jede Verwandlungsart, die darin vorkommt ----------
+   Große Gebiete allein zählen also nichts, und ebenso wenig eine bunte Streuung: lohnend ist, was beides verbindet. */
+const AREA_MIN = 3,
+  AREA_PTS = 10;
+function areas() {
+  const seen = new Set(),
+    out = [];
+  for (const [k, t] of map) {
+    if (seen.has(k)) continue;
+    const own = new Set();
+    groupSize(t.q, t.r, own);
+    const list = [...own].map(id => map.get(id)),
+      kinds = new Set();
+    for (const id of own) seen.add(id);
+    for (const m of list) if (!m.opt && RBY[m.type + m.v]) kinds.add(m.type + m.v);
+    if (list.length >= AREA_MIN && kinds.size)
+      out.push({ type: t.type, list, n: list.length, kinds: [...kinds], value: list.length * kinds.size * AREA_PTS });
+  }
+  return out.sort((a, b) => a.value - b.value);
+}
+const areaSum = () => areas().reduce((n, a) => n + a.value, 0);

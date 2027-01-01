@@ -5508,7 +5508,7 @@ const MODES = {
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [750, 550, 350]
+    medals: [1400, 1000, 650]
   },
   daily: {
     need: 1,
@@ -5518,7 +5518,7 @@ const MODES = {
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [750, 550, 350]
+    medals: [1400, 1000, 650]
   },
   storm: {
     need: 6,
@@ -5527,7 +5527,7 @@ const MODES = {
     deck: 28,
     quests: 3,
     bonus: true,
-    medals: [700, 500, 300],
+    medals: [1300, 950, 600],
     hint: 'Alle 6 Kacheln zieht ein Sturm auf. Er reißt die Kachel fort, die am weitesten ins Freie ragt. Berge stehen immer fest, Wälder ab zwei nebeneinander. Beide brechen auch den Wind: Eine Kachel neben einem Berg oder neben zwei Wäldern bleibt liegen, ebenso der Ankerplatz. Jede verlorene Kachel kostet 25 Punkte. Findet der Sturm nichts, gibt es 30 Punkte dazu.'
   },
   seasons: {
@@ -5537,7 +5537,7 @@ const MODES = {
     deck: 28,
     quests: 3,
     bonus: true,
-    medals: [1050, 850, 650],
+    medals: [1700, 1300, 950],
     hint: 'Alle 7 Kacheln wechselt die Jahreszeit. Jede verdoppelt eine Landschaft: Frühling Wiese, Sommer Feld, Herbst Wald, Winter Berg. Im Winter ist das Wasser gefroren und bringt jeder Kachel nebenan +5.'
   },
   short: {
@@ -5547,7 +5547,7 @@ const MODES = {
     deck: 12,
     quests: 2,
     bonus: true,
-    medals: [220, 170, 120]
+    medals: [400, 300, 200]
   },
   tight: {
     hidden: true,
@@ -5557,7 +5557,7 @@ const MODES = {
     quests: 3,
     bonus: false,
     radius: 3,
-    medals: [900, 750, 600],
+    medals: [1300, 1050, 800],
     hint: 'Fülle das ganze Sechseck. Es gibt keine Bonuskacheln: Aufträge und geschlossene Lücken bringen stattdessen Punkte.'
   },
   zen: {
@@ -5613,7 +5613,7 @@ let demo = false,
 const settings = {
   sound: true,
   music: true,
-  numbers: true,
+  numbers: null, // Punkte auf den Feldern: null folgt der Reise (siehe numsOn), sonst selbst gewählt
   spin: false,
   weather: true,
   tilt: false,
@@ -5621,10 +5621,13 @@ const settings = {
   cap30: false,
   big: false,
   fps: false,
-  autoLevel: -1
+  autoLevel: -1,
+  v2: true
 };
 try {
-  Object.assign(settings, JSON.parse(localStorage.getItem('diorama-settings') || '{}'));
+  const kept = JSON.parse(localStorage.getItem('diorama-settings') || '{}');
+  if (!kept.v2 && kept.numbers === true) kept.numbers = null; // war früher nur die Voreinstellung, keine Wahl
+  Object.assign(settings, kept, { v2: true });
 } catch (e) {}
 let runBase = 0;
 let anims = [],
@@ -5817,7 +5820,7 @@ function showQuest(qu) {
     text = `Lege ${qu.n} ${N}-Kacheln. Wohin, ist egal, sie müssen sich nicht berühren. Gezählt wird ab dem Moment, in dem der Auftrag erschienen ist.`;
     prog = `Bisher ${Math.min(qu.p, qu.n)} von ${qu.n}.`;
   } else if (qu.kind === 'score')
-    text = `Lege eine Kachel auf ein Feld, auf dem mindestens +${qu.n} steht. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die Kachel in deiner Hand dort bringt. Viele gleiche Nachbarn bringen am meisten.`;
+    text = `Lege eine Kachel, die mit ihren Nachbarn mindestens +${qu.n} bringt. Wie viel sie je Nachbar bringt, steht unten bei der Kachel. Viele passende Nachbarn bringen am meisten.`;
   else if (qu.kind === 'turn')
     text =
       'Manche Kacheln verändern sich neben einer bestimmten Landschaft: Ein Wald neben einem Dorf wird zum Beispiel zur Lichtung. Lege eine Kachel so, dass das passiert, bei ihr selbst oder bei einer Nachbarin. Welche Nachbarn deine Kachel verwandeln, steht unten in der Ablage hinter dem ✦. Hier zeigt kein Stern das passende Feld, das findest du selbst.';
@@ -6194,17 +6197,6 @@ function discover(id, delay) {
   stats.found[id] = 1;
   saveStats();
   gameFinds.push(id);
-  if (RBY[id].rare)
-    setTimeout(
-      () =>
-        tipOnce(
-          RBY[id].special ? 'special' : 'rare',
-          RBY[id].special
-            ? 'Das war eine besondere Entdeckung: Sie gelingt nur in einer bestimmten Jahreszeit oder bei Nacht.'
-            : 'Das war eine seltene Entdeckung: Dafür müssen mehrere passende Nachbarn zugleich anliegen.'
-        ),
-      delay + 2500
-    );
   if (!RBY[id].rare) return; // einfache Entdeckungen nennt schon die Kachel selbst; die Karte oben bleibt Seltenem und Besonderem
   celebrate(
     RBY[id].name,
@@ -6402,6 +6394,27 @@ function groupSize(q, r, seenAll) {
   if (seenAll) for (const k of seen) seenAll.add(k);
   return seen.size;
 }
+/* ---------- Gebiete: am Ende der Insel bringt jede Kachel eines Gebiets Punkte für jede Verwandlungsart, die darin vorkommt ----------
+   Große Gebiete allein zählen also nichts, und ebenso wenig eine bunte Streuung: lohnend ist, was beides verbindet. */
+const AREA_MIN = 3,
+  AREA_PTS = 10;
+function areas() {
+  const seen = new Set(),
+    out = [];
+  for (const [k, t] of map) {
+    if (seen.has(k)) continue;
+    const own = new Set();
+    groupSize(t.q, t.r, own);
+    const list = [...own].map(id => map.get(id)),
+      kinds = new Set();
+    for (const id of own) seen.add(id);
+    for (const m of list) if (!m.opt && RBY[m.type + m.v]) kinds.add(m.type + m.v);
+    if (list.length >= AREA_MIN && kinds.size)
+      out.push({ type: t.type, list, n: list.length, kinds: [...kinds], value: list.length * kinds.size * AREA_PTS });
+  }
+  return out.sort((a, b) => a.value - b.value);
+}
+const areaSum = () => areas().reduce((n, a) => n + a.value, 0);
 /* ---------- Freie Felder am Inselrand: Markierungen, Punktzahlen und Tastaturauswahl ---------- */
 /* Markierungen der freien Felder und ihre Punktzahlen */
 const markGeo = new THREE.CylinderGeometry(R * 0.9, R * 0.9, 0.03, 6);
@@ -6439,6 +6452,12 @@ function drawOutlines() {
   attr.needsUpdate = true;
   outlines.geometry.setDrawRange(0, need / 3);
   outlines.visible = shown.length > 0;
+}
+/* Zahlen auf den Feldern gehören zum Lernen: in der Ankunft und auf der Waldinsel stehen sie da, danach entscheidet man selbst.
+   Wer sie in den Einstellungen wählt oder abwählt, behält seine Wahl überall. */
+function numsOn() {
+  if (typeof settings.numbers === 'boolean') return settings.numbers;
+  return tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !campDone('wald', 2));
 }
 function refreshFrontier() {
   frontier = new Map();
@@ -6510,6 +6529,7 @@ function refreshFrontier() {
       'turnHint',
       'Ein dunkles Feld mit ✦ heißt: Legst du die Kachel hierhin, verwandelt sie sich in etwas Seltenes, das du noch nicht kennst.'
     );
+  const nums = numsOn();
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
   const cells = [...frontier.values()],
@@ -6536,7 +6556,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || (c.g <= 0 && !c.bonus && !c.goal && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !c.bonus && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -6546,13 +6566,16 @@ function refreshFrontier() {
     if (!c) return;
     const [x, z] = pos(c.q, c.r);
     m.position.set(x, -0.02, z);
-    c.best = settings.numbers && mode !== 'zen' && c.g > 0 && c.g === bestG;
+    c.best = nums && mode !== 'zen' && c.g > 0 && c.g === bestG;
     c.mark = m;
     m.material = c.best ? MARK.b : MARK.n;
     labels[i].op = undefined; // ein neues Feld: Verdeckung sofort neu prüfen
     labels[i].x = x;
     labels[i].z = z;
-    labels[i].el.textContent = (c.g > 0 || c.turn < 2 ? '+' + c.g : '') + (c.bonus ? ' ★' : '') + (c.turn === 2 ? ' ✦' : '');
+    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.bonus ? '★' : '', c.turn === 2 ? '✦' : '']
+      .filter(Boolean)
+      .join(' ');
+    labels[i].el.classList.toggle('bare', !nums);
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
     labels[i].el.classList.toggle('bonus', !!c.bonus);
@@ -6747,6 +6770,116 @@ function popup(x, y, z, text, big, delay, cls, sub) {
     setTimeout(() => el.remove(), sub ? 3000 : 1700);
   }, delay);
 }
+/* ---------- Gebiete zeigen: während der Insel als Betrag unter den Punkten, am Ende zählt jedes Gebiet sichtbar herein ----------
+   Die Regel steht an einer Stelle (AREA_RULE), damit Rundgang, Punkteübersicht und Hilfe dasselbe sagen. */
+const AREA_RULE = `Gleiche Kacheln aneinander bilden ein Gebiet. Am Ende bringt jede Kachel eines Gebiets ${AREA_PTS} Punkte für jede verschiedene Verwandlung darin.`;
+const areaName = a => TYPES[a.type].name + '-Gebiet';
+const areaCalc = a => `${a.n} Kacheln × ${a.kinds.length} ${a.kinds.length === 1 ? 'Verwandlung' : 'Verwandlungen'}`;
+const areaMid = a => {
+  const ps = a.list.map(t => pos(t.q, t.r));
+  return [0, 1].map(i => ps.reduce((n, p) => n + p[i], 0) / ps.length);
+};
+let tally = null, // Punktestand, den die Anzeige während des Auszählens zeigt
+  tallyTimers = [];
+// Gebiete lernt man am Ende der ersten Inseln kennen; mitlaufend stehen sie erst da, wenn die erste Etappe geschafft ist
+const areasShown = () =>
+  mode !== 'zen' && !tutGame && campDone('wald', 0) && !(mode === 'camp' && camp && camp.type === 'wald' && camp.i === 0);
+function renderPending() {
+  const el = $('scoreAdd'),
+    n = over || demo || !areasShown() ? 0 : areaSum();
+  el.hidden = !n;
+  if (!n || el.textContent === '+' + n) return;
+  el.textContent = '+' + n;
+  el.setAttribute('aria-label', `Gebiete am Ende: ${n} Punkte`);
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+}
+/* Wächst die Vielfalt eines Gebiets, sagt es das an Ort und Stelle; der erste Faktor ist nichts Besonderes */
+let areaBest = {};
+const areaKinds = () => {
+  const out = {};
+  for (const a of areas()) out[a.type] = Math.max(out[a.type] || 0, a.kinds.length);
+  return out;
+};
+on('newGame', () => {
+  areaBest = {};
+  stopTally();
+});
+on('placed', () => {
+  if (demo || mode === 'zen') return;
+  const now = areaKinds();
+  if (!over && areasShown()) {
+    const up = areas()
+      .reverse()
+      .find(a => a.kinds.length >= 2 && a.kinds.length > (areaBest[a.type] || 1));
+    if (up) {
+      const [x, z] = areaMid(up);
+      popup(x, 0.9, z, `${areaName(up)} ×${up.kinds.length}`, false, 1900, 'area');
+    }
+    // der Betrag unter den Punkten wird einmal erklärt, sobald er zum ersten Mal da ist und die erste Etappe geschafft ist
+    if (areaSum() >= 60 && !tourSeen('areas')) setTimeout(() => tour('areas'), 2600);
+  }
+  for (const k in now) areaBest[k] = Math.max(areaBest[k] || 0, now[k]);
+});
+function stopTally() {
+  tallyTimers.forEach(clearTimeout);
+  tallyTimers = [];
+  tally = null;
+}
+function skipTally() {
+  if (!tallyTimers.length) return;
+  stopTally();
+  for (const e of [...document.querySelectorAll('#labels .pop')]) e.remove();
+  $('done').classList.add('skip');
+  hud();
+  glideView();
+}
+/* Ein Gebiet nach dem anderen hüpft, nennt seine Rechnung und zählt zum Stand; das beste kommt zuletzt. Liefert die Dauer in Sekunden. */
+function runTally(list) {
+  stopTally();
+  if (RM || demo || !list.length) return 0;
+  const SHOW = 4,
+    START = 0.9,
+    STEP = 0.95,
+    small = list.slice(0, Math.max(0, list.length - SHOW)),
+    shown = list.slice(small.length),
+    later = (s, fn) => tallyTimers.push(setTimeout(fn, s * 1000));
+  tally = score - shown.reduce((n, a) => n + a.value, 0); // kleine Gebiete sind schon eingerechnet
+  shown.forEach((a, k) => {
+    const at = START + k * STEP;
+    later(at, () => {
+      // was vom letzten Zug noch aufsteigt, weicht dem Auszählen
+      if (!k) for (const e of [...document.querySelectorAll('#labels .pop, #labels .turnFx')]) e.remove();
+      const now = performance.now() / 1000,
+        [x, z] = areaMid(a);
+      a.list.forEach((t, i) => {
+        if (t.built && !anims.includes(t.built))
+          anims.push(Object.assign(t.built, { hop: true, h: 0.32, done: false, t0: now + Math.min(0.3, i * 0.025) }));
+      });
+      wake();
+      popup(x, 1, z, `${TYPES[a.type].name} +${a.value}`, true, 0, 'area', areaCalc(a));
+      sfxStep(k + 1, 0.02);
+      tally += a.value;
+      hud();
+    });
+  });
+  const dur = START + shown.length * STEP + 0.5;
+  later(dur, () => {
+    tally = null;
+    tallyTimers = [];
+    hud();
+  });
+  later(dur - 0.5, () => {
+    tally = null;
+    hud();
+    glideView(); // die Insel macht der Karte Platz
+  });
+  setTimeout(() => tally !== null && glideView(), 30);
+  return dur;
+}
+// ein Tipp irgendwo beendet das Auszählen sofort
+addEventListener('pointerup', () => tallyTimers.length && over && skipTally(), true);
 /* ---------- Spielablauf: neue Insel, legen, tauschen, zurücknehmen, Ende ---------- */
 function resetWorld() {
   clearWorld(MAIN);
@@ -6833,6 +6966,7 @@ function place(q, r) {
   const before = { placed, score, questsDone };
   placeTile(q, r);
   if (placed > before.placed) emit('placed', { q, r, before });
+  if (over && remaining <= 0 && placed > before.placed) finish(); // erst wenn alle den letzten Zug gesehen haben, auch das Ziel der Etappe
 }
 /* Werkstätten schenken einmal je Insel eine Kachel */
 function gift(R, x, z, delay) {
@@ -7054,7 +7188,7 @@ function placeTile(q, r) {
   hover = null;
   kb = -1;
   $('hint').hidden = true;
-  if (remaining <= 0) finish();
+  if (remaining <= 0) over = true; // abgerechnet wird in place()
   refreshFrontier();
   hud();
   showPreview(over ? null : queue[0]);
@@ -7075,6 +7209,7 @@ function settle() {
 function undo() {
   const m = lastMove;
   if (!m) return;
+  stopTally();
   settle();
   clearFeasts();
   for (const g of m.grown || []) g.big = false;
@@ -7145,7 +7280,11 @@ function swap() {
   $('say').textContent = `${TYPES[queue[0].type].name} gewählt.`;
 }
 function finish() {
-  over = true;
+  const land = areas(),
+    landSum = land.reduce((n, a) => n + a.value, 0);
+  score += landSum;
+  pts.area = landSum;
+  checkGoal();
   const old = stats.bestBy[mode] || 0,
     record = score > old,
     tripFrom = stats.journey || 0;
@@ -7179,10 +7318,12 @@ function finish() {
   }
   emit('finished', { record });
   saveStats();
-  renderEnd(record, true, tripFrom);
+  const count = runTally(land);
+  renderEnd(record, true, tripFrom, count);
+  hud();
   $('say').textContent = `Insel vollendet mit ${score} Punkten.`;
   controls.autoRotate = !RM;
-  sfxEnd(1.3, $('done').classList.contains('missed'));
+  sfxEnd(Math.max(1.3, count + 0.3), $('done').classList.contains('missed'));
 }
 let countTimer = 0;
 /* ---------- Stürmische Insel: in festen Abständen reißt ein Sturm die ungeschützteste Randkachel fort ---------- */
@@ -7888,7 +8029,7 @@ const recipe = R => (R.rare ? R.how : `${TYPES[R.type].name} neben ${TYPES[R.nea
 /* Die Abschlusskarte erzählt in ruhigen Zeilen nacheinander, was die Insel gebracht hat: Etappe, Entdeckungen, Meilensteine.
    Jede Zeile bekommt ihren Einsatz als --d; ohne Animation stehen alle sofort da. */
 function actRow(kind, glyph, title, note, at) {
-  const tap = kind === 'stage' || kind === 'finds' || kind === 'open', // nur diese Zeilen führen irgendwohin
+  const tap = kind === 'stage' || kind === 'finds' || kind === 'open' || kind === 'area', // nur diese Zeilen führen irgendwohin
     row = document.createElement(tap ? 'button' : 'div'),
     ico = document.createElement('i'),
     main = document.createElement('span'),
@@ -7943,6 +8084,11 @@ function renderActs(start) {
       rows.push(o);
       at += STEP;
     }
+  }
+  if (pts.area > 0) {
+    const top = areas().pop();
+    rows.push(actRow('area', '⬢', `Gebiete +${pts.area}`, `Bestes: ${TYPES[top.type].name}, ${areaCalc(top)}`, at));
+    at += STEP;
   }
   if (mode !== 'zen') {
     const n = foundCount(),
@@ -8019,7 +8165,8 @@ function renderActs(start) {
 $('acts').addEventListener('click', e => {
   const row = e.target.closest('.act');
   if (!row || row.tagName !== 'BUTTON') return;
-  if (row.dataset.act === 'open') {
+  if (row.dataset.act === 'area') openScore();
+  else if (row.dataset.act === 'open') {
     campOpened = row.opened; // auch ein zweites Mal ansehbar
     showOpened();
   } else if (row.dataset.act === 'finds' && row.news && row.news.length) showFinds(row.news);
@@ -8828,11 +8975,18 @@ const TOURS = {
       'Der Pfeil nimmt den letzten Zug zurück. Im Menü findest du die Reisekarte, deine Sammlung und die Einstellungen.'
     ]
   ],
+  areas: [
+    [
+      '#scoreBtn',
+      'Gebiete zählen am Ende',
+      AREA_RULE + ' Der Betrag hier zeigt, wie viel das gerade wäre. Ein Tipp darauf zeigt jedes Gebiet.'
+    ]
+  ],
   goal: [
     [
       '.tag.goal',
       'Das Ziel der Etappe',
-      'Jede Etappe der Reise hat ein Ziel. Erst wenn es erreicht ist, geht es weiter. Felder mit einer Fahne bringen dich ihm näher. Die Aufträge darunter helfen, sind aber nicht das Ziel.'
+      'Erst wenn es erreicht ist, geht die Reise weiter. Ein Gebiet sind gleiche Kacheln, die aneinander liegen. Felder mit einer Fahne bringen dich dem Ziel näher.'
     ]
   ],
   map: [
@@ -8858,6 +9012,7 @@ const TOUR_COVERS = '.settings, .menu, .share, .find, .voyage, .intro, .finale, 
   TOUR_WHILE = {
     hud: () => tutGame && !over,
     goal: () => mode === 'camp' && !over,
+    areas: () => !over && !$('scoreAdd').hidden,
     map: () => !$('journal').hidden && $('jrIsleView').hidden
   };
 const tourCover = el =>
@@ -9246,12 +9401,12 @@ const DEST = [
 const STAGES = {
   wald: [
     { season: 'spring', goal: ['area', 'wald', 8] },
-    { season: 'autumn', goal: ['score', '', 860] },
+    { season: 'autumn', goal: ['score', '', 1250] },
     { night: true, goal: ['find', 'Glühwürmchenhain', 12] }
   ],
   wiese: [
     { season: 'summer', goal: ['area', 'wiese', 8] },
-    { season: 'winter', goal: ['quests', '', 2] },
+    { season: 'winter', goal: ['kinds', '', 4] },
     { season: 'spring', goal: ['lands', '', 3] }
   ],
   feld: [
@@ -9261,18 +9416,18 @@ const STAGES = {
   ],
   dorf: [
     { season: 'spring', goal: ['area', 'dorf', 10] },
-    { season: 'summer', goal: ['score', '', 650] },
+    { season: 'summer', goal: ['score', '', 1250] },
     { night: true, goal: ['find', 'Laternenfest', 7] }
   ],
   berg: [
     { season: 'winter', goal: ['area', 'berg', 10] },
-    { season: 'summer', goal: ['score', '', 760] },
+    { season: 'summer', goal: ['score', '', 1400] },
     { night: true, goal: ['quests', '', 5] }
   ],
   wasser: [
     { season: 'summer', goal: ['area', 'wasser', 11] },
     { season: 'autumn', goal: ['find', 'Regatta', 5] },
-    { season: 'winter', goal: ['score', '', 700] }
+    { season: 'winter', goal: ['score', '', 1150] }
   ],
   wueste: [
     { season: 'summer', goal: ['area', 'wueste', 8] },
@@ -9342,12 +9497,14 @@ const destOf = t => DEST.find(d => d.type === t);
 const GOALS = {
   area: { text: g => `Ein ${TYPES[g[1]].name}-Gebiet aus ${g[2]} Kacheln`, have: g => largest(g[1]) },
   count: { text: g => `${g[2]}× ${TYPES[g[1]].name} auf der Insel`, have: g => tiles.filter(t => t.type === g[1]).length },
-  score: { text: g => `${g[2]} Punkte erreichen`, have: () => score },
+  score: { text: g => `${g[2]} Punkte erreichen`, have: () => (over ? score : score + areaSum()) }, // die Gebiete zählen schon mit, sonst käme das Ziel am Ende überraschend
   quests: { text: g => `${g[2]} Aufträge erfüllen`, have: () => questsDone },
   // eine bestimmte Entdeckung mehrfach auf der Insel
-  find: { text: g => `${g[2]}× ${g[1]} auf der Insel`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
+  find: { text: g => `${g[2]}× ${g[1]}`, have: g => tiles.filter(t => (RBY[t.type + t.v] || {}).name === g[1]).length },
   // ein einzelner Zug mit vielen Punkten
   move: { text: g => `Ein Zug mit ${g[2]} Punkten`, have: () => campMove },
+  // ein Gebiet mit vielen verschiedenen Verwandlungen
+  kinds: { text: g => `Ein Gebiet mit ${g[2]} Verwandlungen`, have: () => Math.max(0, ...areas().map(a => a.kinds.length)) },
   // mehrere Landschaften, jede mit einem zusammenhängenden Gebiet ab vier Kacheln
   lands: { text: g => `${g[2]} Landschaften mit je 3 Kacheln aneinander`, have: () => typesNow().filter(t => largest(t) >= 3).length }
 };
@@ -9366,6 +9523,7 @@ function goalMiss(g) {
     score: `Du hattest ${have} von ${g[2]} Punkten.`,
     quests: `Du hast ${have} von ${g[2]} Aufträgen erfüllt.`,
     find: `${N} lag ${have}-mal auf der Insel, verlangt waren ${g[2]}.`,
+    kinds: `Dein buntestes Gebiet hatte ${have} von ${g[2]} verschiedenen Verwandlungen.`,
     move: `Dein bester Zug brachte ${have} von ${g[2]} Punkten.`,
     lands: `${have} von ${g[2]} Landschaften hatten drei Kacheln aneinander.`
   }[g[0]];
@@ -9377,7 +9535,10 @@ function goalHow(g) {
   return {
     area: 'Ein Gebiet sind gleiche Kacheln, die sich an einer Kante berühren.',
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
-    score: 'Passende Nachbarn, Entdeckungen und erfüllte Aufträge bringen Punkte.',
+    score:
+      'Passende Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte. Der Betrag unter deinen Punkten zeigt, was die Gebiete gerade wert sind.',
+    kinds:
+      'Gesucht ist ein Gebiet gleicher Kacheln, die sich auf verschiedene Weise verwandelt haben. Dafür braucht es am Rand verschiedene Nachbarn.',
     quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
     move: 'Es zählt alles, was ein einzelner Zug bringt: Nachbarn, Entdeckungen und Aufträge zusammen.',
@@ -9404,39 +9565,16 @@ function startStage(type, i) {
   const goal = stageNow().goal;
   if (!tourSeen('goal'))
     setTimeout(() => mode === 'camp' && tour('goal'), 900); // beim ersten Mal zeigt ein Lichtfleck auf das Ziel
-  else if (DEST.findIndex(d => d.type === type) === FLAG_ISLES)
-    tipOnce('noFlags', 'Ab dieser Insel zeigen die Felder keine Fahnen mehr. Welcher Zug dem Ziel dient, findest du jetzt selbst heraus.');
-  else tipOnce('goal-' + goal[0], `Ziel dieser Etappe: ${goalText(goal)}. ${goalHow(goal)}`);
-}
-// nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
-on('placed', ({ q, r, before }) => {
-  if (!demo && !tut) {
-    if (questsDone > before.questsDone)
-      tipOnce(
-        'quest',
-        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
-      );
-    const t0 = map.get(key(q, r)); // würde hier etwas entstehen, das die Reise noch nicht geöffnet hat?
-    for (const t of [t0].concat(t0 ? neighbours(q, r) : [])) {
-      if (!t || t.opt) continue;
-      const R = RBY[t.type + variantFor(t.q, t.r, t.type, t.opt, t.seed, true)];
-      if (R && !can(R)) {
-        // je einmal: für Entdeckungen ferner Inseln und für seltene der erreichten
-        tipOnce(
-          reached(R.isle) ? 'lock-rare' : 'lock',
-          reached(R.isle)
-            ? 'Auf diesem Feld würde sich die Kachel in etwas Seltenes verwandeln. Das lernst du mit einer späteren Etappe der passenden Insel. Die Reisekarte zeigt, mit welcher.'
-            : 'Auf diesem Feld würde sich die Kachel verwandeln. Diese Verwandlung lernst du erst auf einer späteren Insel deiner Reise.'
-        );
-        break;
-      }
-    }
+  else if (['score', 'kinds', 'find', 'move', 'lands'].includes(goal[0])) {
+    // das Ziel selbst steht schon auf der Überfahrt und auf der Karte oben; der Tipp sagt nur, wie es gelingt, und wartet auf die Ankunft
+    const say = () =>
+      $('voyage').hidden ? mode === 'camp' && tipOnce('goal-' + goal[0], `So gelingt das Ziel: ${goalHow(goal)}`) : setTimeout(say, 400);
+    setTimeout(say, 600);
   }
-  if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
-    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
+}
+// Ziel erreicht? Nach jedem Zug und noch einmal, wenn am Ende die Gebiete dazugekommen sind
+function checkGoal() {
   if (mode !== 'camp' || !camp) return;
-  campMove = Math.max(campMove, score - before.score);
-  if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');
   const st = stageNow();
   if (!campHit && goalHave(st.goal) >= st.goal[2]) {
     campHit = true;
@@ -9470,6 +9608,22 @@ on('placed', ({ q, r, before }) => {
       celebrate('Neue Landschaft: Fluss', 'Ab der nächsten Insel im Beutel', 2600, 'Freigeschaltet', '≈');
     }
   }
+}
+// nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
+on('placed', ({ before }) => {
+  if (!demo && !tut) {
+    if (questsDone > before.questsDone)
+      tipOnce(
+        'quest',
+        'Die hellen Karten oben sind Aufträge. Jeder erfüllte bringt 30 Punkte und eine Kachel mehr. Tippe eine Karte an, um zu sehen, was sie verlangt.'
+      );
+  }
+  if (!demo && !tut && queue[0] && queue[0].type === 'fluss')
+    tipOnce('river', 'Neue Kachel: der Fluss. Er bringt Punkte neben Wasser und neben anderen Flüssen.');
+  if (mode !== 'camp' || !camp) return;
+  campMove = Math.max(campMove, score - before.score);
+  if (placed === 3) tipOnce('swap', 'Passt eine Kachel nicht? „Tauschen“ holt die nächste, der Pfeil oben nimmt einen Zug zurück.');
+  checkGoal();
   hud();
 });
 on('newGame', () => {
@@ -9480,6 +9634,11 @@ on('newGame', () => {
 
 /* ---------- Überfahrt: ein kurzer Moment zwischen Karte und Insel, der auf das nächste Ziel einstimmt. Dahinter baut sich die Insel schon auf. ---------- */
 let voyageT = 0;
+/* Der Lernpfad: Ankunft (legen, Zahlen, Verwandlung), Waldinsel (Ziel, Fahnen, Gebiete), danach nimmt jede Insel eine Hilfe weg oder gibt etwas dazu */
+const ISLE_RULE = {
+  wiese: 'Ab hier ohne Zahlen auf den Feldern. Was deine Kachel mag, steht unten bei ihr.',
+  feld: 'Ab hier ohne Fahnen. Den Weg zum Ziel findest du selbst.'
+};
 function voyage(type, i) {
   const box = $('voyage'),
     st = STAGES[type][i],
@@ -9494,6 +9653,10 @@ function voyage(type, i) {
   $('voyagePips').textContent = [0, 1, 2].map(k => (campDone(type, k) ? '●' : k === i ? '◉' : '○')).join(' ');
   $('voyageSky').textContent = `Etappe ${i + 1} · ${sky[0]} ${sky[1]}` + (S ? ` · ${S.note}` : ' · im Licht der Laternen');
   $('voyageGoal').textContent = 'Ziel: ' + goalText(st.goal);
+  // was sich ab dieser Insel am Spiel ändert, sagt immer die Überfahrt: je Insel höchstens eine Sache
+  const rule = first ? ISLE_RULE[type] : '';
+  $('voyageRule').hidden = !rule;
+  $('voyageRule').textContent = rule || '';
   // eine neue Insel stellt vor, was auf ihr entstehen kann
   const fresh = first ? REACTIONS.filter(R => R.isle === type && R.at === 'isle') : [];
   $('voyageNew').hidden = !fresh.length;
@@ -9524,7 +9687,7 @@ function voyage(type, i) {
     () => {
       startStage(type, i);
       ready = true;
-      voyageT = setTimeout(leave, fresh.length ? 6500 : 2600);
+      voyageT = setTimeout(leave, fresh.length || rule ? 7500 : 2600);
     },
     RM ? 0 : 420
   );
@@ -9886,7 +10049,7 @@ $('milesClose').addEventListener('click', () => {
   $('milesBox').hidden = true;
 });
 /* ---------- Anzeigen oben und der Ergebnisschirm ---------- */
-function renderEnd(record, animate, tripFrom) {
+function renderEnd(record, animate, tripFrom, count) {
   const ms = (cfg().medals || []).map((v, i) => [MEDAL_NAMES[i], v]),
     mi = ms.findIndex(m => score >= m[1]),
     medal = ms[mi],
@@ -9954,12 +10117,13 @@ function renderEnd(record, animate, tripFrom) {
   }
   /* Abschluss in drei Takten: erst gehört der Blick der Insel, dann steigt die Karte auf (Auszeichnung, Punkte),
      danach erzählen die Zeilen nacheinander von Etappe, Entdeckungen und Meilensteinen. Ein Tipp auf die Karte überspringt alles. */
-  const BEAT = 1.1,
+  const BEAT = Math.max(1.1, count || 0), // zählen Gebiete herein, wartet die Karte so lange
     dur = Math.min(1400, 500 + score * 1.2),
     rowsAt = BEAT + 0.45 + dur / 1000 + 0.25;
   renderActs(rowsAt);
   [...$('acts').children].forEach((row, k) => sfxStep(k, parseFloat(row.style.getPropertyValue('--d')) + 0.15));
   box.style.setProperty('--b', BEAT + 's');
+  tray.style.setProperty('--b', BEAT + 's');
   void box.offsetWidth;
   box.classList.add('anim');
   tray.classList.add('ending');
@@ -10001,13 +10165,14 @@ function hud() {
   const S = seasonAt(over ? placed - 1 : placed);
   const sc = $('score');
   const zen = mode === 'zen',
-    shown = zen ? tiles.length : score;
+    shown = zen ? tiles.length : tally === null ? score : tally;
   if (sc.textContent !== String(shown)) {
     sc.textContent = shown;
     sc.classList.remove('bump');
     void sc.offsetWidth;
     sc.classList.add('bump');
   }
+  renderPending();
   $('scoreLbl').textContent = zen ? 'Kacheln' : 'Punkte';
   $('left').textContent = zen ? '∞' : Math.max(0, remaining);
   dialP = zen ? [0.02, 0.38, 0.72, 1][zenDay] : Math.max(dialP, over ? 1 : placed / Math.max(1, placed + remaining));
@@ -10041,7 +10206,7 @@ function hud() {
         ? 'Frei bauen, ohne Wertung'
         : TYPES[queue[0].type].rule +
           (S && S.type === queue[0].type ? ' · jetzt doppelt' : '') +
-          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · +5 je Eisfläche' : '');
+          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '');
     $('curReact').hidden = !!queue[0].opt;
     $('curReact').textContent =
       '✦ neben ' +
@@ -10194,6 +10359,7 @@ on('placed', ({ before }) => {
 const PTS_KINDS = [
   { key: 'tile', name: 'Kacheln legen', color: '#6BA849' },
   { key: 'find', name: 'Verwandlungen', color: '#E9C46A' },
+  { key: 'area', name: 'Gebiete', color: '#8FC764' },
   { key: 'quest', name: 'Aufträge', color: '#F28C4B' },
   { key: 'gap', name: 'Lücken gefüllt', color: '#3FA0CE' },
   { key: 'meet', name: 'Begegnung', color: '#C2513E' },
@@ -10208,17 +10374,31 @@ const sheetEl = (tag, cls, text) => {
 function openScore() {
   if (demo || mode === 'zen') return;
   const C = cfg(),
+    land = areas().reverse(),
+    landSum = over ? 0 : land.reduce((n, a) => n + a.value, 0),
+    total = score + landSum,
     medals = (C.medals || []).map((v, i) => [MEDAL_NAMES[i], v]).reverse(), // Bronze zuerst
-    have = medals.filter(m => score >= m[1]).pop(),
-    next = medals.find(m => score < m[1]),
+    have = medals.filter(m => total >= m[1]).pop(),
+    next = medals.find(m => total < m[1]),
     best = stats.bestBy[mode] || 0;
   $('scoreKicker').textContent = `Insel ${islandName()} · ${C.name}`;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
   $('scoreSeal').hidden = !have;
-  $('scoreTitle').textContent = `${score} Punkte`;
+  $('scoreTitle').textContent = landSum ? `${score} + ${landSum} Punkte` : `${score} Punkte`;
+  $('areaHead').textContent = over ? 'Deine Gebiete' : 'Gebiete am Ende';
+  $('areaRule').textContent = AREA_RULE;
+  $('areaRows').replaceChildren(
+    ...land.slice(0, 5).map(a => {
+      const row = sheetEl('div', 'ptsRow area'),
+        dot = sheetEl('i', 'hexDot');
+      dot.style.background = TYPES[a.type].dot;
+      row.append(dot, sheetEl('span', '', `${TYPES[a.type].name}: ${areaCalc(a)}`), sheetEl('b', '', '+' + a.value));
+      return row;
+    })
+  );
   $('scoreNote').textContent = next
-    ? `Noch ${next[1] - score} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
+    ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
     : medals.length
       ? 'Die höchste Auszeichnung ist erreicht.'
       : '';
@@ -10235,7 +10415,7 @@ function openScore() {
   );
   $('ptsBar').setAttribute('aria-label', plus.map(K => `${K.name} ${pts[K.key]}`).join(', ') || 'Noch keine Punkte');
   $('ptsRows').replaceChildren(
-    ...PTS_KINDS.filter(K => pts[K.key] !== 0 || K.key === 'tile' || K.key === 'quest').map(K => {
+    ...PTS_KINDS.filter(K => (pts[K.key] || 0) !== 0 || K.key === 'tile' || K.key === 'quest').map(K => {
       const row = sheetEl('div', 'ptsRow'),
         dot = sheetEl('i', 'hexDot');
       dot.style.background = K.color;
@@ -10251,7 +10431,7 @@ function openScore() {
   $('medalHead').hidden = $('medalRow').hidden = !medals.length;
   $('medalRow').replaceChildren(
     ...medals.map(m => {
-      const box = sheetEl('div', 'medalBox' + (score >= m[1] ? ' on' : '')),
+      const box = sheetEl('div', 'medalBox' + (total >= m[1] ? ' on' : '')),
         seal = sheetEl('span', 'sheetSeal small ' + m[0].toLowerCase(), m[0][0]);
       box.append(seal, sheetEl('b', '', m[0]), sheetEl('small', '', 'ab ' + m[1]));
       return box;
@@ -11365,6 +11545,7 @@ $('qiClose').addEventListener('click', () => {
 /* ---------- Einstellungen ---------- */
 const openSettings = () => {
   menu.hidden = true;
+  applySettings(); // der Schalter für die Zahlen hängt auch von der Insel ab
   $('settings').hidden = false;
 };
 $('introSettings').addEventListener('click', openSettings);
@@ -11384,7 +11565,7 @@ for (const [id, k] of [
   ['setFps', 'fps']
 ])
   $(id).addEventListener('click', () => {
-    settings[k] = !settings[k];
+    settings[k] = k === 'numbers' ? !numsOn() : !settings[k];
     applySettings();
     if (k === 'music' && settings.music) startMusic();
     if (k === 'numbers' && tiles.length) refreshFrontier();
@@ -12106,7 +12287,6 @@ function applySettings() {
   if (settings.music) {
     if (ac) startMusic();
   } else stopMusic();
-  document.body.classList.toggle('no-numbers', !settings.numbers);
   document.body.classList.toggle('tilt', !!settings.tilt);
   document.body.classList.toggle('big', !!settings.big);
   if (!demo && !over) controls.autoRotate = settings.spin && !RM;
@@ -12132,7 +12312,7 @@ function applySettings() {
     ['setCap', 'cap30'],
     ['setFps', 'fps']
   ])
-    $(id).setAttribute('aria-checked', String(!!settings[k]));
+    $(id).setAttribute('aria-checked', String(k === 'numbers' ? numsOn() : !!settings[k]));
   for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min']) $('q-' + q).setAttribute('aria-pressed', String(settings.quality === q));
   try {
     localStorage.setItem('diorama-settings', JSON.stringify(settings));
@@ -12170,10 +12350,10 @@ function layoutView() {
     isle.room = 1;
     if (tiles.length) measure();
   }
-  if (photo || document.body.classList.contains('calm')) {
+  if (photo || tally !== null || document.body.classList.contains('calm')) {
     camera.clearViewOffset();
     return;
-  } // im Fotomodus, beim Zuschauen und im Zeitraffer sitzt die Insel in der Bildmitte
+  } // im Fotomodus, beim Auszählen der Gebiete, beim Zuschauen und im Zeitraffer sitzt die Insel in der Bildmitte
   const r = tr.getBoundingClientRect ? tr.getBoundingClientRect() : null;
   if (demo) {
     /* Intro: Schriftzug oben, Knöpfe unten, die Insel schwebt frei dazwischen; im flachen Querformat steht beides links */
@@ -12216,6 +12396,33 @@ function layoutView() {
     if (de && de.style) de.style.setProperty('--tray-h', Math.max(0, Math.round(h - bottom)) + 'px'); // so hoch steht die Ablage: Erfolgsmeldungen setzen darüber auf
   }
 }
+/* Anordnung weich wechseln statt zu springen: der Versatz gleitet vom alten zum neuen Wert */
+let glideT = 0;
+function glideView() {
+  const off = () => (camera.view && camera.view.enabled ? [camera.view.offsetX, camera.view.offsetY] : [0, 0]),
+    a = off();
+  clearInterval(glideT);
+  layoutView();
+  const b = off(),
+    t0 = performance.now();
+  if (RM || (a[0] === b[0] && a[1] === b[1])) return;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 650),
+      e = k * k * (3 - 2 * k);
+    camera.setViewOffset(
+      canvas.clientWidth,
+      canvas.clientHeight,
+      a[0] + (b[0] - a[0]) * e,
+      a[1] + (b[1] - a[1]) * e,
+      canvas.clientWidth,
+      canvas.clientHeight
+    );
+    wake();
+    if (k >= 1) clearInterval(glideT);
+  };
+  glideT = setInterval(step, 16);
+  step();
+}
 /* Home-Screen-App auf iPhone und iPad: die Wurzel bekommt volle Bildschirmhöhe (siehe Stilregel html.alone), danach neu vermessen */
 if (navigator.standalone === true) {
   document.documentElement.classList.add('alone');
@@ -12248,6 +12455,9 @@ let T = 0,
   lastSel = null,
   fc2 = 0;
 const soft = { x: 0, z: 0, r: 1.6 };
+function wake() {
+  woke = true;
+}
 let woke = true,
   lastActive = 0,
   owed = 0; // Zeit der Bilder, die nicht gezeichnet wurden
@@ -12301,7 +12511,7 @@ function frame() {
     }
     const pending = a.lapse !== undefined && now < a.t0, // Zeitraffer: die Kachel ist noch nicht an der Reihe
       k = Math.max(0, Math.min(1, (now - a.t0) / 0.62)),
-      dy = pending ? 500 : (a.h || 1.7) * (1 - bounce(k));
+      dy = pending ? 500 : a.hop ? a.h * Math.sin(Math.PI * k) : (a.h || 1.7) * (1 - bounce(k)); // hop: ein kleiner Sprung beim Auszählen der Gebiete
     if (a.lapse !== undefined && !pending && !a.shown) lapseShow(a);
     a.g.position.y = dy;
     a.wg.position.y = dy;
@@ -12312,6 +12522,7 @@ function frame() {
       rg.p.touch(rg.s, rg.s + rg.base.length / 16);
     }
     a.done = k >= 1;
+    if (a.done) a.hop = false;
   }
   if (anims.length) anims = anims.filter(a => !a.done);
   stepMovers(T);
@@ -12843,7 +13054,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '4473ec2a';
+const VERSION = '64b61cfa';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

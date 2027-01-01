@@ -26,6 +26,7 @@ for (const m of ['short', 'tight', 'free', 'seasons', 'storm'])
           place(c2.q, c2.r);
         }
       }
+      if (pts.area !== areaSum()) throw new Error('areas not counted once: ' + pts.area + ' / ' + areaSum());
       if (m === 'tight' && (tiles.length !== 37 || tiles.some(t => hexDist(t.q, t.r) > 3)))
         throw new Error('tight shape broken ' + tiles.length);
       out.push({ placed, score, q: questsDone, capped: guard >= 300 });

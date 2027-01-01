@@ -30,10 +30,10 @@ function layoutView() {
     isle.room = 1;
     if (tiles.length) measure();
   }
-  if (photo || document.body.classList.contains('calm')) {
+  if (photo || tally !== null || document.body.classList.contains('calm')) {
     camera.clearViewOffset();
     return;
-  } // im Fotomodus, beim Zuschauen und im Zeitraffer sitzt die Insel in der Bildmitte
+  } // im Fotomodus, beim Auszählen der Gebiete, beim Zuschauen und im Zeitraffer sitzt die Insel in der Bildmitte
   const r = tr.getBoundingClientRect ? tr.getBoundingClientRect() : null;
   if (demo) {
     /* Intro: Schriftzug oben, Knöpfe unten, die Insel schwebt frei dazwischen; im flachen Querformat steht beides links */
@@ -75,6 +75,33 @@ function layoutView() {
     const de = document.documentElement;
     if (de && de.style) de.style.setProperty('--tray-h', Math.max(0, Math.round(h - bottom)) + 'px'); // so hoch steht die Ablage: Erfolgsmeldungen setzen darüber auf
   }
+}
+/* Anordnung weich wechseln statt zu springen: der Versatz gleitet vom alten zum neuen Wert */
+let glideT = 0;
+function glideView() {
+  const off = () => (camera.view && camera.view.enabled ? [camera.view.offsetX, camera.view.offsetY] : [0, 0]),
+    a = off();
+  clearInterval(glideT);
+  layoutView();
+  const b = off(),
+    t0 = performance.now();
+  if (RM || (a[0] === b[0] && a[1] === b[1])) return;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 650),
+      e = k * k * (3 - 2 * k);
+    camera.setViewOffset(
+      canvas.clientWidth,
+      canvas.clientHeight,
+      a[0] + (b[0] - a[0]) * e,
+      a[1] + (b[1] - a[1]) * e,
+      canvas.clientWidth,
+      canvas.clientHeight
+    );
+    wake();
+    if (k >= 1) clearInterval(glideT);
+  };
+  glideT = setInterval(step, 16);
+  step();
 }
 /* Home-Screen-App auf iPhone und iPad: die Wurzel bekommt volle Bildschirmhöhe (siehe Stilregel html.alone), danach neu vermessen */
 if (navigator.standalone === true) {

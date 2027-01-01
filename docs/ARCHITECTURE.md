@@ -311,3 +311,24 @@ the right header height, close mark and footer from the generic `.settings` rule
 completion opens it; one rare reaction per island is kept for the last stage. `can()` in `journey/campaign.js` is the only gate, and what
 a player has already found always stays open. A finished stage collects what it opened in `campOpened`; `showOpened()` shows those tiles
 with picture and recipe before the result card lets the player move on, and the crossing to a new island introduces its `'isle'` ones.
+
+## Areas and the learning path
+
+`areas()` in `game/scoring.js` is the second half of the score: every connected area of three or more tiles is worth
+`tiles × different transformations in it × AREA_PTS` once the island is finished. Placement points alone made the highest number the best
+move almost every time; areas reward planning a large area with varied neighbours. `finish()` adds them, `runTally()` in
+`ui/area-count.js` counts them in one by one before the result card rises (any tap skips it). `place()` calls `finish()` only after the
+`placed` handlers, so a goal reached with the last tile is known to the result card. Score goals include the pending areas while playing.
+
+Help is taken away and features are added one at a time:
+
+| Island   | New                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------- |
+| Arrival  | placing, numbers on the cells, first transformation, guided tour                         |
+| Forest 1 | goal and flags                                                                           |
+| Forest 2 | pending area points below the score (`areasShown()`), explained once by the `areas` tour |
+| Meadow   | no more numbers (`numsOn()`; the setting overrides it everywhere)                        |
+| Field    | no more flags                                                                            |
+
+Rule changes are announced by the crossing (`ISLE_RULE`), new transformations by the unlock card, everything on screen by a tour step.
+Tips (`tipOnce`) only say how something works that is visible right now, at most two per island. Do not repeat the same news in two places.

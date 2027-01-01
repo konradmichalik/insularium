@@ -13,6 +13,9 @@ let T = 0,
   lastSel = null,
   fc2 = 0;
 const soft = { x: 0, z: 0, r: 1.6 };
+function wake() {
+  woke = true;
+}
 let woke = true,
   lastActive = 0,
   owed = 0; // Zeit der Bilder, die nicht gezeichnet wurden
@@ -66,7 +69,7 @@ function frame() {
     }
     const pending = a.lapse !== undefined && now < a.t0, // Zeitraffer: die Kachel ist noch nicht an der Reihe
       k = Math.max(0, Math.min(1, (now - a.t0) / 0.62)),
-      dy = pending ? 500 : (a.h || 1.7) * (1 - bounce(k));
+      dy = pending ? 500 : a.hop ? a.h * Math.sin(Math.PI * k) : (a.h || 1.7) * (1 - bounce(k)); // hop: ein kleiner Sprung beim Auszählen der Gebiete
     if (a.lapse !== undefined && !pending && !a.shown) lapseShow(a);
     a.g.position.y = dy;
     a.wg.position.y = dy;
@@ -77,6 +80,7 @@ function frame() {
       rg.p.touch(rg.s, rg.s + rg.base.length / 16);
     }
     a.done = k >= 1;
+    if (a.done) a.hop = false;
   }
   if (anims.length) anims = anims.filter(a => !a.done);
   stepMovers(T);

@@ -1,5 +1,5 @@
 /* ---------- Anzeigen oben und der Ergebnisschirm ---------- */
-function renderEnd(record, animate, tripFrom) {
+function renderEnd(record, animate, tripFrom, count) {
   const ms = (cfg().medals || []).map((v, i) => [MEDAL_NAMES[i], v]),
     mi = ms.findIndex(m => score >= m[1]),
     medal = ms[mi],
@@ -67,12 +67,13 @@ function renderEnd(record, animate, tripFrom) {
   }
   /* Abschluss in drei Takten: erst gehört der Blick der Insel, dann steigt die Karte auf (Auszeichnung, Punkte),
      danach erzählen die Zeilen nacheinander von Etappe, Entdeckungen und Meilensteinen. Ein Tipp auf die Karte überspringt alles. */
-  const BEAT = 1.1,
+  const BEAT = Math.max(1.1, count || 0), // zählen Gebiete herein, wartet die Karte so lange
     dur = Math.min(1400, 500 + score * 1.2),
     rowsAt = BEAT + 0.45 + dur / 1000 + 0.25;
   renderActs(rowsAt);
   [...$('acts').children].forEach((row, k) => sfxStep(k, parseFloat(row.style.getPropertyValue('--d')) + 0.15));
   box.style.setProperty('--b', BEAT + 's');
+  tray.style.setProperty('--b', BEAT + 's');
   void box.offsetWidth;
   box.classList.add('anim');
   tray.classList.add('ending');
@@ -114,13 +115,14 @@ function hud() {
   const S = seasonAt(over ? placed - 1 : placed);
   const sc = $('score');
   const zen = mode === 'zen',
-    shown = zen ? tiles.length : score;
+    shown = zen ? tiles.length : tally === null ? score : tally;
   if (sc.textContent !== String(shown)) {
     sc.textContent = shown;
     sc.classList.remove('bump');
     void sc.offsetWidth;
     sc.classList.add('bump');
   }
+  renderPending();
   $('scoreLbl').textContent = zen ? 'Kacheln' : 'Punkte';
   $('left').textContent = zen ? '∞' : Math.max(0, remaining);
   dialP = zen ? [0.02, 0.38, 0.72, 1][zenDay] : Math.max(dialP, over ? 1 : placed / Math.max(1, placed + remaining));
@@ -154,7 +156,7 @@ function hud() {
         ? 'Frei bauen, ohne Wertung'
         : TYPES[queue[0].type].rule +
           (S && S.type === queue[0].type ? ' · jetzt doppelt' : '') +
-          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · +5 je Eisfläche' : '');
+          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '');
     $('curReact').hidden = !!queue[0].opt;
     $('curReact').textContent =
       '✦ neben ' +

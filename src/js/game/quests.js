@@ -20,7 +20,7 @@ function showQuest(qu) {
     text = `Lege ${qu.n} ${N}-Kacheln. Wohin, ist egal, sie müssen sich nicht berühren. Gezählt wird ab dem Moment, in dem der Auftrag erschienen ist.`;
     prog = `Bisher ${Math.min(qu.p, qu.n)} von ${qu.n}.`;
   } else if (qu.kind === 'score')
-    text = `Lege eine Kachel auf ein Feld, auf dem mindestens +${qu.n} steht. Die Zahl auf jedem freien Feld zeigt, wie viele Punkte die Kachel in deiner Hand dort bringt. Viele gleiche Nachbarn bringen am meisten.`;
+    text = `Lege eine Kachel, die mit ihren Nachbarn mindestens +${qu.n} bringt. Wie viel sie je Nachbar bringt, steht unten bei der Kachel. Viele passende Nachbarn bringen am meisten.`;
   else if (qu.kind === 'turn')
     text =
       'Manche Kacheln verändern sich neben einer bestimmten Landschaft: Ein Wald neben einem Dorf wird zum Beispiel zur Lichtung. Lege eine Kachel so, dass das passiert, bei ihr selbst oder bei einer Nachbarin. Welche Nachbarn deine Kachel verwandeln, steht unten in der Ablage hinter dem ✦. Hier zeigt kein Stern das passende Feld, das findest du selbst.';

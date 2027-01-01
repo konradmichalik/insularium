@@ -64,7 +64,6 @@
   background: var(--ink);
   color: var(--sun);
 }
-.no-numbers .gain,
 .intro-on #labels {
   display: none;
 }

@@ -72,6 +72,7 @@
     "js/game/scoring.js",
     "js/game/frontier.js",
     "js/ui/feedback.js",
+    "js/ui/area-count.js",
     "js/game/flow.js",
     "js/game/storm.js",
     "js/game/encounter.js",

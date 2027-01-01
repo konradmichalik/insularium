@@ -114,17 +114,6 @@ function discover(id, delay) {
   stats.found[id] = 1;
   saveStats();
   gameFinds.push(id);
-  if (RBY[id].rare)
-    setTimeout(
-      () =>
-        tipOnce(
-          RBY[id].special ? 'special' : 'rare',
-          RBY[id].special
-            ? 'Das war eine besondere Entdeckung: Sie gelingt nur in einer bestimmten Jahreszeit oder bei Nacht.'
-            : 'Das war eine seltene Entdeckung: Dafür müssen mehrere passende Nachbarn zugleich anliegen.'
-        ),
-      delay + 2500
-    );
   if (!RBY[id].rare) return; // einfache Entdeckungen nennt schon die Kachel selbst; die Karte oben bleibt Seltenem und Besonderem
   celebrate(
     RBY[id].name,

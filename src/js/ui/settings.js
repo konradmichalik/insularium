@@ -1,6 +1,7 @@
 /* ---------- Einstellungen ---------- */
 const openSettings = () => {
   menu.hidden = true;
+  applySettings(); // der Schalter für die Zahlen hängt auch von der Insel ab
   $('settings').hidden = false;
 };
 $('introSettings').addEventListener('click', openSettings);
@@ -20,7 +21,7 @@ for (const [id, k] of [
   ['setFps', 'fps']
 ])
   $(id).addEventListener('click', () => {
-    settings[k] = !settings[k];
+    settings[k] = k === 'numbers' ? !numsOn() : !settings[k];
     applySettings();
     if (k === 'music' && settings.music) startMusic();
     if (k === 'numbers' && tiles.length) refreshFrontier();
