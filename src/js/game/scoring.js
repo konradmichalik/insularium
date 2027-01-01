@@ -1,7 +1,7 @@
 /* ---------- Punkte eines Zuges ---------- */
 // eine Etappe der Reise spielt ganz in einer Jahreszeit
 function gain(q, r, type) {
-  let g = baseGain(q, r, type);
+  let g = baseGain(q, r, type) + ruleGain(q, r, type);
   const S = seasonAt(placed);
   if (S) {
     if (type === S.type) g *= 2;
@@ -42,7 +42,8 @@ const AREA_MIN = 3,
   AREA_PTS = 10;
 function areas() {
   const seen = new Set(),
-    out = [];
+    out = [],
+    R = isleRule();
   for (const [k, t] of map) {
     if (seen.has(k)) continue;
     const own = new Set();
@@ -51,8 +52,9 @@ function areas() {
       kinds = new Set();
     for (const id of own) seen.add(id);
     for (const m of list) if (!m.opt && RBY[m.type + m.v]) kinds.add(m.type + m.v);
-    if (list.length >= AREA_MIN && kinds.size)
-      out.push({ type: t.type, list, n: list.length, kinds: [...kinds], value: list.length * kinds.size * AREA_PTS });
+    if (list.length < AREA_MIN || !kinds.size) continue;
+    const times = R && R.twice && R.twice(list.length) ? 2 : 1; // die Inselregel kann Gebiete doppelt zählen lassen
+    out.push({ type: t.type, list, n: list.length, kinds: [...kinds], times, value: list.length * kinds.size * AREA_PTS * times });
   }
   return out.sort((a, b) => a.value - b.value);
 }

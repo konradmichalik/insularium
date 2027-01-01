@@ -332,5 +332,9 @@ Help is taken away and features are added one at a time:
 | Meadow   | no more numbers (`numsOn()`; the setting overrides it everywhere)                        |
 | Field    | no more flags                                                                            |
 
+The free island has its own rule each time (`ISLE_RULES` in `game/rule.js`), from the end of the forest island on. It follows from
+`runBase` and never repeats twice in a row. A `pair` rule adds points when two landscapes touch, whichever is placed; a `twice` rule doubles
+areas by size. `isleRule()` is the only gate. Check a new rule with simulated games: it should be worth about as much as the others.
+
 Rule changes are announced by the crossing (`ISLE_RULE`), new transformations by the unlock card, everything on screen by a tour step.
 Tips (`tipOnce`) only say how something works that is visible right now, at most two per island. Do not repeat the same news in two places.

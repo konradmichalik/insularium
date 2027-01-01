@@ -41,7 +41,11 @@ function newGame(m, fixedBase) {
   mode = MODES[m] ? m : 'free';
   zenDay = 0;
   zenType = 'wald';
-  const base = fixedBase !== undefined ? fixedBase : mode === 'daily' ? todayNumber() : Math.floor(Math.random() * 2 ** 31);
+  let base = fixedBase !== undefined ? fixedBase : mode === 'daily' ? todayNumber() : Math.floor(Math.random() * 2 ** 31);
+  if (mode === 'free' && fixedBase === undefined) {
+    while (isleRuleOf(base).key === stats.lastRule) base++; // nie zweimal hintereinander dieselbe Inselregel
+    stats.lastRule = isleRuleOf(base).key;
+  }
   runBase = base;
   tileSt.s = Math.imul(base, 2654435761) | 0;
   questSt.s = Math.imul(base ^ 0x9e3779b9, 40503) | 0;
@@ -74,11 +78,12 @@ function newGame(m, fixedBase) {
   refreshFrontier();
   hud();
   showPreview(queue[0]);
-  // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige
+  // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige, die freie Insel nach der Ankunft von selbst
   if (!stats.hinted || typeof stats.hinted !== 'object') stats.hinted = {};
   $('hint').textContent = cfg().hint || HINT;
-  $('hint').hidden = demo || mode === 'camp' || !!stats.hinted[mode];
+  $('hint').hidden = demo || mode === 'camp' || (mode === 'free' && arrived()) || !!stats.hinted[mode];
   if (!demo && mode !== 'camp') stats.hinted[mode] = 1;
+  if (isleRule()) setTimeout(() => isleRule() && tipOnce('isleRule', 'Jede freie Insel hat ihre eigene Regel. Sie steht oben.'), 1200);
 }
 function place(q, r) {
   const before = { placed, score, questsDone };

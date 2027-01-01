@@ -5504,11 +5504,11 @@ const DIRS = [
 const MODES = {
   free: {
     name: 'Freie Insel',
-    info: 'Eine Insel ohne Vorgabe: so viele Punkte wie möglich, jeder Auftrag bringt eine Kachel mehr',
+    info: 'So viele Punkte wie möglich, nach der Waldinsel jedes Mal mit einer anderen Inselregel',
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [1400, 1000, 650]
+    medals: [1600, 1150, 750]
   },
   daily: {
     need: 1,
@@ -5713,6 +5713,29 @@ function dailyRule(day) {
   return rule;
 }
 const todayNumber = () => parseInt(today().replace(/-/g, ''), 10);
+/* Inselregel der freien Insel: eine je Partie, damit sich die Inseln unterschiedlich spielen. Entweder mögen sich zwei Landschaften,
+   die sonst nichts voneinander haben (pair: gilt, egal welche von beiden gelegt wird), oder die Gebiete zählen am Ende anders (twice).
+   Es gibt sie, sobald Gebiete bekannt sind, also nach der Waldinsel der Reise. */
+const ISLE_RULES = [
+  { key: 'hafen', pair: ['dorf', 'wasser'], pts: 10 },
+  { key: 'alm', pair: ['wiese', 'berg'], pts: 15 },
+  { key: 'graben', pair: ['feld', 'wasser'], pts: 10 },
+  { key: 'waldrand', pair: ['wald', 'wiese'], pts: 10 },
+  { key: 'bergwald', pair: ['berg', 'wald'], pts: 10 },
+  { key: 'waldsee', pair: ['wasser', 'wald'], pts: 10 },
+  { key: 'klein', text: 'Gebiete bis 5 Kacheln zählen doppelt', twice: n => n <= 5 },
+  { key: 'weit', text: 'Gebiete ab 10 Kacheln zählen doppelt', twice: n => n >= 10 }
+];
+for (const R of ISLE_RULES) if (R.pair) R.text = `${TYPES[R.pair[0]].name} neben ${TYPES[R.pair[1]].name}: +${R.pts}`;
+const isleRuleOf = base => ISLE_RULES[(Math.imul(base ^ 0x2545f491, 2654435761) >>> 9) % ISLE_RULES.length];
+const isleRule = () => (mode === 'free' && !demo && !tutGame && campDone('wald', 2) ? isleRuleOf(runBase) : null);
+// was die Inselregel einer Kachel an einem Platz bringt
+function ruleGain(q, r, type) {
+  const R = isleRule();
+  if (!R || !R.pair || !R.pair.includes(type)) return 0;
+  const other = R.pair[R.pair[0] === type ? 1 : 0];
+  return R.pts * neighbours(q, r).filter(n => n.type === other).length;
+}
 const campRules = new Map();
 function gameRule() {
   if (mode === 'camp' && camp) {
@@ -6359,7 +6382,7 @@ function stepLook(dt) {
 /* ---------- Punkte eines Zuges ---------- */
 // eine Etappe der Reise spielt ganz in einer Jahreszeit
 function gain(q, r, type) {
-  let g = baseGain(q, r, type);
+  let g = baseGain(q, r, type) + ruleGain(q, r, type);
   const S = seasonAt(placed);
   if (S) {
     if (type === S.type) g *= 2;
@@ -6400,7 +6423,8 @@ const AREA_MIN = 3,
   AREA_PTS = 10;
 function areas() {
   const seen = new Set(),
-    out = [];
+    out = [],
+    R = isleRule();
   for (const [k, t] of map) {
     if (seen.has(k)) continue;
     const own = new Set();
@@ -6409,8 +6433,9 @@ function areas() {
       kinds = new Set();
     for (const id of own) seen.add(id);
     for (const m of list) if (!m.opt && RBY[m.type + m.v]) kinds.add(m.type + m.v);
-    if (list.length >= AREA_MIN && kinds.size)
-      out.push({ type: t.type, list, n: list.length, kinds: [...kinds], value: list.length * kinds.size * AREA_PTS });
+    if (list.length < AREA_MIN || !kinds.size) continue;
+    const times = R && R.twice && R.twice(list.length) ? 2 : 1; // die Inselregel kann Gebiete doppelt zählen lassen
+    out.push({ type: t.type, list, n: list.length, kinds: [...kinds], times, value: list.length * kinds.size * AREA_PTS * times });
   }
   return out.sort((a, b) => a.value - b.value);
 }
@@ -6771,7 +6796,8 @@ function popup(x, y, z, text, big, delay, cls, sub) {
    Die Regel steht an einer Stelle (AREA_RULE), damit Rundgang, Punkteübersicht und Hilfe dasselbe sagen. */
 const AREA_RULE = `Gleiche Kacheln aneinander bilden ein Gebiet. Am Ende bringt jede Kachel eines Gebiets ${AREA_PTS} Punkte für jede verschiedene Verwandlung darin.`;
 const areaName = a => TYPES[a.type].name + '-Gebiet';
-const areaCalc = a => `${a.n} Kacheln × ${a.kinds.length} ${a.kinds.length === 1 ? 'Verwandlung' : 'Verwandlungen'}`;
+const areaCalc = a =>
+  `${a.n} Kacheln × ${a.kinds.length} ${a.kinds.length === 1 ? 'Verwandlung' : 'Verwandlungen'}${a.times > 1 ? ', doppelt' : ''}`;
 const areaMid = a => {
   const ps = a.list.map(t => pos(t.q, t.r));
   return [0, 1].map(i => ps.reduce((n, p) => n + p[i], 0) / ps.length);
@@ -6920,7 +6946,11 @@ function newGame(m, fixedBase) {
   mode = MODES[m] ? m : 'free';
   zenDay = 0;
   zenType = 'wald';
-  const base = fixedBase !== undefined ? fixedBase : mode === 'daily' ? todayNumber() : Math.floor(Math.random() * 2 ** 31);
+  let base = fixedBase !== undefined ? fixedBase : mode === 'daily' ? todayNumber() : Math.floor(Math.random() * 2 ** 31);
+  if (mode === 'free' && fixedBase === undefined) {
+    while (isleRuleOf(base).key === stats.lastRule) base++; // nie zweimal hintereinander dieselbe Inselregel
+    stats.lastRule = isleRuleOf(base).key;
+  }
   runBase = base;
   tileSt.s = Math.imul(base, 2654435761) | 0;
   questSt.s = Math.imul(base ^ 0x9e3779b9, 40503) | 0;
@@ -6953,11 +6983,12 @@ function newGame(m, fixedBase) {
   refreshFrontier();
   hud();
   showPreview(queue[0]);
-  // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige
+  // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige, die freie Insel nach der Ankunft von selbst
   if (!stats.hinted || typeof stats.hinted !== 'object') stats.hinted = {};
   $('hint').textContent = cfg().hint || HINT;
-  $('hint').hidden = demo || mode === 'camp' || !!stats.hinted[mode];
+  $('hint').hidden = demo || mode === 'camp' || (mode === 'free' && arrived()) || !!stats.hinted[mode];
   if (!demo && mode !== 'camp') stats.hinted[mode] = 1;
+  if (isleRule()) setTimeout(() => isleRule() && tipOnce('isleRule', 'Jede freie Insel hat ihre eigene Regel. Sie steht oben.'), 1200);
 }
 function place(q, r) {
   const before = { placed, score, questsDone };
@@ -10245,6 +10276,7 @@ function hud() {
   $('play').hidden = over;
   $('done').hidden = !over;
   if (over) $('hint').hidden = true;
+  const own = isleRule();
   if (queue[0]) {
     $('curName').textContent = TYPES[queue[0].type].name;
     $('curRule').textContent =
@@ -10252,7 +10284,10 @@ function hud() {
         ? 'Frei bauen, ohne Wertung'
         : TYPES[queue[0].type].rule +
           (S && S.type === queue[0].type ? ' · jetzt doppelt' : '') +
-          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '');
+          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '') +
+          (own && own.pair && own.pair.includes(queue[0].type)
+            ? ` · Regel: +${own.pts} je ${TYPES[own.pair[own.pair[0] === queue[0].type ? 1 : 0]].name}`
+            : '');
     $('curReact').hidden = !!queue[0].opt;
     $('curReact').textContent =
       '✦ neben ' +
@@ -10318,8 +10353,28 @@ function hud() {
     );
     tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
   }
+  if (own) {
+    // dieselbe Karte wie das Ziel einer Etappe, nur ohne Stand und Balken
+    const body = document.createElement('span');
+    body.className = 'goalBody';
+    body.append(
+      Object.assign(document.createElement('small'), { textContent: 'Inselregel' }),
+      Object.assign(document.createElement('b'), { textContent: own.text })
+    );
+    tag.className = 'tag goal rule';
+    tag.title = 'Inselregel erklären';
+    tag.replaceChildren(Object.assign(document.createElement('span'), { className: 'goalIco', textContent: '◆' }), body);
+  }
   const rule = gameRule();
-  tag.addEventListener('click', () =>
+  tag.addEventListener('click', () => {
+    if (own)
+      return showInfo(
+        'Inselregel',
+        own.pair
+          ? `${own.text} für jede passende Nachbarin, egal welche der beiden Kacheln du legst.`
+          : `${own.text}, wenn am Ende gezählt wird.`,
+        'Die nächste freie Insel hat eine andere Regel.'
+      );
     showInfo(
       cfg().name,
       mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + HINT,
@@ -10333,10 +10388,10 @@ function hud() {
         : S
           ? `Jetzt ist ${S.name}: ${S.note}. Noch ${SLEN - (placed % SLEN)} ${SLEN - (placed % SLEN) === 1 ? 'Kachel' : 'Kacheln'} bis zur nächsten Jahreszeit.`
           : ''
-    )
-  );
+    );
+  });
   $('quests').replaceChildren(
-    ...(mode !== 'free' && !over && !demo ? [tag] : []),
+    ...((mode !== 'free' || own) && !over && !demo ? [tag] : []),
     ...(over
       ? []
       : quests.map((qu, qi) => {
@@ -13100,7 +13155,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = '7c4075de';
+const VERSION = 'a70bf5b1';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

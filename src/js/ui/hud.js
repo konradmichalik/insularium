@@ -149,6 +149,7 @@ function hud() {
   $('play').hidden = over;
   $('done').hidden = !over;
   if (over) $('hint').hidden = true;
+  const own = isleRule();
   if (queue[0]) {
     $('curName').textContent = TYPES[queue[0].type].name;
     $('curRule').textContent =
@@ -156,7 +157,10 @@ function hud() {
         ? 'Frei bauen, ohne Wertung'
         : TYPES[queue[0].type].rule +
           (S && S.type === queue[0].type ? ' · jetzt doppelt' : '') +
-          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '');
+          (S && S.key === 'winter' && queue[0].type !== 'wasser' ? ' · Eis +5' : '') +
+          (own && own.pair && own.pair.includes(queue[0].type)
+            ? ` · Regel: +${own.pts} je ${TYPES[own.pair[own.pair[0] === queue[0].type ? 1 : 0]].name}`
+            : '');
     $('curReact').hidden = !!queue[0].opt;
     $('curReact').textContent =
       '✦ neben ' +
@@ -222,8 +226,28 @@ function hud() {
     );
     tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
   }
+  if (own) {
+    // dieselbe Karte wie das Ziel einer Etappe, nur ohne Stand und Balken
+    const body = document.createElement('span');
+    body.className = 'goalBody';
+    body.append(
+      Object.assign(document.createElement('small'), { textContent: 'Inselregel' }),
+      Object.assign(document.createElement('b'), { textContent: own.text })
+    );
+    tag.className = 'tag goal rule';
+    tag.title = 'Inselregel erklären';
+    tag.replaceChildren(Object.assign(document.createElement('span'), { className: 'goalIco', textContent: '◆' }), body);
+  }
   const rule = gameRule();
-  tag.addEventListener('click', () =>
+  tag.addEventListener('click', () => {
+    if (own)
+      return showInfo(
+        'Inselregel',
+        own.pair
+          ? `${own.text} für jede passende Nachbarin, egal welche der beiden Kacheln du legst.`
+          : `${own.text}, wenn am Ende gezählt wird.`,
+        'Die nächste freie Insel hat eine andere Regel.'
+      );
     showInfo(
       cfg().name,
       mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + HINT,
@@ -237,10 +261,10 @@ function hud() {
         : S
           ? `Jetzt ist ${S.name}: ${S.note}. Noch ${SLEN - (placed % SLEN)} ${SLEN - (placed % SLEN) === 1 ? 'Kachel' : 'Kacheln'} bis zur nächsten Jahreszeit.`
           : ''
-    )
-  );
+    );
+  });
   $('quests').replaceChildren(
-    ...(mode !== 'free' && !over && !demo ? [tag] : []),
+    ...((mode !== 'free' || own) && !over && !demo ? [tag] : []),
     ...(over
       ? []
       : quests.map((qu, qi) => {

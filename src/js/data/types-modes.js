@@ -31,11 +31,11 @@ const DIRS = [
 const MODES = {
   free: {
     name: 'Freie Insel',
-    info: 'Eine Insel ohne Vorgabe: so viele Punkte wie möglich, jeder Auftrag bringt eine Kachel mehr',
+    info: 'So viele Punkte wie möglich, nach der Waldinsel jedes Mal mit einer anderen Inselregel',
     deck: 26,
     quests: 3,
     bonus: true,
-    medals: [1400, 1000, 650]
+    medals: [1600, 1150, 750]
   },
   daily: {
     need: 1,

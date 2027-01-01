@@ -459,3 +459,11 @@
 .ptsRow.area {
   grid-template-columns: 16px 1fr auto;
 }
+
+/* Inselregel der freien Insel: die Karte des Etappenziels ohne Stand und Balken */
+.goal.rule .goalIco {
+  background: #e9c46a;
+}
+.quests button.tag.goal.rule {
+  padding-bottom: var(--s2);
+}

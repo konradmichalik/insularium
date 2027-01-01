@@ -78,7 +78,7 @@ first journey island only; a setting brings the numbers back.
 | Mode | Idea |
 | --- | --- |
 | Die Reise | Seven islands, three stages each, with a goal per stage; unlocks discoveries and the desert |
-| Freie Insel | 26 random tiles, quests bring more |
+| Freie Insel | 26 random tiles, quests bring more; after the forest island every free island has its own extra rule |
 | Insel des Tages | Same tiles and quests for everyone on a given date, with a daily rule such as night, a season or more of one landscape |
 | Stürmische Insel | Every six tiles a storm removes the most exposed tile; mountains and forests give shelter, and a storm that finds nothing scores a bonus |
 | Zen | No score and no end; pick every tile and the time of day |

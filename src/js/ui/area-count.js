@@ -2,7 +2,8 @@
    Die Regel steht an einer Stelle (AREA_RULE), damit Rundgang, Punkteübersicht und Hilfe dasselbe sagen. */
 const AREA_RULE = `Gleiche Kacheln aneinander bilden ein Gebiet. Am Ende bringt jede Kachel eines Gebiets ${AREA_PTS} Punkte für jede verschiedene Verwandlung darin.`;
 const areaName = a => TYPES[a.type].name + '-Gebiet';
-const areaCalc = a => `${a.n} Kacheln × ${a.kinds.length} ${a.kinds.length === 1 ? 'Verwandlung' : 'Verwandlungen'}`;
+const areaCalc = a =>
+  `${a.n} Kacheln × ${a.kinds.length} ${a.kinds.length === 1 ? 'Verwandlung' : 'Verwandlungen'}${a.times > 1 ? ', doppelt' : ''}`;
 const areaMid = a => {
   const ps = a.list.map(t => pos(t.q, t.r));
   return [0, 1].map(i => ps.reduce((n, p) => n + p[i], 0) / ps.length);
