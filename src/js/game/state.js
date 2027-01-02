@@ -27,7 +27,7 @@ let demo = false,
 const settings = {
   sound: true,
   music: true,
-  numbers: null, // Punkte auf den Feldern: null folgt der Reise (siehe numsOn), sonst selbst gewählt
+  help: 'mid', // Schwierigkeit: wie viel auf den freien Feldern steht (siehe helpLevel)
   spin: false,
   weather: true,
   tilt: false,
@@ -40,7 +40,8 @@ const settings = {
 };
 try {
   const kept = JSON.parse(localStorage.getItem('diorama-settings') || '{}');
-  if (!kept.v2 && kept.numbers === true) kept.numbers = null; // war früher nur die Voreinstellung, keine Wahl
+  if (!kept.help && kept.v2 && kept.numbers === true) kept.help = 'easy'; // früher ein Schalter „Punkte auf den Feldern“
+  delete kept.numbers;
   Object.assign(settings, kept, { v2: true });
 } catch (e) {}
 let runBase = 0;

@@ -40,7 +40,8 @@ function showQuest(qu) {
     prog,
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
-      ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
+      (starsOn() ? ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag.' : '') +
+      ' Danach kommt ein neuer, etwas schwererer.',
     questPic(qu)
   );
 }

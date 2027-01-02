@@ -55,33 +55,34 @@ python3 -m http.server 8000
 Tap or click a marked cell to place the current tile. Drag rotates the island,
 scroll or pinch zooms. Arrow keys select a cell, Enter places.
 
-| Tile | Score |
-| --- | --- |
-| Wald (forest) | +10 per adjacent forest |
-| Wasser (water) | +10 per adjacent water |
-| Feld (field) | +10 per adjacent field, +5 per adjacent village |
-| Berg (mountain) | +15 per adjacent mountain |
-| Wiese (meadow) | +5 per neighbour of any kind |
-| Dorf (village) | +5 per distinct landscape next to it |
+| Tile            | Score                                           |
+| --------------- | ----------------------------------------------- |
+| Wald (forest)   | +10 per adjacent forest                         |
+| Wasser (water)  | +10 per adjacent water                          |
+| Feld (field)    | +10 per adjacent field, +5 per adjacent village |
+| Berg (mountain) | +15 per adjacent mountain                       |
+| Wiese (meadow)  | +5 per neighbour of any kind                    |
+| Dorf (village)  | +5 per distinct landscape next to it            |
 
 A star on a cell marks a move that fulfils a quest or closes a gap.
 
 Equal tiles side by side form an area. When the island is finished, every tile of an area of three or more scores 10 points for each
 different transformation inside it, so a large area with varied neighbours beats a row of quick points. Cells show their points on the
-first journey island only; a setting brings the numbers back.
+first journey island only. Once that island is complete, the difficulty setting decides: easy keeps all help, medium takes it away along the
+journey, hard only marks undiscovered rare transformations.
 
-| Tile | Score |
-| --- | --- |
+| Tile                                    | Score                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------ |
 | Wüste (desert, unlocked on the journey) | +10 per adjacent water or village, +5 per desert, −5 per forest or field |
-| Fluss (river, unlocked on the journey) | +10 per adjacent river or water, +5 per adjacent field |
+| Fluss (river, unlocked on the journey)  | +10 per adjacent river or water, +5 per adjacent field                   |
 
-| Mode | Idea |
-| --- | --- |
-| Die Reise | Seven islands, three stages each, with a goal per stage; unlocks discoveries and the desert |
-| Freie Insel | 26 random tiles, quests bring more; after the forest island every free island has its own extra rule |
-| Insel des Tages | Same tiles and quests for everyone on a given date, with a daily rule such as night, a season or more of one landscape |
+| Mode             | Idea                                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Die Reise        | Seven islands, three stages each, with a goal per stage; unlocks discoveries and the desert                                              |
+| Freie Insel      | 26 random tiles, quests bring more; after the forest island every free island has its own extra rule                                     |
+| Insel des Tages  | Same tiles and quests for everyone on a given date, with a daily rule such as night, a season or more of one landscape                   |
 | Stürmische Insel | Every six tiles a storm removes the most exposed tile; mountains and forests give shelter, and a storm that finds nothing scores a bonus |
-| Zen | No score and no end; pick every tile and the time of day |
+| Zen              | No score and no end; pick every tile and the time of day                                                                                 |
 
 Progress and settings are kept in the browser's local storage. A running island is saved when the app goes to the background and continues at the next start. The settings offer a backup file and a larger text size.
 

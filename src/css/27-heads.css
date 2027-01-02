@@ -101,7 +101,8 @@
 .settings > .dlgSky + .questHead {
   margin-top: 0;
 }
-#settings .questHead + .opt {
+#settings .tabPanel > .opt:first-child,
+#settings .tabPanel > [hidden] + .opt {
   border-top: 0;
 }
 .share .shareCard {
@@ -311,4 +312,37 @@
 }
 #milesBox.settings.settings .dlgSky h2 {
   font-size: 22px; /* langes Wort: wächst mit „Große Schrift“ nicht mit, sonst stößt es an die Medaillen */
+}
+
+/* ---------- Einstellungen in Reitern ---------- */
+.settings .seg.tabs {
+  margin-bottom: var(--s3);
+}
+.seg.tabs button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+.settings:not(.journal) .seg.tabs button[aria-selected='true'] {
+  background: #f3efe2;
+  color: #14323b;
+}
+.tabPanels {
+  display: grid;
+}
+.tabPanel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.tabPanel.off {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tabPanel.off {
+    display: none;
+  }
+  .tabPanels {
+    min-height: 200px;
+  }
 }

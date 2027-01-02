@@ -98,8 +98,10 @@ const MODES = {
   }
 };
 const MEDAL_NAMES = ['Gold', 'Silber', 'Bronze'];
+const STAR_HINT = ' Felder mit ★ erfüllen einen Auftrag oder schließen eine Lücke.';
 const HINT =
   'Tippe auf ein markiertes Feld, um die Kachel zu legen. Ziehen dreht die Insel. Felder mit ★ erfüllen einen Auftrag oder schließen eine Lücke. Landschaften verwandeln sich, wenn die richtige Nachbarin daneben liegt.';
+const hintText = () => (starsOn() ? HINT : HINT.replace(STAR_HINT, ''));
 const ZEN_U = [0.08, 0.35, 0.68, 1],
   ZEN_DAY = ['Morgen', 'Mittag', 'Abend', 'Nacht'],
   ZEN_MAX = 90;

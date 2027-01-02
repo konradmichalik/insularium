@@ -5571,8 +5571,10 @@ const MODES = {
   }
 };
 const MEDAL_NAMES = ['Gold', 'Silber', 'Bronze'];
+const STAR_HINT = ' Felder mit ★ erfüllen einen Auftrag oder schließen eine Lücke.';
 const HINT =
   'Tippe auf ein markiertes Feld, um die Kachel zu legen. Ziehen dreht die Insel. Felder mit ★ erfüllen einen Auftrag oder schließen eine Lücke. Landschaften verwandeln sich, wenn die richtige Nachbarin daneben liegt.';
+const hintText = () => (starsOn() ? HINT : HINT.replace(STAR_HINT, ''));
 const ZEN_U = [0.08, 0.35, 0.68, 1],
   ZEN_DAY = ['Morgen', 'Mittag', 'Abend', 'Nacht'],
   ZEN_MAX = 90;
@@ -5613,7 +5615,7 @@ let demo = false,
 const settings = {
   sound: true,
   music: true,
-  numbers: null, // Punkte auf den Feldern: null folgt der Reise (siehe numsOn), sonst selbst gewählt
+  help: 'mid', // Schwierigkeit: wie viel auf den freien Feldern steht (siehe helpLevel)
   spin: false,
   weather: true,
   tilt: false,
@@ -5626,7 +5628,8 @@ const settings = {
 };
 try {
   const kept = JSON.parse(localStorage.getItem('diorama-settings') || '{}');
-  if (!kept.v2 && kept.numbers === true) kept.numbers = null; // war früher nur die Voreinstellung, keine Wahl
+  if (!kept.help && kept.v2 && kept.numbers === true) kept.help = 'easy'; // früher ein Schalter „Punkte auf den Feldern“
+  delete kept.numbers;
   Object.assign(settings, kept, { v2: true });
 } catch (e) {}
 let runBase = 0;
@@ -5863,7 +5866,8 @@ function showQuest(qu) {
     prog,
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
-      ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
+      (starsOn() ? ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag.' : '') +
+      ' Danach kommt ein neuer, etwas schwererer.',
     questPic(qu)
   );
 }
@@ -6484,11 +6488,19 @@ function drawOutlines() {
   outlines.geometry.setDrawRange(0, need / 3);
   outlines.visible = shown.length > 0;
 }
-/* Zahlen auf den Feldern gehören zum Lernen: in der Ankunft und auf der Waldinsel stehen sie da, danach entscheidet man selbst.
-   Wer sie in den Einstellungen wählt oder abwählt, behält seine Wahl überall. */
+/* Schwierigkeit: wie viel auf den freien Feldern steht. Gewählt wird sie, sobald die Waldinsel vollendet ist; bis dahin lernen alle mit allen Hilfen.
+   easy: Zahlen, bestes Feld, Fahnen, ★ und ✦ auf jeder Insel · mid: Zahlen und Fahnen verschwinden mit der Reise · hard: nur ✦ */
+const HELP = {
+  easy: 'Punkte, bestes Feld und Fahnen bleiben auf allen Inseln sichtbar.',
+  mid: 'Auf den ersten Inseln mehr Hilfen, später zeigen nur noch ★ und ✦ besondere Felder.',
+  hard: 'Nur ✦ verrät noch etwas Seltenes. Wo ein Auftrag gelingt, findest du selbst.'
+};
+const helpOpen = () => campDone('wald', 2),
+  helpLevel = () => (helpOpen() && !tutGame && HELP[settings.help] ? settings.help : 'mid'),
+  starsOn = () => helpLevel() !== 'hard';
 function numsOn() {
-  if (typeof settings.numbers === 'boolean') return settings.numbers;
-  return tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !campDone('wald', 2));
+  const h = helpLevel();
+  return h === 'mid' ? tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !helpOpen()) : h === 'easy';
 }
 function refreshFrontier() {
   frontier = new Map();
@@ -6541,7 +6553,9 @@ function refreshFrontier() {
       for (const id of ids) size += gsize[id];
       const distinct = new Set(ns.map(n => n.type)).size;
       c.turn = demo ? 0 : turnsAt(c.q, c.r, queue[0]);
-      c.bonus = ns.length === 6 || quests.some(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      const hits = quests.filter(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      c.bonus = ns.length === 6 || hits.length > 0;
+      c.star = ns.length === 6 || hits.some(qu => qu.kind !== 'count'); // „3× Wald legen“ gelingt überall, ein ★ auf jedem Feld sagte nichts
       c.goal =
         !!G &&
         (G[0] === 'area'
@@ -6557,7 +6571,8 @@ function refreshFrontier() {
   }
   if ([...frontier.values()].some(c => c.turn === 2))
     tipOnce('turnHint', '✦ auf einem Feld: Hier entsteht etwas Seltenes, das du noch nicht kennst.');
-  const nums = numsOn();
+  const nums = numsOn(),
+    stars = starsOn();
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
   const cells = [...frontier.values()],
@@ -6584,7 +6599,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !c.bonus && !c.goal && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !(c.star && stars) && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -6600,13 +6615,13 @@ function refreshFrontier() {
     labels[i].op = undefined; // ein neues Feld: Verdeckung sofort neu prüfen
     labels[i].x = x;
     labels[i].z = z;
-    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.bonus ? '★' : '', c.turn === 2 ? '✦' : '']
+    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.star && stars ? '★' : '', c.turn === 2 ? '✦' : '']
       .filter(Boolean)
       .join(' ');
     labels[i].el.classList.toggle('bare', !nums);
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
-    labels[i].el.classList.toggle('bonus', !!c.bonus);
+    labels[i].el.classList.toggle('bonus', !!c.star && stars);
     labels[i].el.classList.toggle('goal', !!c.goal);
   });
   for (let i = cells.length; i < labels.length; i++) labels[i].el.hidden = true;
@@ -6996,7 +7011,7 @@ function newGame(m, fixedBase) {
   showPreview(queue[0]);
   // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige, die freie Insel nach der Ankunft von selbst
   if (!stats.hinted || typeof stats.hinted !== 'object') stats.hinted = {};
-  $('hint').textContent = cfg().hint || HINT;
+  $('hint').textContent = cfg().hint || hintText();
   $('hint').hidden = demo || mode === 'camp' || (mode === 'free' && arrived()) || !!stats.hinted[mode];
   if (!demo && mode !== 'camp') stats.hinted[mode] = 1;
   if (isleRule()) setTimeout(() => isleRule() && tipOnce('isleRule', 'Jede freie Insel hat ihre eigene Regel. Sie steht oben.'), 1200);
@@ -9673,7 +9688,7 @@ const GOALS = {
 /* Fahnen auf den Feldern sind eine Starthilfe: Auf den ersten beiden Inseln zeigen sie, welches Feld dem Ziel dient.
    Danach weiß man, worauf es ankommt, und sucht den Weg zum Ziel selbst. */
 const FLAG_ISLES = 2;
-const flagsHere = () => !!camp && DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES;
+const flagsHere = () => !!camp && (helpLevel() === 'mid' ? DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES : helpLevel() === 'easy');
 const goalText = g => GOALS[g[0]].text(g);
 // bei verfehltem Ziel: woran es lag, in einem Satz
 function goalMiss(g) {
@@ -9699,7 +9714,9 @@ function goalHow(g) {
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
     score: 'Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte.',
     kinds: 'Gleiche Kacheln aneinander, am Rand verschiedene Nachbarn.',
-    quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
+    quests:
+      'Aufträge sind die hellen Karten oben.' +
+      (starsOn() ? ' Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.' : ''),
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
     move: 'Nachbarn, Verwandlungen und Aufträge eines Zugs zählen zusammen.',
     lands: 'Je Landschaft müssen mindestens drei gleiche Kacheln aneinander liegen.'
@@ -9779,6 +9796,9 @@ function checkGoal() {
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
 on('placed', ({ before }) => {
+  // wer die Waldinsel schon länger hinter sich hat, erfährt es hier einmal
+  if (!demo && !tut && helpOpen() && !(mode === 'camp' && camp && camp.type === 'wald'))
+    tipOnce('help', 'Neu in den Einstellungen: Unter Schwierigkeit wählst du, wie viel Hilfe auf den Feldern steht.');
   if (!demo && !tut) {
     if (questsDone > before.questsDone)
       tipOnce('quest', 'Auftrag erfüllt: Das bringt 30 Punkte und eine Kachel. Tippe eine Karte an, um mehr zu sehen.');
@@ -9806,7 +9826,7 @@ on('newGame', () => {
 let voyageT = 0;
 /* Der Lernpfad: Ankunft (legen, Zahlen, Verwandlung), Waldinsel (Ziel, Fahnen, Gebiete), danach nimmt jede Insel eine Hilfe weg oder gibt etwas dazu */
 const ISLE_RULE = {
-  wiese: 'Ab hier ohne Zahlen auf den Feldern. Was deine Kachel mag, steht unten bei ihr.',
+  wiese: 'Ab hier ohne Zahlen auf den Feldern. Wie viel Hilfe du möchtest, wählst du jetzt in den Einstellungen.',
   feld: 'Ab hier ohne Fahnen. Den Weg zum Ziel findest du selbst.'
 };
 function voyage(type, i) {
@@ -9824,7 +9844,8 @@ function voyage(type, i) {
   $('voyageSky').textContent = `Etappe ${i + 1} · ${sky[0]} ${sky[1]}` + (S ? ` · ${S.note}` : ' · im Licht der Laternen');
   $('voyageGoal').textContent = 'Ziel: ' + goalText(st.goal);
   // was sich ab dieser Insel am Spiel ändert, sagt immer die Überfahrt: je Insel höchstens eine Sache
-  const rule = first ? ISLE_RULE[type] : '';
+  const rule = first && helpLevel() === 'mid' ? ISLE_RULE[type] : '';
+  if (rule && type === 'wiese') (stats.tips = stats.tips || {}).help = 1; // die Wahl der Schwierigkeit ist damit angekündigt
   $('voyageRule').hidden = !rule;
   $('voyageRule').textContent = rule || '';
   // eine neue Insel stellt vor, was auf ihr entstehen kann
@@ -10481,7 +10502,7 @@ function hud() {
       );
     showInfo(
       cfg().name,
-      mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + HINT,
+      mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + hintText(),
       rule
         ? [
             rule.night ? 'Diese Insel spielt bei Nacht.' : S ? `Hier ist ${S.name}: ${S.note}.` : '',
@@ -11754,7 +11775,7 @@ $('qiClose').addEventListener('click', () => {
 /* ---------- Einstellungen ---------- */
 const openSettings = () => {
   menu.hidden = true;
-  applySettings(); // der Schalter für die Zahlen hängt auch von der Insel ab
+  $('helpOpt').hidden = !helpOpen(); // die Schwierigkeit gibt es, sobald die Waldinsel vollendet ist
   $('settings').hidden = false;
   $('settings').scrollTop = 0;
   $('settingsClose').focus({ preventScroll: true });
@@ -11767,7 +11788,6 @@ $('settingsClose').addEventListener('click', () => {
 for (const [id, k] of [
   ['setSound', 'sound'],
   ['setMusic', 'music'],
-  ['setNumbers', 'numbers'],
   ['setBig', 'big'],
   ['setSpin', 'spin'],
   ['setWeather', 'weather'],
@@ -11776,10 +11796,44 @@ for (const [id, k] of [
   ['setFps', 'fps']
 ])
   $(id).addEventListener('click', () => {
-    settings[k] = k === 'numbers' ? !numsOn() : !settings[k];
+    settings[k] = !settings[k];
     applySettings();
     if (k === 'music' && settings.music) startMusic();
-    if (k === 'numbers' && tiles.length) refreshFrontier();
+    sfxUi('tick');
+  });
+/* Vier Reiter statt einer langen Liste. Die Flächen liegen übereinander, damit der Dialog beim Wechsel nicht springt. */
+const setTabs = [...$('settings').querySelectorAll('[role=tab]')];
+function showSetTab(tab, focus) {
+  for (const t of setTabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).classList.toggle('off', !on);
+  }
+  $('settings').scrollTop = 0;
+  if (focus) tab.focus({ preventScroll: true });
+}
+setTabs.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    showSetTab(t);
+    sfxUi('tick');
+  });
+  t.addEventListener('keydown', ev => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+    if (!step) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    showSetTab(setTabs[(i + step + setTabs.length) % setTabs.length], true);
+  });
+});
+for (const h in HELP)
+  $('h-' + h).addEventListener('click', () => {
+    settings.help = h;
+    applySettings();
+    if (tiles.length) {
+      refreshFrontier();
+      $('hint').textContent = cfg().hint || hintText();
+    }
     sfxUi('tick');
   });
 for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min'])
@@ -12492,7 +12546,6 @@ function applySettings() {
   for (const [id, k] of [
     ['setSound', 'sound'],
     ['setMusic', 'music'],
-    ['setNumbers', 'numbers'],
     ['setBig', 'big'],
     ['setSpin', 'spin'],
     ['setWeather', 'weather'],
@@ -12500,7 +12553,9 @@ function applySettings() {
     ['setCap', 'cap30'],
     ['setFps', 'fps']
   ])
-    $(id).setAttribute('aria-checked', String(k === 'numbers' ? numsOn() : !!settings[k]));
+    $(id).setAttribute('aria-checked', String(!!settings[k]));
+  for (const h in HELP) $('h-' + h).setAttribute('aria-pressed', String(settings.help === h));
+  $('helpInfo').textContent = HELP[settings.help] || '';
   for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min']) $('q-' + q).setAttribute('aria-pressed', String(settings.quality === q));
   try {
     localStorage.setItem('diorama-settings', JSON.stringify(settings));
@@ -12977,7 +13032,7 @@ function start(data) {
       lastTypes = Array.isArray(data.lastTypes) ? data.lastTypes : [];
       runBase = data.runBase | 0;
       while (quests.length < cfg().quests) quests.push(genQuest());
-      $('hint').textContent = cfg().hint || HINT;
+      $('hint').textContent = cfg().hint || hintText();
       fill();
       refreshFrontier();
       hud();
@@ -13242,7 +13297,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'fdf63a86';
+const VERSION = '053d8919';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

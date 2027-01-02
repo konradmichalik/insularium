@@ -329,8 +329,12 @@ Help is taken away and features are added one at a time:
 | Arrival  | placing, numbers on the cells, first transformation, guided tour                         |
 | Forest 1 | goal and flags                                                                           |
 | Forest 2 | pending area points below the score (`areasShown()`), explained once by the `areas` tour |
-| Meadow   | no more numbers (`numsOn()`; the setting overrides it everywhere)                        |
+| Meadow   | no more numbers (`numsOn()`), the difficulty setting opens                               |
 | Field    | no more flags                                                                            |
+
+That table is the medium difficulty. `helpLevel()` in `game/frontier.js` is the only gate: easy keeps numbers, flags and ★ everywhere, hard
+leaves only ✦. Until the forest island is complete the level is always medium. Texts that mention ★ ask `starsOn()`. Medals are the same on
+every level.
 
 The free island has its own rule each time (`ISLE_RULES` in `game/rule.js`), from the end of the forest island on. It follows from
 `runBase` and never repeats twice in a row. A `pair` rule adds points when two landscapes touch, whichever is placed; a `twice` rule doubles

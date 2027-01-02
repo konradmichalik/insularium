@@ -259,7 +259,7 @@ function hud() {
       );
     showInfo(
       cfg().name,
-      mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + HINT,
+      mode === 'camp' && camp ? goalHelp(stageNow().goal) : cfg().hint || cfg().info + '. ' + hintText(),
       rule
         ? [
             rule.night ? 'Diese Insel spielt bei Nacht.' : S ? `Hier ist ${S.name}: ${S.note}.` : '',

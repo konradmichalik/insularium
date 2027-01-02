@@ -6744,7 +6744,8 @@ body.touring #cheers {
 .settings > .dlgSky + .questHead {
   margin-top: 0;
 }
-#settings .questHead + .opt {
+#settings .tabPanel > .opt:first-child,
+#settings .tabPanel > [hidden] + .opt {
   border-top: 0;
 }
 .share .shareCard {
@@ -6954,6 +6955,39 @@ body.touring #cheers {
 }
 #milesBox.settings.settings .dlgSky h2 {
   font-size: 22px; /* langes Wort: wächst mit „Große Schrift“ nicht mit, sonst stößt es an die Medaillen */
+}
+
+/* ---------- Einstellungen in Reitern ---------- */
+.settings .seg.tabs {
+  margin-bottom: var(--s3);
+}
+.seg.tabs button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 8px 6px;
+  white-space: nowrap;
+}
+.settings:not(.journal) .seg.tabs button[aria-selected='true'] {
+  background: #f3efe2;
+  color: #14323b;
+}
+.tabPanels {
+  display: grid;
+}
+.tabPanel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.tabPanel.off {
+  visibility: hidden;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tabPanel.off {
+    display: none;
+  }
+  .tabPanels {
+    min-height: 200px;
+  }
 }
 /* ---------- Medaillen je Etappe: dieselbe Farbe auf Reisekarte, Insel, Bestwerten und Abschlusskarte; grün heißt geschafft, noch ohne Medaille ---------- */
 .rtPips i.t0,
@@ -7231,15 +7265,22 @@ body.touring #cheers {
 <div class="settings" id="settings" role="dialog" aria-label="Einstellungen" hidden>
   <button type="button" class="xClose" id="settingsClose" aria-label="Schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <header class="dlgSky"><div><h2>Einstellungen</h2></div><span class="dlgArt" id="settingsArt" aria-hidden="true"></span></header>
-  <p class="questHead">Klang</p>
-  <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
-  <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
-  <p class="questHead">Spiel</p>
-  <div class="opt"><span id="lNum">Punkte auf den Feldern<small>Auf der Waldinsel an, danach aus. Ohne Zahlen ist es kniffliger</small></span><button class="sw" id="setNumbers" role="switch" aria-checked="true" aria-labelledby="lNum"></button></div>
+  <div class="seg tabs" role="tablist" aria-label="Bereiche der Einstellungen"><button role="tab" id="st-game" aria-controls="sp-game" aria-selected="true">Spiel</button><button role="tab" id="st-sound" aria-controls="sp-sound" aria-selected="false" tabindex="-1">Klang</button><button role="tab" id="st-gfx" aria-controls="sp-gfx" aria-selected="false" tabindex="-1">Grafik</button><button role="tab" id="st-save" aria-controls="sp-save" aria-selected="false" tabindex="-1">Spielstand</button></div>
+  <div class="tabPanels">
+  <div class="tabPanel" role="tabpanel" id="sp-game" aria-labelledby="st-game">
+  <div class="opt col" id="helpOpt"><span>Schwierigkeit</span>
+    <div class="seg" role="group" aria-label="Schwierigkeit"><button id="h-easy" aria-pressed="false">Leicht</button><button id="h-mid" aria-pressed="true">Mittel</button><button id="h-hard" aria-pressed="false">Schwer</button></div>
+    <small id="helpInfo" aria-live="polite"></small>
+  </div>
   <div class="opt"><span id="lBig">Große Schrift<small>Alle Texte und Knöpfe etwas größer</small></span><button class="sw" id="setBig" role="switch" aria-checked="false" aria-labelledby="lBig"></button></div>
   <div class="opt"><span id="lSpin">Insel dreht sich<small>Langsame Drehung während der Partie</small></span><button class="sw" id="setSpin" role="switch" aria-checked="false" aria-labelledby="lSpin"></button></div>
   <div class="opt"><span id="lWeather">Wetter<small>Ab und zu Regen, Schnee oder Sonnenstrahlen</small></span><button class="sw" id="setWeather" role="switch" aria-checked="false" aria-labelledby="lWeather"></button></div>
-  <p class="questHead">Grafik</p>
+  </div>
+  <div class="tabPanel off" role="tabpanel" id="sp-sound" aria-labelledby="st-sound">
+  <div class="opt"><span id="lMusic">Musik<small>Ruhige Hintergrundmusik, nachts leiser gestimmt</small></span><button class="sw" id="setMusic" role="switch" aria-checked="true" aria-labelledby="lMusic"></button></div>
+  <div class="opt"><span id="lSound">Geräusche<small>Aufsetzen der Kacheln, Punkte und Aufträge</small></span><button class="sw" id="setSound" role="switch" aria-checked="true" aria-labelledby="lSound"></button></div>
+  </div>
+  <div class="tabPanel off" role="tabpanel" id="sp-gfx" aria-labelledby="st-gfx">
   <div class="opt col"><span>Grafikstufe</span>
     <div class="seg" role="group" aria-label="Grafikstufe"><button id="q-auto" aria-pressed="true">Auto</button><button id="q-ultra" aria-pressed="false">Ultra</button><button id="q-high" aria-pressed="false">Hoch</button><button id="q-mid" aria-pressed="false">Mittel</button><button id="q-low" aria-pressed="false">Niedrig</button><button id="q-min" aria-pressed="false">Minimal</button></div>
     <small id="tierInfo" aria-live="polite">Auto wählt die höchste Stufe, die flüssig läuft.</small>
@@ -7247,13 +7288,16 @@ body.touring #cheers {
   <div class="opt"><span id="lBlur">Miniatur-Unschärfe<small>Weiche Ränder, kostet spürbar Leistung</small></span><button class="sw" id="setBlur" role="switch" aria-checked="false" aria-labelledby="lBlur"></button></div>
   <div class="opt"><span id="lCap">Auf 30 Bilder begrenzen<small>Gleichmäßiger und sparsamer, wenn 60 nicht gehalten werden</small></span><button class="sw" id="setCap" role="switch" aria-checked="false" aria-labelledby="lCap"></button></div>
   <div class="opt"><span id="lFps">Debug-Panel<small>Bildrate, Bildzeiten, Zeichenaufrufe und ein Protokoll zum Kopieren (Umschalt + D)</small></span><button class="sw" id="setFps" role="switch" aria-checked="false" aria-labelledby="lFps"></button></div>
-  <p class="questHead">Spielstand</p>
+  </div>
+  <div class="tabPanel off" role="tabpanel" id="sp-save" aria-labelledby="st-save">
   <div class="opt col"><span>Spielstand<small id="saveNote" aria-live="polite">Reise, Entdeckungen und Inseln liegen nur in diesem Browser.</small></span>
     <div class="row2"><button class="btn quiet sm" id="saveOut">Als Datei sichern</button><button class="btn quiet sm" id="saveIn">Wiederherstellen</button><input type="file" id="saveFile" accept=".json,application/json" hidden></div>
     <textarea id="saveText" rows="3" spellcheck="false" aria-label="Spielstand als Text" placeholder="Gesicherten Text hier einfügen" hidden></textarea>
   </div>
   <div class="opt"><span>Rekorde<small>Bestwerte und Zähler zurücksetzen. Reise und Entdeckungen bleiben.</small></span><button class="btn quiet sm" id="resetStats">Löschen</button></div>
   <div class="opt"><span>Alles zurücksetzen<small>Löscht Reise, Entdeckungen, Medaillen und Rekorde und beginnt wieder bei der Ankunft. Die Einstellungen bleiben.</small></span><button class="btn quiet sm" id="resetAll">Löschen</button></div>
+  </div>
+  </div>
 </div>
 
 <section class="tray" aria-label="Kachel-Ablage">
@@ -7322,6 +7366,6 @@ body.touring #cheers {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=fdf63a86"></script>
+<script src="game.js?v=053d8919"></script>
 </body>
 </html>

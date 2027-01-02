@@ -1,7 +1,7 @@
 /* ---------- Einstellungen ---------- */
 const openSettings = () => {
   menu.hidden = true;
-  applySettings(); // der Schalter für die Zahlen hängt auch von der Insel ab
+  $('helpOpt').hidden = !helpOpen(); // die Schwierigkeit gibt es, sobald die Waldinsel vollendet ist
   $('settings').hidden = false;
   $('settings').scrollTop = 0;
   $('settingsClose').focus({ preventScroll: true });
@@ -14,7 +14,6 @@ $('settingsClose').addEventListener('click', () => {
 for (const [id, k] of [
   ['setSound', 'sound'],
   ['setMusic', 'music'],
-  ['setNumbers', 'numbers'],
   ['setBig', 'big'],
   ['setSpin', 'spin'],
   ['setWeather', 'weather'],
@@ -23,10 +22,44 @@ for (const [id, k] of [
   ['setFps', 'fps']
 ])
   $(id).addEventListener('click', () => {
-    settings[k] = k === 'numbers' ? !numsOn() : !settings[k];
+    settings[k] = !settings[k];
     applySettings();
     if (k === 'music' && settings.music) startMusic();
-    if (k === 'numbers' && tiles.length) refreshFrontier();
+    sfxUi('tick');
+  });
+/* Vier Reiter statt einer langen Liste. Die Flächen liegen übereinander, damit der Dialog beim Wechsel nicht springt. */
+const setTabs = [...$('settings').querySelectorAll('[role=tab]')];
+function showSetTab(tab, focus) {
+  for (const t of setTabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).classList.toggle('off', !on);
+  }
+  $('settings').scrollTop = 0;
+  if (focus) tab.focus({ preventScroll: true });
+}
+setTabs.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    showSetTab(t);
+    sfxUi('tick');
+  });
+  t.addEventListener('keydown', ev => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+    if (!step) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    showSetTab(setTabs[(i + step + setTabs.length) % setTabs.length], true);
+  });
+});
+for (const h in HELP)
+  $('h-' + h).addEventListener('click', () => {
+    settings.help = h;
+    applySettings();
+    if (tiles.length) {
+      refreshFrontier();
+      $('hint').textContent = cfg().hint || hintText();
+    }
     sfxUi('tick');
   });
 for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min'])

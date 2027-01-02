@@ -90,7 +90,7 @@ function start(data) {
       lastTypes = Array.isArray(data.lastTypes) ? data.lastTypes : [];
       runBase = data.runBase | 0;
       while (quests.length < cfg().quests) quests.push(genQuest());
-      $('hint').textContent = cfg().hint || HINT;
+      $('hint').textContent = cfg().hint || hintText();
       fill();
       refreshFrontier();
       hud();

@@ -80,7 +80,7 @@ function newGame(m, fixedBase) {
   showPreview(queue[0]);
   // der lange Hinweis in der Ablage erscheint je Spielart nur beim ersten Mal; Etappen erklären sich über Tipp und Zielanzeige, die freie Insel nach der Ankunft von selbst
   if (!stats.hinted || typeof stats.hinted !== 'object') stats.hinted = {};
-  $('hint').textContent = cfg().hint || HINT;
+  $('hint').textContent = cfg().hint || hintText();
   $('hint').hidden = demo || mode === 'camp' || (mode === 'free' && arrived()) || !!stats.hinted[mode];
   if (!demo && mode !== 'camp') stats.hinted[mode] = 1;
   if (isleRule()) setTimeout(() => isleRule() && tipOnce('isleRule', 'Jede freie Insel hat ihre eigene Regel. Sie steht oben.'), 1200);

@@ -205,7 +205,6 @@ function applySettings() {
   for (const [id, k] of [
     ['setSound', 'sound'],
     ['setMusic', 'music'],
-    ['setNumbers', 'numbers'],
     ['setBig', 'big'],
     ['setSpin', 'spin'],
     ['setWeather', 'weather'],
@@ -213,7 +212,9 @@ function applySettings() {
     ['setCap', 'cap30'],
     ['setFps', 'fps']
   ])
-    $(id).setAttribute('aria-checked', String(k === 'numbers' ? numsOn() : !!settings[k]));
+    $(id).setAttribute('aria-checked', String(!!settings[k]));
+  for (const h in HELP) $('h-' + h).setAttribute('aria-pressed', String(settings.help === h));
+  $('helpInfo').textContent = HELP[settings.help] || '';
   for (const q of ['auto', 'ultra', 'high', 'mid', 'low', 'min']) $('q-' + q).setAttribute('aria-pressed', String(settings.quality === q));
   try {
     localStorage.setItem('diorama-settings', JSON.stringify(settings));

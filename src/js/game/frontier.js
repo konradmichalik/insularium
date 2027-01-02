@@ -36,11 +36,19 @@ function drawOutlines() {
   outlines.geometry.setDrawRange(0, need / 3);
   outlines.visible = shown.length > 0;
 }
-/* Zahlen auf den Feldern gehören zum Lernen: in der Ankunft und auf der Waldinsel stehen sie da, danach entscheidet man selbst.
-   Wer sie in den Einstellungen wählt oder abwählt, behält seine Wahl überall. */
+/* Schwierigkeit: wie viel auf den freien Feldern steht. Gewählt wird sie, sobald die Waldinsel vollendet ist; bis dahin lernen alle mit allen Hilfen.
+   easy: Zahlen, bestes Feld, Fahnen, ★ und ✦ auf jeder Insel · mid: Zahlen und Fahnen verschwinden mit der Reise · hard: nur ✦ */
+const HELP = {
+  easy: 'Punkte, bestes Feld und Fahnen bleiben auf allen Inseln sichtbar.',
+  mid: 'Auf den ersten Inseln mehr Hilfen, später zeigen nur noch ★ und ✦ besondere Felder.',
+  hard: 'Nur ✦ verrät noch etwas Seltenes. Wo ein Auftrag gelingt, findest du selbst.'
+};
+const helpOpen = () => campDone('wald', 2),
+  helpLevel = () => (helpOpen() && !tutGame && HELP[settings.help] ? settings.help : 'mid'),
+  starsOn = () => helpLevel() !== 'hard';
 function numsOn() {
-  if (typeof settings.numbers === 'boolean') return settings.numbers;
-  return tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !campDone('wald', 2));
+  const h = helpLevel();
+  return h === 'mid' ? tutGame || (mode === 'camp' && camp ? camp.type === 'wald' : !helpOpen()) : h === 'easy';
 }
 function refreshFrontier() {
   frontier = new Map();
@@ -93,7 +101,9 @@ function refreshFrontier() {
       for (const id of ids) size += gsize[id];
       const distinct = new Set(ns.map(n => n.type)).size;
       c.turn = demo ? 0 : turnsAt(c.q, c.r, queue[0]);
-      c.bonus = ns.length === 6 || quests.some(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      const hits = quests.filter(qu => questHit(qu, ty, c.g, ns.length, distinct, size, ids.size, c.turn > 0));
+      c.bonus = ns.length === 6 || hits.length > 0;
+      c.star = ns.length === 6 || hits.some(qu => qu.kind !== 'count'); // „3× Wald legen“ gelingt überall, ein ★ auf jedem Feld sagte nichts
       c.goal =
         !!G &&
         (G[0] === 'area'
@@ -109,7 +119,8 @@ function refreshFrontier() {
   }
   if ([...frontier.values()].some(c => c.turn === 2))
     tipOnce('turnHint', '✦ auf einem Feld: Hier entsteht etwas Seltenes, das du noch nicht kennst.');
-  const nums = numsOn();
+  const nums = numsOn(),
+    stars = starsOn();
   let bestG = 0;
   for (const c of frontier.values()) bestG = Math.max(bestG, c.g);
   const cells = [...frontier.values()],
@@ -136,7 +147,7 @@ function refreshFrontier() {
     const c = cells[i],
       gh = c ? null : ghosts[i - cells.length];
     m.visible = !!(c || gh) && !demo && !photo && !calm;
-    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !c.bonus && !c.goal && c.turn < 2);
+    if (labels[i]) labels[i].el.hidden = !c || mode === 'zen' || ((c.g <= 0 || !nums) && !(c.star && stars) && !c.goal && c.turn < 2);
     if (gh) {
       const [gx, gz] = pos(gh[0], gh[1]);
       m.position.set(gx, -0.02, gz);
@@ -152,13 +163,13 @@ function refreshFrontier() {
     labels[i].op = undefined; // ein neues Feld: Verdeckung sofort neu prüfen
     labels[i].x = x;
     labels[i].z = z;
-    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.bonus ? '★' : '', c.turn === 2 ? '✦' : '']
+    labels[i].el.textContent = [nums && (c.g > 0 || c.turn < 2) ? '+' + c.g : '', c.star && stars ? '★' : '', c.turn === 2 ? '✦' : '']
       .filter(Boolean)
       .join(' ');
     labels[i].el.classList.toggle('bare', !nums);
     labels[i].el.classList.toggle('fresh', c.turn === 2);
     labels[i].el.classList.toggle('best', c.best);
-    labels[i].el.classList.toggle('bonus', !!c.bonus);
+    labels[i].el.classList.toggle('bonus', !!c.star && stars);
     labels[i].el.classList.toggle('goal', !!c.goal);
   });
   for (let i = cells.length; i < labels.length; i++) labels[i].el.hidden = true;

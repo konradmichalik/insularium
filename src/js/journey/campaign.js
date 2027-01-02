@@ -46,7 +46,7 @@ const GOALS = {
 /* Fahnen auf den Feldern sind eine Starthilfe: Auf den ersten beiden Inseln zeigen sie, welches Feld dem Ziel dient.
    Danach weiß man, worauf es ankommt, und sucht den Weg zum Ziel selbst. */
 const FLAG_ISLES = 2;
-const flagsHere = () => !!camp && DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES;
+const flagsHere = () => !!camp && (helpLevel() === 'mid' ? DEST.findIndex(d => d.type === camp.type) < FLAG_ISLES : helpLevel() === 'easy');
 const goalText = g => GOALS[g[0]].text(g);
 // bei verfehltem Ziel: woran es lag, in einem Satz
 function goalMiss(g) {
@@ -72,7 +72,9 @@ function goalHow(g) {
     count: 'Es zählt jede Kachel dieser Landschaft, egal wo sie liegt.',
     score: 'Nachbarn, Aufträge und am Ende die Gebiete bringen Punkte.',
     kinds: 'Gleiche Kacheln aneinander, am Rand verschiedene Nachbarn.',
-    quests: 'Aufträge sind die hellen Karten oben. Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.',
+    quests:
+      'Aufträge sind die hellen Karten oben.' +
+      (starsOn() ? ' Ein ★ auf einem freien Feld heißt: Hier erfüllt deine Kachel einen davon.' : ''),
     find: R ? `Dazu braucht es: ${R.how || `${TYPES[R.type].name} neben ${TYPES[R.near].name}`}.` : '',
     move: 'Nachbarn, Verwandlungen und Aufträge eines Zugs zählen zusammen.',
     lands: 'Je Landschaft müssen mindestens drei gleiche Kacheln aneinander liegen.'
@@ -152,6 +154,9 @@ function checkGoal() {
 }
 // nach jedem Zug: einmalige Tipps, dann prüfen, ob das Ziel der Etappe erreicht ist
 on('placed', ({ before }) => {
+  // wer die Waldinsel schon länger hinter sich hat, erfährt es hier einmal
+  if (!demo && !tut && helpOpen() && !(mode === 'camp' && camp && camp.type === 'wald'))
+    tipOnce('help', 'Neu in den Einstellungen: Unter Schwierigkeit wählst du, wie viel Hilfe auf den Feldern steht.');
   if (!demo && !tut) {
     if (questsDone > before.questsDone)
       tipOnce('quest', 'Auftrag erfüllt: Das bringt 30 Punkte und eine Kachel. Tippe eine Karte an, um mehr zu sehen.');
@@ -179,7 +184,7 @@ on('newGame', () => {
 let voyageT = 0;
 /* Der Lernpfad: Ankunft (legen, Zahlen, Verwandlung), Waldinsel (Ziel, Fahnen, Gebiete), danach nimmt jede Insel eine Hilfe weg oder gibt etwas dazu */
 const ISLE_RULE = {
-  wiese: 'Ab hier ohne Zahlen auf den Feldern. Was deine Kachel mag, steht unten bei ihr.',
+  wiese: 'Ab hier ohne Zahlen auf den Feldern. Wie viel Hilfe du möchtest, wählst du jetzt in den Einstellungen.',
   feld: 'Ab hier ohne Fahnen. Den Weg zum Ziel findest du selbst.'
 };
 function voyage(type, i) {
@@ -197,7 +202,8 @@ function voyage(type, i) {
   $('voyageSky').textContent = `Etappe ${i + 1} · ${sky[0]} ${sky[1]}` + (S ? ` · ${S.note}` : ' · im Licht der Laternen');
   $('voyageGoal').textContent = 'Ziel: ' + goalText(st.goal);
   // was sich ab dieser Insel am Spiel ändert, sagt immer die Überfahrt: je Insel höchstens eine Sache
-  const rule = first ? ISLE_RULE[type] : '';
+  const rule = first && helpLevel() === 'mid' ? ISLE_RULE[type] : '';
+  if (rule && type === 'wiese') (stats.tips = stats.tips || {}).help = 1; // die Wahl der Schwierigkeit ist damit angekündigt
   $('voyageRule').hidden = !rule;
   $('voyageRule').textContent = rule || '';
   // eine neue Insel stellt vor, was auf ihr entstehen kann
