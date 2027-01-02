@@ -24,9 +24,10 @@ function openScore() {
     landSum = over ? 0 : land.reduce((n, a) => n + a.value, 0),
     total = score + landSum,
     medals = (C.medals || []).map((v, i) => [MEDAL_NAMES[i], v]).reverse(), // Bronze zuerst
-    have = medals.filter(m => total >= m[1]).pop(),
+    aim = mode === 'camp' && camp && !campHit, // Medaillen gibt es erst mit erreichtem Ziel
+    have = aim ? undefined : medals.filter(m => total >= m[1]).pop(),
     next = medals.find(m => total < m[1]),
-    best = stats.bestBy[mode] || 0;
+    best = mode === 'camp' && camp ? stageBest(camp.type, camp.i) : stats.bestBy[mode] || 0;
   $('scoreKicker').textContent = C.name;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
@@ -44,11 +45,13 @@ function openScore() {
       return row;
     })
   );
-  $('scoreNote').textContent = next
-    ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
-    : medals.length
-      ? 'Die höchste Auszeichnung ist erreicht.'
-      : '';
+  $('scoreNote').textContent = aim
+    ? 'Eine Medaille gibt es, sobald das Ziel der Etappe erreicht ist.'
+    : next
+      ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
+      : medals.length
+        ? 'Die höchste Auszeichnung ist erreicht.'
+        : '';
   // Balken und Zeilen: jede Quelle mit ihrem Anteil
   const plus = PTS_KINDS.filter(K => pts[K.key] > 0),
     sum = plus.reduce((n, K) => n + pts[K.key], 0) || 1;
@@ -78,7 +81,7 @@ function openScore() {
   $('medalHead').hidden = $('medalRow').hidden = !medals.length;
   $('medalRow').replaceChildren(
     ...medals.map(m => {
-      const box = sheetEl('div', 'medalBox' + (total >= m[1] ? ' on' : '')),
+      const box = sheetEl('div', 'medalBox' + (!aim && total >= m[1] ? ' on' : '')),
         seal = sheetEl('span', 'sheetSeal small ' + m[0].toLowerCase(), m[0][0]);
       box.append(seal, sheetEl('b', '', m[0]), sheetEl('small', '', 'ab ' + m[1]));
       return box;

@@ -351,3 +351,10 @@ first child. Gold buttons are reserved for the main action.
 `celebrate()` shows at most two messages above the tray, always equally wide (`css/03-cheers.css`). The seal shows a picture whenever the event
 has one: the quest as on its card (`questPic()`/`questSign()`), the discovery, the visitor, the island of the stage, the medal. Signs are left
 for what has no picture: seasons, the storm and the score or special quests, which use the same badge as their card.
+
+## Stage medals
+
+Each stage carries `medals: [gold, silver, bronze]` in `data/journey.js`. `MODES.camp.medals` hands out those of the current stage, so the score
+sheet and the result card treat a stage like any other mode. `stageTier()` derives the medal from the stored best score (`stats.campBest`), nothing
+extra is saved; a medal needs the goal. The values are percentiles of 100 simulated games per stage that reached the goal (about 25, 55 and
+90), so check them again whenever scoring changes. One colour code everywhere: green for done, then bronze, silver, gold (`css/28-stage-medals.css`).

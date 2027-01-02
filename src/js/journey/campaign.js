@@ -1,11 +1,19 @@
 /* ---------- Die Reise im Spiel: Etappen starten, Ziele prüfen, Entdeckungen freischalten ---------- */
 let camp = null,
   campHit = false,
+  campAgain = false, // eine schon geschaffte Etappe noch einmal, auf der Jagd nach der nächsten Medaille
   campNews = '', // was die geschaffte Etappe freigeschaltet hat, für die Abschlusskarte
   campMove = 0; // bester einzelner Zug dieser Etappe
 function campDone(t, i) {
   return !!(stats.camp && stats.camp[t] && stats.camp[t][i]);
 }
+/* Medaille einer geschafften Etappe nach ihrem Bestwert: 0 nur geschafft, 1 Bronze, 2 Silber, 3 Gold */
+const tierOf = (ms, n) => ms.filter(v => n >= v).length,
+  stageBest = (t, i) => ((stats.campBest || {})[t] || [])[i] || 0,
+  stageTier = (t, i) => (campDone(t, i) ? tierOf(STAGES[t][i].medals, stageBest(t, i)) : 0),
+  tierName = n => MEDAL_NAMES[3 - n] || '',
+  // „Silber ab 1400“: was als Nächstes zu holen ist; leer, wenn Gold erreicht ist
+  nextMedal = (ms, tier) => (tier < 3 ? `${tierName(tier + 1)} ab ${ms[2 - tier]}` : '');
 function reached(t) {
   const i = DEST.findIndex(d => d.type === t);
   return i <= 0 || campDone(DEST[i - 1].type, 0);
@@ -83,6 +91,7 @@ function startStage(type, i) {
   $('journal').hidden = true;
   menu.hidden = true;
   camp = { type, i };
+  campAgain = campDone(type, i);
   MODES.camp.name = `${destOf(type).name} · Etappe ${i + 1}`;
   newGame('camp');
   startMusic();
@@ -225,10 +234,4 @@ function voyage(type, i) {
     },
     RM ? 0 : 420
   );
-}
-
-/* Ist das Etappenziel erreicht, zeigt der Chip, was es noch zu holen gibt: den eigenen Bestwert dieser Etappe */
-function campBest() {
-  const best = ((stats.campBest || {})[camp.type] || [])[camp.i] || 0;
-  return best > score ? ` · Bestwert ${best}` : best ? ' · neuer Bestwert' : ' · jetzt Punkte sammeln';
 }

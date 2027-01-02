@@ -48,7 +48,7 @@ function renderActs(start) {
     pips.setAttribute('aria-label', `${[0, 1, 2].filter(k => campDone(camp.type, k)).length} von 3 Etappen dieser Insel`);
     for (let k = 0; k < 3; k++) {
       const p = document.createElement('i');
-      if (campDone(camp.type, k)) p.className = k === camp.i && ok ? 'on now' : 'on';
+      if (campDone(camp.type, k)) p.className = `on t${stageTier(camp.type, k)}` + (k === camp.i && ok ? ' now' : '');
       pips.append(p);
     }
     row.append(pips);
@@ -275,12 +275,16 @@ function openJournal() {
             const st = STAGES[t][k],
               pip = el(
                 'i',
-                (campDone(t, k) ? 'on' : here && nx.i === k ? 'now' : '') + (freshKeys.includes(t + k) ? ' fresh' : ''),
+                (campDone(t, k) ? `on t${stageTier(t, k)}` : here && nx.i === k ? 'now' : '') + (freshKeys.includes(t + k) ? ' fresh' : ''),
                 open ? stageSky(st)[0] : ''
               );
             pips.append(pip);
           });
-          pips.setAttribute('aria-label', `${[0, 1, 2].filter(k => campDone(t, k)).length} von 3 Etappen geschafft`);
+          pips.setAttribute(
+            'aria-label',
+            `${[0, 1, 2].filter(k => campDone(t, k)).length} von 3 Etappen geschafft` +
+              [0, 1, 2].map(k => (stageTier(t, k) ? `, Etappe ${k + 1}: ${tierName(stageTier(t, k))}` : '')).join('')
+          );
           head.append(el('b', 'rtName', secret ? '? ? ?' : d.name), pips);
           body.append(head);
           if (!open) {
@@ -403,8 +407,24 @@ function openIsle(type) {
         foot = document.createElement('small');
       top.textContent = `${sky[0]} Etappe ${k + 1} · ${sky[1]}`;
       txt.textContent = open ? goalText(st.goal) : '…';
-      foot.textContent = done ? '✓ geschafft' : free ? 'Spielen' : !open ? 'verschlossen' : `nach Etappe ${k}`;
+      // eine geschaffte Etappe zeigt ihre Medaille und was beim nächsten Besuch zu holen ist
+      const tier = stageTier(type, k),
+        best = stageBest(type, k);
+      if (done) b.classList.add('t' + tier);
+      foot.textContent = done
+        ? tier
+          ? `⬢ ${tierName(tier)}${best ? ' · ' + best : ''}`
+          : '✓ geschafft'
+        : free
+          ? 'Spielen'
+          : !open
+            ? 'verschlossen'
+            : `nach Etappe ${k}`;
       b.append(top, txt, foot);
+      if (done)
+        b.append(
+          Object.assign(document.createElement('small'), { className: 'again', textContent: nextMedal(st.medals, tier) || 'Noch einmal' })
+        );
       const opens = stageOpens(type, k).length;
       if (opens && !done) {
         // Vorschau: was diese Etappe bringt, ohne die Namen zu verraten

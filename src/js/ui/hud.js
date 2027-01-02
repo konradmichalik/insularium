@@ -16,7 +16,7 @@ function renderEnd(record, animate, tripFrom, count) {
   $('doneText').hidden = !$('doneText').textContent;
   $('dsTiles').textContent = placed;
   $('dsQuests').textContent = questsDone;
-  $('dsBest').textContent = stats.bestBy[mode] || score;
+  $('dsBest').textContent = (mode === 'camp' && camp ? stageBest(camp.type, camp.i) : stats.bestBy[mode]) || score; // auf der Reise zählt der Bestwert dieser Etappe
   const box = $('done'),
     m = $('doneMedal');
   m.className = 'medal ' + (['gold', 'silver', 'bronze'][mi] || 'plain');
@@ -33,7 +33,11 @@ function renderEnd(record, animate, tripFrom, count) {
       m.setAttribute('aria-label', 'Ziel verfehlt');
     }
     missed = !ok2;
-    $('doneText').hidden = true; // Ziel und Stand stehen in der Etappen-Zeile
+    // Ziel und Stand stehen in der Etappen-Zeile; hier steht, welche Medaille die Punkte bringen und was zur nächsten fehlt
+    $('doneText').textContent = medal
+      ? `${medal[0]} erreicht` + (nextM ? ` · ${nextM[0]} ab ${nextM[1]} Punkten` : '')
+      : `${nextM[0]} gibt es ab ${nextM[1]} Punkten`;
+    $('doneText').hidden = missed;
   }
   box.classList.toggle('missed', missed);
   // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
@@ -44,16 +48,18 @@ function renderEnd(record, animate, tripFrom, count) {
   {
     const failed = mode === 'camp' && camp && !(campHit || goalHave(stageNow().goal) >= stageNow().goal[2]);
     const journeyDone = !failed && mode === 'camp' && !nextStage();
-    $('again').textContent = failed
-      ? 'Noch einmal'
-      : journeyDone
-        ? 'Die Reise vollenden'
-        : trip && nextStage()
-          ? 'Weiterreisen'
-          : mode === 'daily'
-            ? 'Noch einmal'
-            : 'Neue Insel';
-    $('again').dataset.go = failed || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
+    const chase = !failed && mode === 'camp' && camp && campAgain && !!nextM; // Wiederbesuch: gleich der nächste Versuch, die Reisekarte liegt daneben
+    $('again').textContent =
+      failed || chase
+        ? 'Noch einmal'
+        : journeyDone
+          ? 'Die Reise vollenden'
+          : trip && nextStage()
+            ? 'Weiterreisen'
+            : mode === 'daily'
+              ? 'Noch einmal'
+              : 'Neue Insel';
+    $('again').dataset.go = failed || chase || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
   }
   clearInterval(countTimer);
   const out = $('doneScore'),
@@ -196,9 +202,9 @@ function hud() {
   tag.title = 'Spielart erklären';
   tag.textContent =
     mode === 'camp' && camp
-      ? (st =>
-          `${stageSky(st)[0]} ${goalText(st.goal)} · ${campHit ? '✓' : Math.min(goalHave(st.goal), st.goal[2]) + '/' + st.goal[2]}` +
-          (campHit ? campBest() : ''))(stageNow())
+      ? (st => `${stageSky(st)[0]} ${goalText(st.goal)} · ${campHit ? '✓' : Math.min(goalHave(st.goal), st.goal[2]) + '/' + st.goal[2]}`)(
+          stageNow()
+        )
       : mode === 'daily'
         ? `Insel des Tages · ${dailyRule(runBase).short}`
         : mode === 'storm'
@@ -211,18 +217,21 @@ function hud() {
     const st = stageNow(),
       need = st.goal[2],
       have = Math.min(goalHave(st.goal), need),
+      // ist das Ziel erreicht, führt dieselbe Karte weiter zur nächsten Medaille
+      sum = score + (over ? 0 : areaSum()),
+      tier = tierOf(st.medals, sum),
       mk = (el, cls, text) => Object.assign(document.createElement(el), { className: cls, textContent: text || '' }),
       body = mk('span', 'goalBody'),
       bar = mk('span', 'goalBar'),
       fill = mk('i');
-    tag.className = 'tag goal' + (campHit ? ' hit' : '');
+    tag.className = 'tag goal' + (campHit ? ` hit t${tier}` : '');
     tag.title = 'Ziel erklären';
     tag.textContent = '';
-    fill.style.width = (campHit ? 100 : Math.round((have / need) * 100)) + '%';
+    fill.style.width = Math.round((campHit ? (tier < 3 ? sum / st.medals[2 - tier] : 1) : have / need) * 100) + '%';
     bar.append(fill);
     body.append(
-      mk('small', '', campHit ? 'Ziel erreicht' : `Ziel der Etappe · ${stageSky(st)[1]}`),
-      mk('b', '', campHit ? 'Jetzt zählt jeder weitere Punkt' + campBest().replace(' · jetzt Punkte sammeln', '') : goalText(st.goal))
+      mk('small', '', campHit ? 'Ziel erreicht' + (tier ? ` · ${tierName(tier)}` : '') : `Ziel der Etappe · ${stageSky(st)[1]}`),
+      mk('b', '', campHit ? (tier < 3 ? nextMedal(st.medals, tier) + ' Punkten' : 'Mehr geht nicht') : goalText(st.goal))
     );
     tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
   }

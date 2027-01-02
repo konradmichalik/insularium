@@ -51,10 +51,14 @@ function openBests() {
       for (let i = 0; i < 3; i++) {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
-          cell = mk('span', 'bestStep' + (done ? ' done' : ''));
+          tier = stageTier(d.type, i),
+          cell = mk('span', 'bestStep' + (done ? ' done t' + tier : ''));
         cell.append(mk('i', '', stageSky(STAGES[d.type][i])[0]), mk('small', '', v ? String(v) : '')); // dieselben Sechsecke wie auf der Reisekarte
         cell.setAttribute('role', 'img');
-        cell.setAttribute('aria-label', `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}`);
+        cell.setAttribute(
+          'aria-label',
+          `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}${tier ? ', ' + tierName(tier) : ''}`
+        );
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }

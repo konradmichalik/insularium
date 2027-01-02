@@ -1,0 +1,38 @@
+/* ---------- Medaillen je Etappe: dieselbe Farbe auf Reisekarte, Insel, Bestwerten und Abschlusskarte; grün heißt geschafft, noch ohne Medaille ---------- */
+.rtPips i.t0,
+.bestStep.t0 i,
+.actPips i.t0 {
+  background: linear-gradient(160deg, #a8d07f, #6ba849);
+}
+.rtPips i.t1,
+.bestStep.t1 i,
+.actPips i.t1,
+.goal.hit.t1 .goalIco {
+  background: linear-gradient(160deg, #f0b58c, #c27a4a);
+}
+.rtPips i.t2,
+.bestStep.t2 i,
+.actPips i.t2,
+.goal.hit.t2 .goalIco {
+  background: linear-gradient(160deg, #f1f5f6, #aebcc2);
+}
+.rtPips i.t3,
+.bestStep.t3 i,
+.actPips i.t3,
+.goal.hit.t3 .goalIco {
+  background: linear-gradient(160deg, #ffe58a, #e9b93a);
+}
+.jrStage.done.t1 small {
+  color: #eeb48d;
+}
+.jrStage.done.t2 small {
+  color: #d3dde0;
+}
+.jrStage.done.t3 small {
+  color: #f6d873;
+}
+.jrStage.done small.again {
+  margin-top: 0;
+  font-weight: 500;
+  color: #c9d8d6;
+}

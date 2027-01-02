@@ -6955,6 +6955,44 @@ body.touring #cheers {
 #milesBox.settings.settings .dlgSky h2 {
   font-size: 22px; /* langes Wort: wächst mit „Große Schrift“ nicht mit, sonst stößt es an die Medaillen */
 }
+/* ---------- Medaillen je Etappe: dieselbe Farbe auf Reisekarte, Insel, Bestwerten und Abschlusskarte; grün heißt geschafft, noch ohne Medaille ---------- */
+.rtPips i.t0,
+.bestStep.t0 i,
+.actPips i.t0 {
+  background: linear-gradient(160deg, #a8d07f, #6ba849);
+}
+.rtPips i.t1,
+.bestStep.t1 i,
+.actPips i.t1,
+.goal.hit.t1 .goalIco {
+  background: linear-gradient(160deg, #f0b58c, #c27a4a);
+}
+.rtPips i.t2,
+.bestStep.t2 i,
+.actPips i.t2,
+.goal.hit.t2 .goalIco {
+  background: linear-gradient(160deg, #f1f5f6, #aebcc2);
+}
+.rtPips i.t3,
+.bestStep.t3 i,
+.actPips i.t3,
+.goal.hit.t3 .goalIco {
+  background: linear-gradient(160deg, #ffe58a, #e9b93a);
+}
+.jrStage.done.t1 small {
+  color: #eeb48d;
+}
+.jrStage.done.t2 small {
+  color: #d3dde0;
+}
+.jrStage.done.t3 small {
+  color: #f6d873;
+}
+.jrStage.done small.again {
+  margin-top: 0;
+  font-weight: 500;
+  color: #c9d8d6;
+}
 </style>
 </head>
 <body>
@@ -7284,6 +7322,6 @@ body.touring #cheers {
 <script>setTimeout(function () { var l = document.getElementById("loader"); if (l && !window.THREE) { l.hidden = true; var f = document.getElementById("fail"); f.textContent = "Das Spiel konnte nicht geladen werden. Bitte Verbindung prüfen und erneut öffnen."; f.hidden = false; } }, 12000);</script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="game.js?v=c15ebf80"></script>
+<script src="game.js?v=fdf63a86"></script>
 </body>
 </html>

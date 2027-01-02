@@ -8242,7 +8242,7 @@ function renderActs(start) {
     pips.setAttribute('aria-label', `${[0, 1, 2].filter(k => campDone(camp.type, k)).length} von 3 Etappen dieser Insel`);
     for (let k = 0; k < 3; k++) {
       const p = document.createElement('i');
-      if (campDone(camp.type, k)) p.className = k === camp.i && ok ? 'on now' : 'on';
+      if (campDone(camp.type, k)) p.className = `on t${stageTier(camp.type, k)}` + (k === camp.i && ok ? ' now' : '');
       pips.append(p);
     }
     row.append(pips);
@@ -8469,12 +8469,16 @@ function openJournal() {
             const st = STAGES[t][k],
               pip = el(
                 'i',
-                (campDone(t, k) ? 'on' : here && nx.i === k ? 'now' : '') + (freshKeys.includes(t + k) ? ' fresh' : ''),
+                (campDone(t, k) ? `on t${stageTier(t, k)}` : here && nx.i === k ? 'now' : '') + (freshKeys.includes(t + k) ? ' fresh' : ''),
                 open ? stageSky(st)[0] : ''
               );
             pips.append(pip);
           });
-          pips.setAttribute('aria-label', `${[0, 1, 2].filter(k => campDone(t, k)).length} von 3 Etappen geschafft`);
+          pips.setAttribute(
+            'aria-label',
+            `${[0, 1, 2].filter(k => campDone(t, k)).length} von 3 Etappen geschafft` +
+              [0, 1, 2].map(k => (stageTier(t, k) ? `, Etappe ${k + 1}: ${tierName(stageTier(t, k))}` : '')).join('')
+          );
           head.append(el('b', 'rtName', secret ? '? ? ?' : d.name), pips);
           body.append(head);
           if (!open) {
@@ -8597,8 +8601,24 @@ function openIsle(type) {
         foot = document.createElement('small');
       top.textContent = `${sky[0]} Etappe ${k + 1} · ${sky[1]}`;
       txt.textContent = open ? goalText(st.goal) : '…';
-      foot.textContent = done ? '✓ geschafft' : free ? 'Spielen' : !open ? 'verschlossen' : `nach Etappe ${k}`;
+      // eine geschaffte Etappe zeigt ihre Medaille und was beim nächsten Besuch zu holen ist
+      const tier = stageTier(type, k),
+        best = stageBest(type, k);
+      if (done) b.classList.add('t' + tier);
+      foot.textContent = done
+        ? tier
+          ? `⬢ ${tierName(tier)}${best ? ' · ' + best : ''}`
+          : '✓ geschafft'
+        : free
+          ? 'Spielen'
+          : !open
+            ? 'verschlossen'
+            : `nach Etappe ${k}`;
       b.append(top, txt, foot);
+      if (done)
+        b.append(
+          Object.assign(document.createElement('small'), { className: 'again', textContent: nextMedal(st.medals, tier) || 'Noch einmal' })
+        );
       const opens = stageOpens(type, k).length;
       if (opens && !done) {
         // Vorschau: was diese Etappe bringt, ohne die Namen zu verraten
@@ -8802,10 +8822,14 @@ function openBests() {
       for (let i = 0; i < 3; i++) {
         const v = stats.campBest && stats.campBest[d.type] && stats.campBest[d.type][i],
           done = campDone(d.type, i),
-          cell = mk('span', 'bestStep' + (done ? ' done' : ''));
+          tier = stageTier(d.type, i),
+          cell = mk('span', 'bestStep' + (done ? ' done t' + tier : ''));
         cell.append(mk('i', '', stageSky(STAGES[d.type][i])[0]), mk('small', '', v ? String(v) : '')); // dieselben Sechsecke wie auf der Reisekarte
         cell.setAttribute('role', 'img');
-        cell.setAttribute('aria-label', `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}`);
+        cell.setAttribute(
+          'aria-label',
+          `Etappe ${i + 1}: ${v ? v + ' Punkte' : done ? 'geschafft' : 'offen'}${tier ? ', ' + tierName(tier) : ''}`
+        );
         cell.title = v ? `Bester Wert: ${v} Punkte` : done ? 'Geschafft, bevor Bestwerte je Etappe gezählt wurden' : 'Noch nicht geschafft';
         steps.append(cell);
       }
@@ -9523,46 +9547,51 @@ const DEST = [
   { type: 'wasser', name: 'Seeninsel' },
   { type: 'wueste', name: 'Wüsteninsel' }
 ];
+/* medals: Gold, Silber, Bronze nach Punkten, wie bei den Spielarten. Die Werte stammen aus je 100 simulierten Partien, die das Ziel erreichten:
+   Bronze schaffen drei von vier, Silber knapp die Hälfte, Gold etwa jede zehnte. Nach Änderungen an der Wertung neu prüfen. */
 const STAGES = {
   wald: [
-    { season: 'spring', goal: ['area', 'wald', 8] },
-    { season: 'autumn', goal: ['score', '', 1250] },
-    { night: true, goal: ['find', 'Glühwürmchenhain', 12] }
+    { season: 'spring', goal: ['area', 'wald', 8], medals: [1650, 1400, 1050] },
+    { season: 'autumn', goal: ['score', '', 1250], medals: [2200, 1800, 1500] },
+    { night: true, goal: ['find', 'Glühwürmchenhain', 12], medals: [1250, 1050, 800] }
   ],
   wiese: [
-    { season: 'summer', goal: ['area', 'wiese', 8] },
-    { season: 'winter', goal: ['kinds', '', 4] },
-    { season: 'spring', goal: ['lands', '', 3] }
+    { season: 'summer', goal: ['area', 'wiese', 8], medals: [1900, 1550, 1250] },
+    { season: 'winter', goal: ['kinds', '', 4], medals: [1650, 1400, 1050] },
+    { season: 'spring', goal: ['lands', '', 3], medals: [1950, 1600, 1300] }
   ],
   feld: [
-    { season: 'summer', goal: ['area', 'feld', 12] },
-    { season: 'spring', goal: ['find', 'Kornspeicher', 8] },
-    { season: 'autumn', goal: ['move', '', 70] }
+    { season: 'summer', goal: ['area', 'feld', 12], medals: [2450, 2150, 1900] },
+    { season: 'spring', goal: ['find', 'Kornspeicher', 8], medals: [2050, 1700, 1450] },
+    { season: 'autumn', goal: ['move', '', 70], medals: [2000, 1800, 1500] }
   ],
   dorf: [
-    { season: 'spring', goal: ['area', 'dorf', 10] },
-    { season: 'summer', goal: ['score', '', 1250] },
-    { night: true, goal: ['find', 'Laternenfest', 7] }
+    { season: 'spring', goal: ['area', 'dorf', 10], medals: [1600, 1250, 950] },
+    { season: 'summer', goal: ['score', '', 1250], medals: [1900, 1700, 1400] },
+    { night: true, goal: ['find', 'Laternenfest', 7], medals: [1100, 900, 700] }
   ],
   berg: [
-    { season: 'winter', goal: ['area', 'berg', 10] },
-    { season: 'summer', goal: ['score', '', 1400] },
-    { night: true, goal: ['quests', '', 5] }
+    { season: 'winter', goal: ['area', 'berg', 10], medals: [2550, 2200, 1850] },
+    { season: 'summer', goal: ['score', '', 1400], medals: [2200, 1900, 1650] },
+    { night: true, goal: ['quests', '', 5], medals: [1850, 1600, 1400] }
   ],
   wasser: [
-    { season: 'summer', goal: ['area', 'wasser', 11] },
-    { season: 'autumn', goal: ['find', 'Regatta', 5] },
-    { season: 'winter', goal: ['score', '', 1150] }
+    { season: 'summer', goal: ['area', 'wasser', 11], medals: [1800, 1450, 1100] },
+    { season: 'autumn', goal: ['find', 'Regatta', 5], medals: [1700, 1400, 1050] },
+    { season: 'winter', goal: ['score', '', 1150], medals: [1800, 1450, 1300] }
   ],
   wueste: [
-    { season: 'summer', goal: ['area', 'wueste', 8] },
-    { season: 'spring', goal: ['find', 'Dünenmeer', 3] },
-    { night: true, goal: ['find', 'Oase', 3] }
+    { season: 'summer', goal: ['area', 'wueste', 8], medals: [1550, 1300, 1000] },
+    { season: 'spring', goal: ['find', 'Dünenmeer', 3], medals: [1500, 1200, 1000] },
+    { night: true, goal: ['find', 'Oase', 3], medals: [1100, 950, 750] }
   ]
 };
 MODES.camp = {
   name: 'Reise',
   info: '',
+  get medals() {
+    return camp ? STAGES[camp.type][camp.i].medals : [];
+  },
   deck: 20,
   quests: 3,
   bonus: true,
@@ -9599,11 +9628,19 @@ const MILESTONES = [
 /* ---------- Die Reise im Spiel: Etappen starten, Ziele prüfen, Entdeckungen freischalten ---------- */
 let camp = null,
   campHit = false,
+  campAgain = false, // eine schon geschaffte Etappe noch einmal, auf der Jagd nach der nächsten Medaille
   campNews = '', // was die geschaffte Etappe freigeschaltet hat, für die Abschlusskarte
   campMove = 0; // bester einzelner Zug dieser Etappe
 function campDone(t, i) {
   return !!(stats.camp && stats.camp[t] && stats.camp[t][i]);
 }
+/* Medaille einer geschafften Etappe nach ihrem Bestwert: 0 nur geschafft, 1 Bronze, 2 Silber, 3 Gold */
+const tierOf = (ms, n) => ms.filter(v => n >= v).length,
+  stageBest = (t, i) => ((stats.campBest || {})[t] || [])[i] || 0,
+  stageTier = (t, i) => (campDone(t, i) ? tierOf(STAGES[t][i].medals, stageBest(t, i)) : 0),
+  tierName = n => MEDAL_NAMES[3 - n] || '',
+  // „Silber ab 1400“: was als Nächstes zu holen ist; leer, wenn Gold erreicht ist
+  nextMedal = (ms, tier) => (tier < 3 ? `${tierName(tier + 1)} ab ${ms[2 - tier]}` : '');
 function reached(t) {
   const i = DEST.findIndex(d => d.type === t);
   return i <= 0 || campDone(DEST[i - 1].type, 0);
@@ -9681,6 +9718,7 @@ function startStage(type, i) {
   $('journal').hidden = true;
   menu.hidden = true;
   camp = { type, i };
+  campAgain = campDone(type, i);
   MODES.camp.name = `${destOf(type).name} · Etappe ${i + 1}`;
   newGame('camp');
   startMusic();
@@ -9823,12 +9861,6 @@ function voyage(type, i) {
     },
     RM ? 0 : 420
   );
-}
-
-/* Ist das Etappenziel erreicht, zeigt der Chip, was es noch zu holen gibt: den eigenen Bestwert dieser Etappe */
-function campBest() {
-  const best = ((stats.campBest || {})[camp.type] || [])[camp.i] || 0;
-  return best > score ? ` · Bestwert ${best}` : best ? ' · neuer Bestwert' : ' · jetzt Punkte sammeln';
 }
 /* ---------- insularium teilen: Bild aus der laufenden Szene, Link und QR-Code ---------- */
 // die Adresse, unter der das Spiel gerade läuft; außerhalb von GitHub Pages (Artifact, lokale Datei) die veröffentlichte
@@ -10206,7 +10238,7 @@ function renderEnd(record, animate, tripFrom, count) {
   $('doneText').hidden = !$('doneText').textContent;
   $('dsTiles').textContent = placed;
   $('dsQuests').textContent = questsDone;
-  $('dsBest').textContent = stats.bestBy[mode] || score;
+  $('dsBest').textContent = (mode === 'camp' && camp ? stageBest(camp.type, camp.i) : stats.bestBy[mode]) || score; // auf der Reise zählt der Bestwert dieser Etappe
   const box = $('done'),
     m = $('doneMedal');
   m.className = 'medal ' + (['gold', 'silver', 'bronze'][mi] || 'plain');
@@ -10223,7 +10255,11 @@ function renderEnd(record, animate, tripFrom, count) {
       m.setAttribute('aria-label', 'Ziel verfehlt');
     }
     missed = !ok2;
-    $('doneText').hidden = true; // Ziel und Stand stehen in der Etappen-Zeile
+    // Ziel und Stand stehen in der Etappen-Zeile; hier steht, welche Medaille die Punkte bringen und was zur nächsten fehlt
+    $('doneText').textContent = medal
+      ? `${medal[0]} erreicht` + (nextM ? ` · ${nextM[0]} ab ${nextM[1]} Punkten` : '')
+      : `${nextM[0]} gibt es ab ${nextM[1]} Punkten`;
+    $('doneText').hidden = missed;
   }
   box.classList.toggle('missed', missed);
   // Nur die Reise führt zur Reisekarte und weiter zur nächsten Etappe; jede andere Spielart bleibt bei sich
@@ -10234,16 +10270,18 @@ function renderEnd(record, animate, tripFrom, count) {
   {
     const failed = mode === 'camp' && camp && !(campHit || goalHave(stageNow().goal) >= stageNow().goal[2]);
     const journeyDone = !failed && mode === 'camp' && !nextStage();
-    $('again').textContent = failed
-      ? 'Noch einmal'
-      : journeyDone
-        ? 'Die Reise vollenden'
-        : trip && nextStage()
-          ? 'Weiterreisen'
-          : mode === 'daily'
-            ? 'Noch einmal'
-            : 'Neue Insel';
-    $('again').dataset.go = failed || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
+    const chase = !failed && mode === 'camp' && camp && campAgain && !!nextM; // Wiederbesuch: gleich der nächste Versuch, die Reisekarte liegt daneben
+    $('again').textContent =
+      failed || chase
+        ? 'Noch einmal'
+        : journeyDone
+          ? 'Die Reise vollenden'
+          : trip && nextStage()
+            ? 'Weiterreisen'
+            : mode === 'daily'
+              ? 'Noch einmal'
+              : 'Neue Insel';
+    $('again').dataset.go = failed || chase || !trip ? '' : journeyDone ? 'finale' : nextStage() ? 'next' : '';
   }
   clearInterval(countTimer);
   const out = $('doneScore'),
@@ -10386,9 +10424,9 @@ function hud() {
   tag.title = 'Spielart erklären';
   tag.textContent =
     mode === 'camp' && camp
-      ? (st =>
-          `${stageSky(st)[0]} ${goalText(st.goal)} · ${campHit ? '✓' : Math.min(goalHave(st.goal), st.goal[2]) + '/' + st.goal[2]}` +
-          (campHit ? campBest() : ''))(stageNow())
+      ? (st => `${stageSky(st)[0]} ${goalText(st.goal)} · ${campHit ? '✓' : Math.min(goalHave(st.goal), st.goal[2]) + '/' + st.goal[2]}`)(
+          stageNow()
+        )
       : mode === 'daily'
         ? `Insel des Tages · ${dailyRule(runBase).short}`
         : mode === 'storm'
@@ -10401,18 +10439,21 @@ function hud() {
     const st = stageNow(),
       need = st.goal[2],
       have = Math.min(goalHave(st.goal), need),
+      // ist das Ziel erreicht, führt dieselbe Karte weiter zur nächsten Medaille
+      sum = score + (over ? 0 : areaSum()),
+      tier = tierOf(st.medals, sum),
       mk = (el, cls, text) => Object.assign(document.createElement(el), { className: cls, textContent: text || '' }),
       body = mk('span', 'goalBody'),
       bar = mk('span', 'goalBar'),
       fill = mk('i');
-    tag.className = 'tag goal' + (campHit ? ' hit' : '');
+    tag.className = 'tag goal' + (campHit ? ` hit t${tier}` : '');
     tag.title = 'Ziel erklären';
     tag.textContent = '';
-    fill.style.width = (campHit ? 100 : Math.round((have / need) * 100)) + '%';
+    fill.style.width = Math.round((campHit ? (tier < 3 ? sum / st.medals[2 - tier] : 1) : have / need) * 100) + '%';
     bar.append(fill);
     body.append(
-      mk('small', '', campHit ? 'Ziel erreicht' : `Ziel der Etappe · ${stageSky(st)[1]}`),
-      mk('b', '', campHit ? 'Jetzt zählt jeder weitere Punkt' + campBest().replace(' · jetzt Punkte sammeln', '') : goalText(st.goal))
+      mk('small', '', campHit ? 'Ziel erreicht' + (tier ? ` · ${tierName(tier)}` : '') : `Ziel der Etappe · ${stageSky(st)[1]}`),
+      mk('b', '', campHit ? (tier < 3 ? nextMedal(st.medals, tier) + ' Punkten' : 'Mehr geht nicht') : goalText(st.goal))
     );
     tag.append(mk('span', 'goalIco', campHit ? '✓' : ''), body, mk('span', 'goalNum', campHit ? '' : `${have} / ${need}`), bar);
   }
@@ -10542,9 +10583,10 @@ function openScore() {
     landSum = over ? 0 : land.reduce((n, a) => n + a.value, 0),
     total = score + landSum,
     medals = (C.medals || []).map((v, i) => [MEDAL_NAMES[i], v]).reverse(), // Bronze zuerst
-    have = medals.filter(m => total >= m[1]).pop(),
+    aim = mode === 'camp' && camp && !campHit, // Medaillen gibt es erst mit erreichtem Ziel
+    have = aim ? undefined : medals.filter(m => total >= m[1]).pop(),
     next = medals.find(m => total < m[1]),
-    best = stats.bestBy[mode] || 0;
+    best = mode === 'camp' && camp ? stageBest(camp.type, camp.i) : stats.bestBy[mode] || 0;
   $('scoreKicker').textContent = C.name;
   $('scoreSeal').textContent = have ? have[0][0] : '';
   $('scoreSeal').className = 'sheetSeal' + (have ? ' ' + have[0].toLowerCase() : '');
@@ -10562,11 +10604,13 @@ function openScore() {
       return row;
     })
   );
-  $('scoreNote').textContent = next
-    ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
-    : medals.length
-      ? 'Die höchste Auszeichnung ist erreicht.'
-      : '';
+  $('scoreNote').textContent = aim
+    ? 'Eine Medaille gibt es, sobald das Ziel der Etappe erreicht ist.'
+    : next
+      ? `Noch ${next[1] - total} bis ${next[0]}` + (remaining ? ` · ${remaining} ${remaining === 1 ? 'Kachel' : 'Kacheln'} übrig` : '')
+      : medals.length
+        ? 'Die höchste Auszeichnung ist erreicht.'
+        : '';
   // Balken und Zeilen: jede Quelle mit ihrem Anteil
   const plus = PTS_KINDS.filter(K => pts[K.key] > 0),
     sum = plus.reduce((n, K) => n + pts[K.key], 0) || 1;
@@ -10596,7 +10640,7 @@ function openScore() {
   $('medalHead').hidden = $('medalRow').hidden = !medals.length;
   $('medalRow').replaceChildren(
     ...medals.map(m => {
-      const box = sheetEl('div', 'medalBox' + (total >= m[1] ? ' on' : '')),
+      const box = sheetEl('div', 'medalBox' + (!aim && total >= m[1] ? ' on' : '')),
         seal = sheetEl('span', 'sheetSeal small ' + m[0].toLowerCase(), m[0][0]);
       box.append(seal, sheetEl('b', '', m[0]), sheetEl('small', '', 'ab ' + m[1]));
       return box;
@@ -13198,7 +13242,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'c15ebf80';
+const VERSION = 'fdf63a86';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },
