@@ -5864,7 +5864,7 @@ function showQuest(qu) {
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
       ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
-    qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type)
+    questPic(qu)
   );
 }
 function showInfo(title, text, prog, foot, img) {
@@ -5903,6 +5903,9 @@ function questOpen(X) {
   return campDone(X.isle, 2);
 }
 const questBadge = qu => (QUEST_EXTRA.find(X => X.kind === qu.kind) || {}).badge || '';
+// Zeichen und Bild eines Auftrags: Karte, Erklärung und Erfolgsmeldung zeigen dasselbe
+const questSign = qu => questBadge(qu) || (qu.kind === 'score' ? String(qu.n) : '★'),
+  questPic = qu => (qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type));
 /* Ein neuer Auftrag muss mit dem, womit bis zum Ende der Insel zu rechnen ist, zu schaffen sein: fordernd, aber nicht aussichtslos */
 const SCORE_STEPS = [20, 30, 40, 50, 60],
   SCORE_NEED = { 20: 3, 30: 5, 40: 8, 50: 10, 60: 12 }; // so viele Züge sollten für einen so hohen Zug mindestens bleiben
@@ -6225,10 +6228,11 @@ function discover(id, delay) {
   if (!RBY[id].rare) return; // einfache Entdeckungen nennt schon die Kachel selbst; die Karte oben bleibt Seltenem und Besonderem
   celebrate(
     RBY[id].name,
-    'Neue Entdeckung',
+    recipe(RBY[id]),
     delay,
-    (RBY[id].special ? 'Besondere Entdeckung · ' : RBY[id].rare ? 'Seltene Entdeckung · ' : 'Entdeckung · ') + recipe(RBY[id]),
-    '✦'
+    RBY[id].special ? 'Besondere Entdeckung' : 'Seltene Entdeckung',
+    '✦',
+    findImg(RBY[id].type, RBY[id].v)
   );
 }
 /* ---------- Die Insel als Ganzes: Kacheln setzen, neu aufbauen, Nachbarn und Ausmaße ---------- */
@@ -6622,7 +6626,9 @@ function toScreen(x, y, z) {
 }
 /* Zwischenerfolg: ein Siegel mit Sechseck-Konfetti, der neue Auftragszettel rutscht nach, der Sonnenbogen pulst */
 const fresh = new Set();
-function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
+/* Was im Siegel steht, folgt einer Regel: Gibt es zu dem Ereignis ein Bild (Auftrag, Entdeckung, Figur, Insel, Medaille), zeigt es dieses Bild.
+   Zeichen bleiben für das, was keines hat: Jahreszeit, Sturm und die ✦ der Verwandlungen. pic ist eine Bildadresse oder fertiges Markup. */
+function celebrate(title, reward, delay, kicker, glyph, pic) {
   if (demo) return;
   setTimeout(() => {
     if (over) return; // am Ende erzählt die Abschlusskarte, was erreicht wurde
@@ -6634,9 +6640,12 @@ function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
     burst.className = 'burst';
     seal.className = 'seal';
     txt.className = 'cheerText';
-    if (sealHtml) {
-      seal.className = 'seal medalSeal'; // eine Errungenschaft zeigt ihre Medaille statt eines Zeichens
-      seal.innerHTML = sealHtml;
+    if (pic && pic.startsWith('data:')) {
+      seal.className = 'seal picSeal';
+      seal.append(Object.assign(document.createElement('img'), { src: pic, alt: '' }));
+    } else if (pic) {
+      seal.className = 'seal ' + (pic.includes('sealIsle') ? 'picSeal' : 'medalSeal');
+      seal.innerHTML = pic;
     } else seal.textContent = glyph || '★';
     const tones = ['#F6CF57', '#7DBE5A', '#4FB0DC', '#E9806A', '#FBF8EE'];
     for (let k = 0; k < 14; k++) {
@@ -7196,13 +7205,13 @@ function placeTile(q, r) {
       score += 30;
       pts.quest += 30;
       popup(x, py, z, '★ +1 Kachel', true, 700 + i * 250);
-      celebrate(qu.text, '+1 Kachel · +30 Punkte', 500 + i * 900);
+      celebrate(qu.text, '+1 Kachel · +30 Punkte', 500 + i * 900, '', questSign(qu), questPic(qu));
       extra += ` Auftrag erfüllt: ${qu.text}, 1 Bonuskachel.`;
     } else {
       score += 60;
       pts.quest += 60;
       popup(x, py, z, '★ +60', true, 700 + i * 250);
-      celebrate(qu.text, '+60 Punkte', 500 + i * 900);
+      celebrate(qu.text, '+60 Punkte', 500 + i * 900, '', questSign(qu), questPic(qu));
       extra += ` Auftrag erfüllt: ${qu.text}, 60 Punkte.`;
     }
     py += 0.45;
@@ -7827,7 +7836,8 @@ function meetGreet() {
     (fresh ? 'Neu in den Begegnungen' : 'Schön, dich wiederzusehen') + (bonus ? ` · +${bonus} Punkte` : ''),
     0,
     'Begegnung',
-    '❖'
+    '❖',
+    meetThumb(f.type)
   );
   $('say').textContent = `Begegnung: ${E.name}.`;
   hud();
@@ -9708,16 +9718,24 @@ function checkGoal() {
           ? 'Eine Etappe noch bis zum Abschluss'
           : `${destOf(camp.type).name} vollendet`;
     campNews = first ? won : '';
-    celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★');
-    if (campOpened.length) celebrate(turnsText(campOpened.length), campOpened.map(R => R.name).join(' · '), 2000, 'Ab jetzt möglich', '✦');
+    celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★', `<span class="sealIsle">${miniIsle(camp.type)}</span>`);
+    if (campOpened.length)
+      celebrate(
+        turnsText(campOpened.length),
+        campOpened.map(R => R.name).join(' · '),
+        2000,
+        'Ab jetzt möglich',
+        '✦',
+        findImg(campOpened[0].type, campOpened[0].v)
+      );
     const newQuest = first && camp.i === 2 && QUEST_EXTRA.find(X => X.isle === camp.type);
     if (newQuest) {
       campNews += ` · neue Auftragsart: ${newQuest.name}`;
-      celebrate('Neue Auftragsart', newQuest.text, 2600, 'Freigeschaltet', '★');
+      celebrate('Neue Auftragsart', newQuest.text, 2600, 'Freigeschaltet', newQuest.badge);
     }
     if (first && camp.type === 'wasser' && camp.i === 0) {
       campNews += ' · neue Landschaft: Fluss';
-      celebrate('Neue Landschaft: Fluss', 'Ab der nächsten Insel im Beutel', 2600, 'Freigeschaltet', '≈');
+      celebrate('Neue Landschaft: Fluss', 'Ab der nächsten Insel im Beutel', 2600, 'Freigeschaltet', '≈', thumb('count', 'fluss'));
     }
   }
 }
@@ -10447,9 +10465,9 @@ function hud() {
           t.textContent = '★ ' + qu.text;
           const pic =
             qu.kind === 'score' || questBadge(qu)
-              ? Object.assign(document.createElement('span'), { className: 'qBadge', textContent: questBadge(qu) || qu.n })
-              : thumb(qu.kind, qu.type)
-                ? Object.assign(document.createElement('img'), { className: 'qImg', src: thumb(qu.kind, qu.type), alt: '' })
+              ? Object.assign(document.createElement('span'), { className: 'qBadge', textContent: questSign(qu) })
+              : questPic(qu)
+                ? Object.assign(document.createElement('img'), { className: 'qImg', src: questPic(qu), alt: '' })
                 : null;
           const col = document.createElement('span'),
             sh = document.createElement('span');
@@ -13180,7 +13198,7 @@ $('cardShare').addEventListener('click', shareCard);
 $('openPhoto').addEventListener('click', enterPhoto);
 $('postcard').addEventListener('click', enterPhoto);
 /* ---------- Stand der Partie und Aktualisierung: die Web-App auf dem Home-Bildschirm hat kein Neuladen, also prüft das Spiel selbst ---------- */
-const VERSION = 'f509fc91';
+const VERSION = 'c15ebf80';
 const snap = () => ({
   tiles: tiles.map(({ q, r, type, opt, seed, v, big }) => ({ q, r, type, opt, seed, v, big: big ? 1 : 0 })),
   gifted: { ...gifted },

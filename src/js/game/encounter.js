@@ -310,7 +310,8 @@ function meetGreet() {
     (fresh ? 'Neu in den Begegnungen' : 'Schön, dich wiederzusehen') + (bonus ? ` · +${bonus} Punkte` : ''),
     0,
     'Begegnung',
-    '❖'
+    '❖',
+    meetThumb(f.type)
   );
   $('say').textContent = `Begegnung: ${E.name}.`;
   hud();

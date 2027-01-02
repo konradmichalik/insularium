@@ -117,9 +117,10 @@ function discover(id, delay) {
   if (!RBY[id].rare) return; // einfache Entdeckungen nennt schon die Kachel selbst; die Karte oben bleibt Seltenem und Besonderem
   celebrate(
     RBY[id].name,
-    'Neue Entdeckung',
+    recipe(RBY[id]),
     delay,
-    (RBY[id].special ? 'Besondere Entdeckung · ' : RBY[id].rare ? 'Seltene Entdeckung · ' : 'Entdeckung · ') + recipe(RBY[id]),
-    '✦'
+    RBY[id].special ? 'Besondere Entdeckung' : 'Seltene Entdeckung',
+    '✦',
+    findImg(RBY[id].type, RBY[id].v)
   );
 }

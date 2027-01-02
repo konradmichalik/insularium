@@ -345,3 +345,9 @@ Every dialog starts with the same strip of sky (`.dlgSky`: title left, small pic
 map bring their own sky. Pictures come from `HEAD_ART` or the dialog itself, game modes are small scenes (`modeScene()`), all built from the
 islands of the journey map (`miniIsle()`). A dialog closes only through the round cross at the top right: a static `.xClose` button as its
 first child. Gold buttons are reserved for the main action.
+
+## Success messages
+
+`celebrate()` shows at most two messages above the tray, always equally wide (`css/03-cheers.css`). The seal shows a picture whenever the event
+has one: the quest as on its card (`questPic()`/`questSign()`), the discovery, the visitor, the island of the stage, the medal. Signs are left
+for what has no picture: seasons, the storm and the score or special quests, which use the same badge as their card.

@@ -120,16 +120,24 @@ function checkGoal() {
           ? 'Eine Etappe noch bis zum Abschluss'
           : `${destOf(camp.type).name} vollendet`;
     campNews = first ? won : '';
-    celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★');
-    if (campOpened.length) celebrate(turnsText(campOpened.length), campOpened.map(R => R.name).join(' · '), 2000, 'Ab jetzt möglich', '✦');
+    celebrate('Etappe geschafft', won, 900, MODES.camp.name, '★', `<span class="sealIsle">${miniIsle(camp.type)}</span>`);
+    if (campOpened.length)
+      celebrate(
+        turnsText(campOpened.length),
+        campOpened.map(R => R.name).join(' · '),
+        2000,
+        'Ab jetzt möglich',
+        '✦',
+        findImg(campOpened[0].type, campOpened[0].v)
+      );
     const newQuest = first && camp.i === 2 && QUEST_EXTRA.find(X => X.isle === camp.type);
     if (newQuest) {
       campNews += ` · neue Auftragsart: ${newQuest.name}`;
-      celebrate('Neue Auftragsart', newQuest.text, 2600, 'Freigeschaltet', '★');
+      celebrate('Neue Auftragsart', newQuest.text, 2600, 'Freigeschaltet', newQuest.badge);
     }
     if (first && camp.type === 'wasser' && camp.i === 0) {
       campNews += ' · neue Landschaft: Fluss';
-      celebrate('Neue Landschaft: Fluss', 'Ab der nächsten Insel im Beutel', 2600, 'Freigeschaltet', '≈');
+      celebrate('Neue Landschaft: Fluss', 'Ab der nächsten Insel im Beutel', 2600, 'Freigeschaltet', '≈', thumb('count', 'fluss'));
     }
   }
 }

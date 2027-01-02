@@ -289,13 +289,13 @@ function placeTile(q, r) {
       score += 30;
       pts.quest += 30;
       popup(x, py, z, '★ +1 Kachel', true, 700 + i * 250);
-      celebrate(qu.text, '+1 Kachel · +30 Punkte', 500 + i * 900);
+      celebrate(qu.text, '+1 Kachel · +30 Punkte', 500 + i * 900, '', questSign(qu), questPic(qu));
       extra += ` Auftrag erfüllt: ${qu.text}, 1 Bonuskachel.`;
     } else {
       score += 60;
       pts.quest += 60;
       popup(x, py, z, '★ +60', true, 700 + i * 250);
-      celebrate(qu.text, '+60 Punkte', 500 + i * 900);
+      celebrate(qu.text, '+60 Punkte', 500 + i * 900, '', questSign(qu), questPic(qu));
       extra += ` Auftrag erfüllt: ${qu.text}, 60 Punkte.`;
     }
     py += 0.45;

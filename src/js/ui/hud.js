@@ -275,9 +275,9 @@ function hud() {
           t.textContent = '★ ' + qu.text;
           const pic =
             qu.kind === 'score' || questBadge(qu)
-              ? Object.assign(document.createElement('span'), { className: 'qBadge', textContent: questBadge(qu) || qu.n })
-              : thumb(qu.kind, qu.type)
-                ? Object.assign(document.createElement('img'), { className: 'qImg', src: thumb(qu.kind, qu.type), alt: '' })
+              ? Object.assign(document.createElement('span'), { className: 'qBadge', textContent: questSign(qu) })
+              : questPic(qu)
+                ? Object.assign(document.createElement('img'), { className: 'qImg', src: questPic(qu), alt: '' })
                 : null;
           const col = document.createElement('span'),
             sh = document.createElement('span');

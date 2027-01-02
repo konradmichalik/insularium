@@ -41,7 +41,7 @@ function showQuest(qu) {
     'Belohnung: ' +
       (C.bonus ? '1 zusätzliche Kachel und 30 Punkte.' : '60 Punkte.') +
       ' Ein ★ auf einem freien Feld heißt: Hier erfüllt die Kachel in deiner Hand einen Auftrag. Danach kommt ein neuer, etwas schwererer.',
-    qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type)
+    questPic(qu)
   );
 }
 function showInfo(title, text, prog, foot, img) {
@@ -80,6 +80,9 @@ function questOpen(X) {
   return campDone(X.isle, 2);
 }
 const questBadge = qu => (QUEST_EXTRA.find(X => X.kind === qu.kind) || {}).badge || '';
+// Zeichen und Bild eines Auftrags: Karte, Erklärung und Erfolgsmeldung zeigen dasselbe
+const questSign = qu => questBadge(qu) || (qu.kind === 'score' ? String(qu.n) : '★'),
+  questPic = qu => (qu.kind === 'score' || questBadge(qu) ? '' : thumb(qu.kind, qu.type));
 /* Ein neuer Auftrag muss mit dem, womit bis zum Ende der Insel zu rechnen ist, zu schaffen sein: fordernd, aber nicht aussichtslos */
 const SCORE_STEPS = [20, 30, 40, 50, 60],
   SCORE_NEED = { 20: 3, 30: 5, 40: 8, 50: 10, 60: 12 }; // so viele Züge sollten für einen so hohen Zug mindestens bleiben

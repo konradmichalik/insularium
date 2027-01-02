@@ -6,7 +6,9 @@ function toScreen(x, y, z) {
 }
 /* Zwischenerfolg: ein Siegel mit Sechseck-Konfetti, der neue Auftragszettel rutscht nach, der Sonnenbogen pulst */
 const fresh = new Set();
-function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
+/* Was im Siegel steht, folgt einer Regel: Gibt es zu dem Ereignis ein Bild (Auftrag, Entdeckung, Figur, Insel, Medaille), zeigt es dieses Bild.
+   Zeichen bleiben für das, was keines hat: Jahreszeit, Sturm und die ✦ der Verwandlungen. pic ist eine Bildadresse oder fertiges Markup. */
+function celebrate(title, reward, delay, kicker, glyph, pic) {
   if (demo) return;
   setTimeout(() => {
     if (over) return; // am Ende erzählt die Abschlusskarte, was erreicht wurde
@@ -18,9 +20,12 @@ function celebrate(title, reward, delay, kicker, glyph, sealHtml) {
     burst.className = 'burst';
     seal.className = 'seal';
     txt.className = 'cheerText';
-    if (sealHtml) {
-      seal.className = 'seal medalSeal'; // eine Errungenschaft zeigt ihre Medaille statt eines Zeichens
-      seal.innerHTML = sealHtml;
+    if (pic && pic.startsWith('data:')) {
+      seal.className = 'seal picSeal';
+      seal.append(Object.assign(document.createElement('img'), { src: pic, alt: '' }));
+    } else if (pic) {
+      seal.className = 'seal ' + (pic.includes('sealIsle') ? 'picSeal' : 'medalSeal');
+      seal.innerHTML = pic;
     } else seal.textContent = glyph || '★';
     const tones = ['#F6CF57', '#7DBE5A', '#4FB0DC', '#E9806A', '#FBF8EE'];
     for (let k = 0; k < 14; k++) {
